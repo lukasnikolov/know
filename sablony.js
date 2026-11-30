@@ -1500,7 +1500,7 @@ ${PORTAL_BLOCK}`,
 "Potvrzení přijetí dokumentů k dědickému řízení + Info o přeplatcích": {
     text: `${OSLOVENI_BLOCK}
 <p>potvrzujeme přijetí Vašich podkladů, které jsme předali ke zpracování.</p>
-<p>dovolujeme si Vás informovat, že přeplatek ve výši <strong>{částka} Kč</strong> bude vyplacen na Váš bankovní účet <strong>{číslo bankovního účtu}</strong> v nejbližším možném termínu.</p>
+<p>Zároveň si dovolujeme Vás informovat, že přeplatek ve výši <strong>{částka} Kč</strong> bude vyplacen na Váš bankovní účet <strong>{číslo bankovního účtu}</strong> v nejbližším možném termínu.</p>
 ${PORTAL_BLOCK}`,
     files: [],
     tags: ["Dědické řízení", "Přepisy"]
