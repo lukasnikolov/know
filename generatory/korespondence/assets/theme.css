@@ -30,20 +30,8 @@ body{background:#fff!important;color:var(--ko-ink);padding:clamp(12px,2vw,24px)!
 @media(min-width:992px){#dopisForm>.row>.ko-form-column{width:44%!important}#dopisForm>.row>.ko-preview-column{width:56%!important}.ko-preview-column .preview-column{position:static!important;top:auto!important}}
 @media(max-width:991.98px){#dopisForm>.row>.ko-form-column,#dopisForm>.row>.ko-preview-column{width:100%!important}.ko-stage .paper-sheet{font-size:14px!important}}
 
-/* epet letterhead, November 2026. Full-page artwork rendered from the supplied DOCX.
-   Keep the legacy artwork as fallback until the new PNG is uploaded.
-   DE and its RP variant retain their existing artwork. */
+/* epet letterhead, November 2026 — supplied full-page artwork. DE unchanged. */
 .ko-stage .paper-sheet[data-ko-brand=epet],
 .ko-stage .paper-sheet[data-ko-art=rp][data-ko-brand=epet]{
- --ko-art:url('epet-letterhead-2026.png'),url('epet.png');
+ --ko-art:url('epet-letterhead-2026.png');
 }
-.ko-stage .paper-sheet[data-ko-art=rp][data-ko-brand=epet]{
- --ko-art:url('epet-letterhead-2026.png'),url('epet-rp.png');
-}
-.ko-stage .paper-sheet[data-ko-brand=epet]::before,
-.ko-stage .paper-sheet[data-ko-brand=epet]::after{
- background-size:794px 1123px,794px 1123px;
- background-repeat:no-repeat,no-repeat;
-}
-.ko-stage .paper-sheet[data-ko-brand=epet]::before{background-position:top center,top center}
-.ko-stage .paper-sheet[data-ko-brand=epet]::after{background-position:bottom center,bottom center}
