@@ -1497,7 +1497,18 @@ ${PORTAL_BLOCK}`,
     tags: ["Reklamace"]
 },
 /* ========================= Dědické řízení ========================= */
-"Podklady k ukončení smlouvy po úmrtí odběratele": {
+"Potvrzení přijetí dokumentů k dědickému řízení + Info o přeplatcích": {
+    text: `${OSLOVENI_BLOCK}
+<p>potvrzujeme přijetí Vašich podkladů, které jsme předali ke zpracování.</p>
+<p>dovolujeme si Vás informovat, že přeplatek ve výši <strong>{částka} Kč</strong> bude vyplacen na Váš bankovní účet <strong>{číslo bankovního účtu}</strong> v nejbližším možném termínu.</p>
+${PORTAL_BLOCK}`,
+    files: [],
+    tags: ["Dědické řízení", "Přepisy"]
+},
+  
+  
+  
+  "Podklady k ukončení smlouvy po úmrtí odběratele": {
     text: `${OSLOVENI_BLOCK}
 <p>je nám líto, že řešíte tuto smutnou událost. Abychom mohli provést potřebné změny na zákaznickém účtu, budeme potřebovat Vaši součinnost.</p>
 
