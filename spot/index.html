@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Přehled měsíčních SPOT cen elektřiny a plynu v EUR a CZK na MWh.">
+  <title>SPOT ceny | Přehled elektřiny a plynu</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1c283d;
+      --muted: #637086;
+      --line: #e3e9f0;
+      --soft: #f7f9fb;
+      --green: #82ae25;
+      --green-dark: #526e17;
+      --green-light: #f1f7e5;
+      --purple: #8660c1;
+      --purple-light: #f5f0fa;
+      --warning: #a86d13;
+      --warning-light: #fffaee;
+      --shadow: 0 12px 35px rgba(25, 40, 60, .045);
+      --radius: 18px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: #fff;
+      color: var(--ink);
+      font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select { font: inherit; }
+    button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible {
+      outline: 3px solid #84ae28;
+      outline-offset: 3px;
+    }
+    .shell { width: min(1240px, calc(100% - 44px)); margin: 0 auto; padding: 38px 0 58px; }
+    .eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; color: var(--green-dark); }
+    .eyebrow::before { content: ""; display: inline-block; width: 9px; height: 9px; background: var(--green); border-radius: 50%; margin-right: 8px; }
+    h1, h2, h3, p { margin-top: 0; }
+    .intro { display: flex; align-items: flex-start; justify-content: space-between; gap: 22px; margin-bottom: 30px; }
+    h1 { font-size: clamp(29px, 3.3vw, 43px); font-weight: 780; line-height: 1.13; letter-spacing: -.035em; margin: 11px 0 11px; }
+    .lead { color: var(--muted); font-size: 15px; margin-bottom: 0; max-width: 670px; }
+    .source-chip { flex: 0 0 auto; font-size: 12px; font-weight: 670; color: #5c6574; background: #f6f8fa; border: 1px solid var(--line); border-radius: 99px; padding: 9px 14px; margin-top: 11px; }
+    .source-chip::before { content: ""; display: inline-block; width: 7px; height: 7px; background: #c39246; border-radius: 50%; margin-right: 7px; }
+    .surface { background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: var(--radius); }
+    .controls { padding: 20px 22px; display: flex; flex-wrap: wrap; align-items: end; gap: 18px 24px; margin-bottom: 20px; }
+    .field { display: grid; gap: 7px; min-width: 160px; }
+    .field label { font-size: 12px; color: #536078; font-weight: 730; letter-spacing: .015em; }
+    .field select {
+      width: 180px; max-width: 100%; min-height: 43px; background: #fff; border: 1px solid #ced8e4;
+      border-radius: 10px; color: var(--ink); padding: 8px 37px 8px 12px;
+      box-shadow: 0 2px 4px rgba(15, 30, 50, .025);
+    }
+    .checkbox { display: flex; align-items: center; gap: 9px; min-height: 44px; cursor: pointer; font-size: 13px; color: #43516a; font-weight: 580; }
+    .checkbox input { width: 16px; height: 16px; margin: 0; accent-color: var(--green-dark); }
+    .controls-actions { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      border: 1px solid #cfd8e2; border-radius: 10px; padding: 10px 15px; min-height: 43px;
+      cursor: pointer; font-weight: 700; font-size: 13px; color: #344359; background: #fff;
+      transition: background .2s, border-color .2s, transform .2s;
+    }
+    .btn:hover { background: #f5f8fc; border-color: #b8c5d3; }
+    .btn:active { transform: translateY(1px); }
+    .btn svg { width: 17px; height: 17px; }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .metric { padding: 21px 22px 19px; min-height: 141px; position: relative; overflow: hidden; }
+    .metric::before { content: ""; position: absolute; top: 0; left: 20px; width: 50px; height: 3px; border-radius: 0 0 3px 3px; background: var(--green); }
+    .metric.purple::before { background: var(--purple); }
+    .metric.grey::before { background: #95a3b9; }
+    .metric .kicker { font-size: 12px; font-weight: 740; color: #6a788c; text-transform: uppercase; letter-spacing: .045em; margin: 0 0 13px; }
+    .metric strong { display: block; font-size: clamp(23px, 2.35vw, 31px); line-height: 1.1; font-weight: 780; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+    .metric .unit { font-size: 12px; font-weight: 600; color: #6a788c; margin-top: 9px; }
+    /* Aktuální měsíc vychází pouze ze statických hodnot vložených v tomto HTML. */
+    .month-panel { margin: 0 0 20px; overflow: hidden; }
+    .month-panel .panel-head { padding-bottom: 14px; }
+    .month-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 0 24px 18px; }
+    .month-metric { padding: 20px; border-radius: 14px; background: #f7faf2; border: 1px solid #e2ecd2; min-width: 0; }
+    .month-metric.purple { background: #fbf8fd; border-color: #eee5f5; }
+    .month-metric .kicker { font-size: 12px; line-height: 1.4; font-weight: 780; letter-spacing: .045em; text-transform: uppercase; color: #67758a; margin: 0 0 10px; }
+    .month-metric strong { display: block; font-variant-numeric: tabular-nums; font-size: clamp(24px, 2.65vw, 34px); letter-spacing: -.035em; line-height: 1.1; overflow-wrap: anywhere; }
+    .month-metric .unit { font-size: 12px; color: #637086; font-weight: 600; margin-top: 8px; }
+    .month-metric .detail { margin: 9px 0 0; font-size: 12px; color: #69778a; line-height: 1.45; }
+    .month-footer { margin: 0 24px 21px; padding-top: 13px; border-top: 1px solid #edf1f5; color: #637086; font-size: 12px; }
+    .content-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .panel-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; align-items: start; padding: 24px 26px 0; }
+    h2 { font-size: 19px; line-height: 1.3; letter-spacing: -.015em; font-weight: 780; margin: 0 0 4px; }
+    .panel-subtitle { margin: 0; font-size: 12px; color: var(--muted); }
+    .legend { display: flex; flex-wrap: wrap; gap: 16px; color: #526075; font-size: 12px; font-weight: 670; padding-top: 5px; }
+    .legend span { display: inline-flex; align-items: center; gap: 8px; }
+    .legend i { width: 24px; height: 3px; display: inline-block; border-radius: 3px; background: var(--green); }
+    .legend .gas i { background: var(--purple); }
+    .chart-holder { padding: 6px 18px 15px; min-height: 300px; }
+    .chart-holder svg { display: block; width: 100%; height: auto; max-height: 345px; overflow: visible; }
+    .chart-empty { min-height: 280px; display: grid; place-items: center; color: var(--muted); text-align: center; font-size: 14px; }
+    .table-panel { overflow: hidden; }
+    .table-wrap { width: 100%; overflow-x: auto; margin-top: 18px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 700px; }
+    th { text-align: left; padding: 13px 24px; background: #f7f9fc; color: #526078; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; font-weight: 800; border-bottom: 1px solid var(--line); }
+    th.num, td.num { text-align: right; }
+    td { padding: 13px 24px; border-bottom: 1px solid #edf1f5; font-variant-numeric: tabular-nums; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #fafbfd; }
+    tbody tr.current { background: #f6faef; }
+    .month { font-weight: 670; white-space: nowrap; }
+    .current-label { margin-left: 8px; color: #526e17; font-size: 10px; padding: 2px 6px; border-radius: 6px; background: #e7f0d8; text-transform: uppercase; font-weight: 800; }
+    .price { font-size: 14px; font-weight: 720; color: #253349; }
+    .missing { color: #a2acb8; }
+    .trend { display: inline-block; min-width: 17px; font-size: 14px; font-weight: 800; margin-left: 5px; text-align: center; }
+    .trend.up { color: #bf5145; }
+    .trend.down { color: #4b871c; }
+    .trend.flat { color: #8190a0; }
+    .status { display: inline-flex; border-radius: 99px; padding: 4px 9px; font-size: 11px; font-weight: 750; background: #f0f6e7; color: #52751c; white-space: nowrap; }
+    .status.partial { background: #fff8e9; color: #a06a18; }
+    .status.empty { background: #f1f3f6; color: #8993a2; }
+    .footnote { padding: 13px 26px 20px; color: #6d798b; font-size: 12px; border-top: 1px solid #f0f2f5; }
+    .notice { background: var(--warning-light); border: 1px solid #f3e3bd; border-radius: 13px; color: #735622; padding: 15px 18px; font-size: 13px; margin-top: 20px; }
+    .notice strong { color: #664715; }
+    .help { margin-top: 20px; padding: 0 22px; }
+    details summary { cursor: pointer; padding: 18px 0; font-weight: 760; font-size: 14px; list-style-position: inside; }
+    details[open] summary { border-bottom: 1px solid var(--line); }
+    details .help-content { padding: 16px 0 20px; font-size: 13px; color: #536078; }
+    details p { margin-bottom: 9px; }
+    details p:last-child { margin-bottom: 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (max-width: 900px) { .stats { grid-template-columns: repeat(2,minmax(0,1fr)); } .intro { flex-direction: column; } .source-chip { margin-top: 0; } .controls-actions { margin-left: 0; } }
+    @media (max-width: 560px) { .month-grid { grid-template-columns: 1fr; padding: 0 15px 15px; } .month-footer { margin: 0 15px 18px; } .shell { width: min(100% - 28px, 1240px); padding: 25px 0 38px; } .stats { gap: 10px; } .metric { padding: 18px 15px; min-height: 130px; } .metric::before { left: 15px; } .metric strong { font-size: 24px; } .controls { gap: 12px; padding: 16px; } .field { flex: 1 1 130px; min-width: 130px; } .field select { width: 100%; } .controls-actions { width: 100%; } .controls-actions .btn { width: 100%; } .panel-head { padding: 19px 18px 0; } .chart-holder { padding: 4px 5px 12px; } h1 { font-size: 30px; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+<main class="shell">
+  <header class="intro">
+    <div>
+      <div class="eyebrow">Analytický přehled</div>
+      <h1>SPOT ceny elektřiny a plynu</h1>
+      <p class="lead">Měsíční hodnoty, jejich vývoj a srovnání. Data můžete zobrazit v EUR nebo CZK na MWh a exportovat pro další práci.</p>
+    </div>
+    <div class="source-chip" title="Všechny ceny pocházejí výhradně z údajů uvedených přímo v tomto souboru.">Ručně evidovaná data · aktualizace 03.12.2026</div>
+  </header>
+
+  <section class="surface controls" aria-label="Nastavení přehledu">
+    <div class="field">
+      <label for="year-select">Sledovaný rok</label>
+      <select id="year-select"></select>
+    </div>
+    <div class="field">
+      <label for="currency-select">Měna</label>
+      <select id="currency-select">
+        <option value="CZK">CZK · Kč/MWh</option>
+        <option value="EUR">EUR · €/MWh</option>
+      </select>
+    </div>
+    <label class="checkbox" for="filter-available">
+      <input type="checkbox" id="filter-available">
+      Pouze měsíce s dostupnými údaji
+    </label>
+    <div class="controls-actions">
+      <button type="button" class="btn" id="export-csv" aria-label="Exportovat právě zobrazená data do CSV">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3"/></svg>
+        Exportovat CSV
+      </button>
+    </div>
+  </section>
+
+  <section class="stats" aria-label="Souhrnné ukazatele">
+    <article class="surface metric"><p class="kicker">Průměr elektřina</p><strong id="avg-electricity">—</strong><div class="unit" id="avg-electricity-unit">Kč/MWh · dostupné měsíce</div></article>
+    <article class="surface metric purple"><p class="kicker">Průměr plyn</p><strong id="avg-gas">—</strong><div class="unit" id="avg-gas-unit">Kč/MWh · dostupné měsíce</div></article>
+    <article class="surface metric grey"><p class="kicker">Dostupnost dat</p><strong id="coverage">—</strong><div class="unit">měsíců alespoň s jednou cenou</div></article>
+    <article class="surface metric grey"><p class="kicker">Poslední dostupný měsíc</p><strong id="latest-month">—</strong><div class="unit" id="latest-year">pro zvolený rok</div></article>
+  </section>
+
+  <section class="surface month-panel" aria-labelledby="current-month-heading">
+    <div class="panel-head">
+      <div>
+        <h2 id="current-month-heading">Aktuální měsíc <span id="current-month-name"></span></h2>
+        <p class="panel-subtitle">Ceny za právě probíhající kalendářní měsíc, pokud jsou ručně vyplněné v přehledu. Nezávisí na vybraném roce.</p>
+      </div>
+    </div>
+    <div class="month-grid">
+      <article class="month-metric">
+        <p class="kicker">Elektřina · aktuální měsíc</p>
+        <strong id="current-electricity">—</strong>
+        <div class="unit" id="current-electricity-unit">Kč/MWh</div>
+        <p class="detail" id="current-electricity-detail">Cena zatím není vyplněna.</p>
+      </article>
+      <article class="month-metric purple">
+        <p class="kicker">Plyn · aktuální měsíc</p>
+        <strong id="current-gas">—</strong>
+        <div class="unit" id="current-gas-unit">Kč/MWh</div>
+        <p class="detail" id="current-gas-detail">Cena zatím není vyplněna.</p>
+      </article>
+    </div>
+  </section>
+
+  <div class="content-grid">
+    <section class="surface" aria-labelledby="chart-heading">
+      <div class="panel-head">
+        <div><h2 id="chart-heading">Vývoj měsíčních cen</h2><p class="panel-subtitle">Nevykreslené úseky znamenají chybějící měsíční data.</p></div>
+        <div class="legend" aria-hidden="true"><span><i></i> Elektřina</span><span class="gas"><i></i> Plyn</span></div>
+      </div>
+      <div id="chart" class="chart-holder" aria-live="polite"></div>
+    </section>
+
+    <section class="surface table-panel" aria-labelledby="table-heading">
+      <div class="panel-head">
+        <div><h2 id="table-heading">Detailní rozpad po měsících</h2><p class="panel-subtitle" id="table-subtitle">Hodnoty v Kč/MWh</p></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">Měsíční SPOT ceny elektřiny a plynu pro zvolený rok</caption>
+          <thead><tr><th scope="col">Měsíc</th><th scope="col" class="num">Elektřina</th><th scope="col" class="num">Plyn</th><th scope="col">Dostupnost</th></tr></thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+      <div class="footnote">Šipky porovnávají cenu s bezprostředně předcházejícím kalendářním měsícem. Bez dat za oba měsíce se trend nezobrazuje.</div>
+    </section>
+  </div>
+
+ 
+
+  <section class="surface help" aria-label="Vysvětlení a metodika">
+    <details>
+      <summary>Jak se počítají průměry a jak číst přehled?</summary>
+      <div class="help-content">
+        <p><strong>Budoucí období:</strong> Hodnoty pro dosud neukončené a budoucí měsíce jsou ručně evidované cenové údaje z podkladu, nikoli potvrzené konečné měsíční SPOT průměry.</p>
+        <p><strong>Roční průměr</strong> je prostý aritmetický průměr dostupných měsíčních hodnot, počítaný zvlášť pro elektřinu a plyn. Nejde o průměr vážený spotřebou ani o cenu konkrétního produktu.</p>
+        <p><strong>Chybějící data</strong> jsou v interní datové sadě uložena jako <code>null</code>, nikoli jako cena 0. Skutečná nulová i záporná cena je podporována.</p>
+        <p><strong>Měna CZK/EUR</strong> přepíná samostatně uložené hodnoty z původního podkladu. Neprovádí se přepočet aktuálním směnným kurzem.</p>
+        <p><strong>Aktuální měsíc</strong> se určí podle kalendářního data v časové zóně Praha. Elektřina i plyn zobrazují přímo ručně zapsanou měsíční hodnotu v objektu <code>spotPrices</code>. Pokud chybí, zobrazí se pomlčka; žádná cena se automaticky nenačítá ani neodhaduje.</p>
+        <p><strong>Zvýraznění v tabulce</strong> se použije jen pro aktuální měsíc skutečného aktuálního roku. CSV obsahuje data vybraného roku, nikoli samostatnou kartu aktuálního měsíce.</p>
+      </div>
+    </details>
+  </section>
+  <p id="status-message" class="sr-only" role="status" aria-live="polite"></p>
+</main>
+<script>
+'use strict';
+
+// Spravovaná datová sada. Chybějící ceny mají hodnotu null (nikoli 0).
+const spotPrices = {
+  "2024": [
+    {
+      "month": "Leden",
+      "electricityEUR": 92.56,
+      "gasEUR": 36.12,
+      "electricityCZK": 2288.55,
+      "gasCZK": 893.07
+    },
+    {
+      "month": "Únor",
+      "electricityEUR": 78.7,
+      "gasEUR": 34.34,
+      "electricityCZK": 1958.45,
+      "gasCZK": 854.55
+    },
+    {
+      "month": "Březen",
+      "electricityEUR": 67.62,
+      "gasEUR": 34.34,
+      "electricityCZK": 1714.84,
+      "gasCZK": 732.65
+    },
+    {
+      "month": "Duben",
+      "electricityEUR": 72.01,
+      "gasEUR": 31.28,
+      "electricityCZK": 1822.21,
+      "gasCZK": 791.54
+    },
+    {
+      "month": "Květen",
+      "electricityEUR": 79.35,
+      "gasEUR": 32.99,
+      "electricityCZK": 1995.26,
+      "gasCZK": 829.53
+    },
+    {
+      "month": "Červen",
+      "electricityEUR": null,
+      "gasEUR": null,
+      "electricityCZK": null,
+      "gasCZK": null
+    },
+    {
+      "month": "Červenec",
+      "electricityEUR": 88.33,
+      "gasEUR": 38.71,
+      "electricityCZK": 2210.9,
+      "gasCZK": 968.91
+    },
+    {
+      "month": "Srpen",
+      "electricityEUR": 90.31,
+      "gasEUR": 39.2,
+      "electricityCZK": 2295.23,
+      "gasCZK": 996.27
+    },
+    {
+      "month": "Září",
+      "electricityEUR": null,
+      "gasEUR": null,
+      "electricityCZK": null,
+      "gasCZK": null
+    },
+    {
+      "month": "Říjen",
+      "electricityEUR": null,
+      "gasEUR": null,
+      "electricityCZK": null,
+      "gasCZK": null
+    },
+    {
+      "month": "Listopad",
+      "electricityEUR": 94.51,
+      "gasEUR": 42.79,
+      "electricityCZK": 2379.96,
+      "gasCZK": 1077.45
+    },
+    {
+      "month": "Prosinec",
+      "electricityEUR": 109.51,
+      "gasEUR": 49.03,
+      "electricityCZK": 2776.77,
+      "gasCZK": 1238.74
+    }
+  ],
+  "2025": [
+    {
+      "month": "Leden",
+      "electricityEUR": 122,
+      "gasEUR": 77,
+      "electricityCZK": 3050,
+      "gasCZK": 1925
+    },
+    {
+      "month": "Únor",
+      "electricityEUR": 84.3,
+      "gasEUR": 36.59,
+      "electricityCZK": 2097.81,
+      "gasCZK": 910.54
+    },
+    {
+      "month": "Březen",
+      "electricityEUR": 77.08,
+      "gasEUR": 32.36,
+      "electricityCZK": 1954.75,
+      "gasCZK": 820.65
+    },
+    {
+      "month": "Duben",
+      "electricityEUR": null,
+      "gasEUR": null,
+      "electricityCZK": null,
+      "gasCZK": null
+    },
+    {
+      "month": "Květen",
+      "electricityEUR": 84.68,
+      "gasEUR": 34.8,
+      "electricityCZK": 2111.07,
+      "gasCZK": 867.56
+    },
+    {
+      "month": "Červen",
+      "electricityEUR": 91.5,
+      "gasEUR": 37.05,
+      "electricityCZK": 2281.1,
+      "gasCZK": 923.66
+    },
+    {
+      "month": "Červenec",
+      "electricityEUR": null,
+      "gasEUR": null,
+      "electricityCZK": null,
+      "gasCZK": null
+    },
+    {
+      "month": "Srpen",
+      "electricityEUR": 99.36,
+      "gasEUR": 38.05,
+      "electricityCZK": 2440.78,
+      "gasCZK": 934.7
+    },
+    {
+      "month": "Září",
+      "electricityEUR": 97.38,
+      "gasEUR": 34.61,
+      "electricityCZK": 2386.08,
+      "gasCZK": 845.87
+    },
+    {
+      "month": "Říjen",
+      "electricityEUR": null,
+      "gasEUR": null,
+      "electricityCZK": null,
+      "gasCZK": null
+    },
+    {
+      "month": "Listopad",
+      "electricityEUR": null,
+      "gasEUR": null,
+      "electricityCZK": null,
+      "gasCZK": null
+    },
+    {
+      "month": "Prosinec",
+      "electricityEUR": null,
+      "gasEUR": null,
+      "electricityCZK": null,
+      "gasCZK": null
+    }
+  ],
+  "2026": [
+    {
+      "month": "Leden",
+      "electricityEUR": null,
+      "gasEUR": null,
+      "electricityCZK": null,
+      "gasCZK": null
+    },
+    {
+      "month": "Únor",
+      "electricityEUR": null,
+      "gasEUR": null,
+      "electricityCZK": null,
+      "gasCZK": null
+    },
+    {
+      "month": "Březen",
+      "electricityEUR": 43.53,
+      "gasEUR": 38.47,
+      "electricityCZK": 1086.73,
+      "gasCZK": 960.4
+    },
+    {
+      "month": "Duben",
+      "electricityEUR": null,
+      "gasEUR": null,
+      "electricityCZK": null,
+      "gasCZK": null
+    },
+    {
+      "month": "Květen",
+      "electricityEUR": 87.82,
+      "gasEUR": 33.55,
+      "electricityCZK": 2189.35,
+      "gasCZK": 836.4
+    },
+    {
+      "month": "Červen",
+      "electricityEUR": 93.83,
+      "gasEUR": 36,
+      "electricityCZK": 2339.18,
+      "gasCZK": 897.48
+    },
+    {
+      "month": "Červenec",
+      "electricityEUR": null,
+      "gasEUR": null,
+      "electricityCZK": null,
+      "gasCZK": null
+    },
+    {
+      "month": "Srpen",
+      "electricityEUR": 97.79,
+      "gasEUR": 37.17,
+      "electricityCZK": 2402.21,
+      "gasCZK": 913.08
+    },
+    {
+      "month": "Září",
+      "electricityEUR": 92.38,
+      "gasEUR": 34.33,
+      "electricityCZK": 2257.77,
+      "gasCZK": 839.03
+    },
+    {
+      "month": "Říjen",
+      "electricityEUR": 169.916,
+      "gasEUR": 71.249,
+      "electricityCZK": 4152.75,
+      "gasCZK": 1485.9
+    },
+    {
+      "month": "Listopad",
+      "electricityEUR": 248,
+      "gasEUR": 106,
+      "electricityCZK": 6041.28,
+      "gasCZK": 2582.16
+    },
+    {
+      "month": "Prosinec",
+      "electricityEUR": 230,
+      "gasEUR": 85,
+      "electricityCZK": 5620.05,
+      "gasCZK": 2076.98
+    }
+  ],
+  "2027": [
+    {
+      "month": "Leden",
+      "electricityEUR": null,
+      "gasEUR": null,
+      "electricityCZK": null,
+      "gasCZK": null
+    },
+    {
+      "month": "Únor",
+      "electricityEUR": null,
+      "gasEUR": null,
+      "electricityCZK": null,
+      "gasCZK": null
+    },
+    {
+      "month": "Březen",
+      "electricityEUR": null,
+      "gasEUR": null,
+      "electricityCZK": null,
+      "gasCZK": null
+    },
+    {
+      "month": "Duben",
+      "electricityEUR": null,
+      "gasEUR": null,
+      "electricityCZK": null,
+      "gasCZK": null
+    },
+    {
+      "month": "Květen",
+      "electricityEUR": null,
+      "gasEUR": null,
+      "electricityCZK": null,
+      "gasCZK": null
+    },
+    {
+      "month": "Červen",
+      "electricityEUR": null,
+      "gasEUR": null,
+      "electricityCZK": null,
+      "gasCZK": null
+    },
+    {
+      "month": "Červenec",
+      "electricityEUR": null,
+      "gasEUR": null,
+      "electricityCZK": null,
+      "gasCZK": null
+    },
+    {
+      "month": "Srpen",
+      "electricityEUR": null,
+      "gasEUR": null,
+      "electricityCZK": null,
+      "gasCZK": null
+    },
+    {
+      "month": "Září",
+      "electricityEUR": null,
+      "gasEUR": null,
+      "electricityCZK": null,
+      "gasCZK": null
+    },
+    {
+      "month": "Říjen",
+      "electricityEUR": 133.839,
+      "gasEUR": 60.798,
+      "electricityCZK": 3271.03,
+      "gasCZK": 1485.9
+    },
+    {
+      "month": "Listopad",
+      "electricityEUR": 172,
+      "gasEUR": 88,
+      "electricityCZK": 4189.92,
+      "gasCZK": 2143.68
+    },
+    {
+      "month": "Prosinec",
+      "electricityEUR": 151,
+      "gasEUR": 70,
+      "electricityCZK": 3689.69,
+      "gasCZK": 1710.45
+    }
+  ]
+};
+
+const MONTH_SHORT = ['Led', 'Úno', 'Bře', 'Dub', 'Kvě', 'Čvn', 'Čvc', 'Srp', 'Zář', 'Říj', 'Lis', 'Pro'];
+const formatter = new Intl.NumberFormat('cs-CZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const state = { year: '', currency: 'CZK', availableOnly: false };
+const $ = id => document.getElementById(id);
+const isNumber = number => typeof number === 'number' && Number.isFinite(number);
+const unit = () => state.currency === 'CZK' ? 'Kč/MWh' : '€/MWh';
+const priceKey = commodity => commodity + state.currency;
+const format = value => isNumber(value) ? formatter.format(value) : '—';
+const el = (tag, className, value) => {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (value !== undefined) element.textContent = value;
+  return element;
+};
+
+function getRows() {
+  return spotPrices[state.year] || [];
+}
+function getVisibleRows() {
+  const rows = getRows();
+  return rows.map((row, index) => ({ ...row, monthIndex: index }))
+    .filter(row => !state.availableOnly || ['electricity', 'gas'].some(commodity => isNumber(row[priceKey(commodity)])));
+}
+function getTrend(value, previous) {
+  if (!isNumber(value) || !isNumber(previous)) return null;
+  if (value > previous) return { icon: '↑', className: 'up', label: 'Růst oproti minulému měsíci' };
+  if (value < previous) return { icon: '↓', className: 'down', label: 'Pokles oproti minulému měsíci' };
+  return { icon: '→', className: 'flat', label: 'Beze změny oproti minulému měsíci' };
+}
+function updateStats() {
+  const rows = getRows();
+  for (const [commodity, elementId, unitId] of [
+    ['electricity', 'avg-electricity', 'avg-electricity-unit'],
+    ['gas', 'avg-gas', 'avg-gas-unit']
+  ]) {
+    const values = rows.map(row => row[priceKey(commodity)]).filter(isNumber);
+    const average = values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
+    $(elementId).textContent = format(average);
+    $(unitId).textContent = `${unit()} · ${values.length} z ${rows.length} měsíců`;
+  }
+  const valid = rows.map((row, index) => ({ row, index })).filter(({row}) =>
+    isNumber(row[priceKey('electricity')]) || isNumber(row[priceKey('gas')])
+  );
+  $('coverage').textContent = `${valid.length} / ${rows.length}`;
+  $('latest-month').textContent = valid.length ? valid[valid.length - 1].row.month : '—';
+  $('latest-year').textContent = `Rok ${state.year}`;
+}
+function renderTable() {
+  const rows = getRows();
+  const { year: currentYear, monthIndex: currentMonthIndex } = getPragueMonth();
+  const isCurrentYear = state.year === currentYear;
+  const fragment = document.createDocumentFragment();
+  const visible = getVisibleRows();
+
+  for (const row of visible) {
+    const tr = document.createElement('tr');
+    if (isCurrentYear && row.monthIndex === currentMonthIndex) tr.classList.add('current');
+    const month = el('td', 'month', row.month);
+    if (tr.classList.contains('current')) month.appendChild(el('span', 'current-label', 'Aktuální'));
+    tr.appendChild(month);
+
+    for (const commodity of ['electricity', 'gas']) {
+      const td = el('td', 'num');
+      const value = row[priceKey(commodity)];
+      const price = el('span', isNumber(value) ? 'price' : 'missing', format(value));
+      td.appendChild(price);
+      const prev = rows[row.monthIndex - 1];
+      const trend = getTrend(value, prev?.[priceKey(commodity)]);
+      if (trend) {
+        const arrow = el('span', `trend ${trend.className}`, trend.icon);
+        arrow.title = trend.label;
+        arrow.setAttribute('aria-label', trend.label);
+        td.appendChild(arrow);
+      }
+      tr.appendChild(td);
+    }
+    const hasEl = isNumber(row[priceKey('electricity')]);
+    const hasGas = isNumber(row[priceKey('gas')]);
+    const status = hasEl && hasGas ? ['Dostupné', ''] : hasEl || hasGas ? ['Částečné', 'partial'] : ['Bez dat', 'empty'];
+    const statusCell = el('td');
+    statusCell.appendChild(el('span', `status ${status[1]}`.trim(), status[0]));
+    tr.appendChild(statusCell);
+    fragment.appendChild(tr);
+  }
+  if (!visible.length) {
+    const tr = document.createElement('tr');
+    const td = el('td', '', 'Pro aktuální filtr nejsou k dispozici žádné údaje.');
+    td.colSpan = 4;
+    td.style.textAlign = 'center';
+    td.style.color = '#637086';
+    tr.appendChild(td);
+    fragment.appendChild(tr);
+  }
+  $('table-body').replaceChildren(fragment);
+  $('table-subtitle').textContent = `Rok ${state.year} · ${unit()} · ${visible.length} z ${rows.length} měsíců`;
+}
+
+const NS = 'http://www.w3.org/2000/svg';
+function svgElement(tag, attrs = {}, content) {
+  const node = document.createElementNS(NS, tag);
+  for (const [key, val] of Object.entries(attrs)) node.setAttribute(key, String(val));
+  if (content !== undefined) node.textContent = content;
+  return node;
+}
+function renderChart() {
+  const target = $('chart');
+  target.replaceChildren();
+  const rows = getRows();
+  const allValues = rows.flatMap(row => [row[priceKey('electricity')], row[priceKey('gas')]]).filter(isNumber);
+  if (!allValues.length) {
+    target.appendChild(el('div', 'chart-empty', 'Pro zvolený rok nejsou dostupné žádné ceny.'));
+    return;
+  }
+  const W = 900, H = 312, L = 76, R = 25, T = 18, B = 47;
+  const plotW = W - L - R, plotH = H - T - B;
+  const valMin = Math.min(...allValues), valMax = Math.max(...allValues);
+  const padding = Math.max((valMax - valMin) * .12, 1);
+  const minY = Math.min(0, valMin - padding);
+  const maxY = valMax + padding;
+  const x = index => L + (plotW * index / 11);
+  const y = value => T + (maxY - value) * plotH / (maxY - minY);
+  const svg = svgElement('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `Graf cen elektřiny a plynu za rok ${state.year} v ${unit()}. Chybějící hodnoty nejsou propojeny.` });
+  svg.appendChild(svgElement('title', {}, `Vývoj cen za rok ${state.year}`));
+
+  for (let i = 0; i <= 4; i++) {
+    const value = minY + (maxY - minY) * i / 4;
+    const Y = y(value);
+    svg.appendChild(svgElement('line', { x1: L, y1: Y, x2: W-R, y2: Y, stroke: '#e6ebf1', 'stroke-width': '1' }));
+    svg.appendChild(svgElement('text', { x: L-13, y: Y+4, 'text-anchor': 'end', fill: '#768398', 'font-size': '12', 'font-family': 'system-ui' }, formatter.format(value)));
+  }
+  MONTH_SHORT.forEach((short, index) => {
+    svg.appendChild(svgElement('text', { x: x(index), y: H-17, 'text-anchor': 'middle', fill: '#64748a', 'font-size': '12', 'font-family': 'system-ui' }, short));
+  });
+
+  for (const [commodity, color] of [['electricity', '#82ae25'], ['gas', '#8660c1']]) {
+    let segment = [];
+    const drawSegment = () => {
+      if (segment.length > 1) {
+        const d = segment.map(([index, value], i) => `${i===0?'M':'L'}${x(index).toFixed(1)},${y(value).toFixed(1)}`).join(' ');
+        svg.appendChild(svgElement('path', { d, stroke: color, fill: 'none', 'stroke-width': '3', 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+      }
+      segment = [];
+    };
+    rows.forEach((row, index) => {
+      const value = row[priceKey(commodity)];
+      if (!isNumber(value)) drawSegment();
+      else segment.push([index, value]);
+    });
+    drawSegment();
+    rows.forEach((row, index) => {
+      const value = row[priceKey(commodity)];
+      if (!isNumber(value)) return;
+      const circle = svgElement('circle', { cx: x(index), cy: y(value), r: '5', fill: color, stroke: '#ffffff', 'stroke-width': '2' });
+      circle.appendChild(svgElement('title', {}, `${row.month} · ${commodity==='electricity'?'Elektřina':'Plyn'}: ${format(value)} ${unit()}`));
+      svg.appendChild(circle);
+    });
+  }
+  target.appendChild(svg);
+}
+
+// Přehled aktuálního měsíce čte pouze údaje uložené v objektu spotPrices.
+function getPragueMonth() {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Prague', year: 'numeric', month: '2-digit'
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+  return { year: values.year, monthIndex: Number(values.month) - 1 };
+}
+
+function updateCurrentMonth() {
+  const { year, monthIndex } = getPragueMonth();
+  const row = spotPrices[year]?.[monthIndex];
+  const month = row?.month || new Intl.DateTimeFormat('cs-CZ', { month: 'long', timeZone: 'Europe/Prague' }).format(new Date());
+  $('current-month-name').textContent = `· ${month} ${year}`;
+  for (const [commodity, name] of [['electricity', 'electricity'], ['gas', 'gas']]) {
+    const value = row?.[priceKey(commodity)];
+    $(`current-${name}`).textContent = format(value);
+    $(`current-${name}-unit`).textContent = unit();
+    $(`current-${name}-detail`).textContent = isNumber(value)
+      ? 'Ručně evidovaná měsíční cena; nejde o živý údaj.'
+      : 'Cena pro tento měsíc není v souboru vyplněna.';
+  }
+}
+
+function render() {
+  updateStats();
+  renderChart();
+  renderTable();
+  updateCurrentMonth();
+}
+function exportCsv() {
+  const rows = getVisibleRows();
+  const quote = value => `"${String(value).replaceAll('"', '""')}"`;
+  const lines = [ ['Rok', 'Měsíc', `Elektřina (${unit()})`, `Plyn (${unit()})`, 'Dostupnost'].map(quote).join(';') ];
+  for (const row of rows) {
+    const electricity = row[priceKey('electricity')];
+    const gas = row[priceKey('gas')];
+    const availability = isNumber(electricity) && isNumber(gas) ? 'Dostupné' : isNumber(electricity) || isNumber(gas) ? 'Částečné' : 'Bez dat';
+    lines.push([state.year, row.month, isNumber(electricity) ? format(electricity) : '', isNumber(gas) ? format(gas) : '', availability].map(quote).join(';'));
+  }
+  const csv = '\ufeff' + lines.join('\r\n');
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `spot-ceny-${state.year}-${state.currency.toLowerCase()}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  $('status-message').textContent = `Export CSV: ${rows.length} měsíců za rok ${state.year}.`;
+}
+
+function init() {
+  const years = Object.keys(spotPrices).sort((a, b) => Number(b) - Number(a));
+  if (!years.length) return;
+  for (const year of years) $('year-select').appendChild(el('option', '', year));
+  const thisYear = getPragueMonth().year;
+  state.year = spotPrices[thisYear] ? thisYear : years[0];
+  $('year-select').value = state.year;
+  $('currency-select').value = state.currency;
+  $('year-select').addEventListener('change', event => { state.year = event.target.value; render(); });
+  $('currency-select').addEventListener('change', event => { state.currency = event.target.value; render(); });
+  $('filter-available').addEventListener('change', event => { state.availableOnly = event.target.checked; renderTable(); });
+  $('export-csv').addEventListener('click', exportCsv);
+  render();
+}
+init();
+</script>
+</body>
+</html>
