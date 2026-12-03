@@ -178,18 +178,18 @@
     <div class="panel-head">
       <div>
         <h2 id="current-month-heading">Aktuální měsíc <span id="current-month-name"></span></h2>
-        <p class="panel-subtitle">Ceny za právě probíhající kalendářní měsíc, pokud jsou ručně vyplněné v přehledu. Nezávisí na vybraném roce.</p>
+        <p class="panel-subtitle">Ceny za aktuální kalendářní měsíc ve zvoleném roce a měně, pokud jsou v přehledu vyplněné.</p>
       </div>
     </div>
     <div class="month-grid">
       <article class="month-metric">
-        <p class="kicker">Elektřina · aktuální měsíc</p>
+        <p class="kicker">Elektřina · vybraný rok</p>
         <strong id="current-electricity">—</strong>
         <div class="unit" id="current-electricity-unit">Kč/MWh</div>
         <p class="detail" id="current-electricity-detail">Cena zatím není vyplněna.</p>
       </article>
       <article class="month-metric purple">
-        <p class="kicker">Plyn · aktuální měsíc</p>
+        <p class="kicker">Plyn · vybraný rok</p>
         <strong id="current-gas">—</strong>
         <div class="unit" id="current-gas-unit">Kč/MWh</div>
         <p class="detail" id="current-gas-detail">Cena zatím není vyplněna.</p>
@@ -231,8 +231,8 @@
         <p><strong>Roční průměr</strong> je prostý aritmetický průměr dostupných měsíčních hodnot, počítaný zvlášť pro elektřinu a plyn. Nejde o průměr vážený spotřebou ani o cenu konkrétního produktu.</p>
         <p><strong>Chybějící data</strong> jsou v interní datové sadě uložena jako <code>null</code>, nikoli jako cena 0. Skutečná nulová i záporná cena je podporována.</p>
         <p><strong>Měna CZK/EUR</strong> přepíná samostatně uložené hodnoty z původního podkladu. Neprovádí se přepočet aktuálním směnným kurzem.</p>
-        <p><strong>Aktuální měsíc</strong> se určí podle kalendářního data v časové zóně Praha. Elektřina i plyn zobrazují přímo ručně zapsanou měsíční hodnotu v objektu <code>spotPrices</code>. Pokud chybí, zobrazí se pomlčka; žádná cena se automaticky nenačítá ani neodhaduje.</p>
-        <p><strong>Zvýraznění v tabulce</strong> se použije jen pro aktuální měsíc skutečného aktuálního roku. CSV obsahuje data vybraného roku, nikoli samostatnou kartu aktuálního měsíce.</p>
+        <p><strong>Aktuální měsíc</strong> se určí podle kalendářního data v časové zóně Praha, rok a měna podle zvolených filtrů. Elektřina i plyn zobrazují přímo ručně zapsanou měsíční hodnotu v objektu <code>spotPrices</code>. Pokud chybí, zobrazí se pomlčka; žádná cena se automaticky nenačítá ani neodhaduje.</p>
+        <p><strong>Zvýraznění v tabulce</strong> se použije jen pro aktuální měsíc skutečného aktuálního roku. CSV obsahuje data vybraného roku, včetně hodnot zobrazených v kartě aktuálního měsíce, pokud jsou dostupné.</p>
       </div>
     </details>
   </section>
@@ -759,7 +759,8 @@ function getPragueMonth() {
 }
 
 function updateCurrentMonth() {
-  const { year, monthIndex } = getPragueMonth();
+  const { monthIndex } = getPragueMonth();
+  const year = state.year;
   const row = spotPrices[year]?.[monthIndex];
   const month = row?.month || new Intl.DateTimeFormat('cs-CZ', { month: 'long', timeZone: 'Europe/Prague' }).format(new Date());
   $('current-month-name').textContent = `· ${month} ${year}`;
