@@ -2,6 +2,31 @@
 (function(){
  'use strict';
  const $=id=>document.getElementById(id);
+ // Vložení českého data přímo do nativního datumového pole (i dynamicky přidané řádky).
+ // Hodnota zůstává ISO YYYY-MM-DD pro existující náhledy, validaci a export.
+ function normalizePastedDate(raw){
+  const value=String(raw||'').trim();
+  let y,m,d,match=value.match(/^(\d{1,2})\s*\.\s*(\d{1,2})\s*\.\s*(\d{4})$/);
+  if(match){d=Number(match[1]);m=Number(match[2]);y=Number(match[3]);}
+  else{match=value.match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!match)return null;y=Number(match[1]);m=Number(match[2]);d=Number(match[3]);}
+  if(y<1||y>9999||m<1||m>12||d<1)return null;
+  const leap=y%4===0&&(y%100!==0||y%400===0);
+  const max=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31][m-1];
+  if(d>max)return null;
+  return String(y).padStart(4,'0')+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+ }
+ document.addEventListener('paste',function(event){
+  const field=event.target;
+  if(!(field instanceof HTMLInputElement)||field.type!=='date'||field.disabled||field.readOnly||event.defaultPrevented)return;
+  const raw=event.clipboardData?.getData('text/plain');if(!raw)return;
+  const value=normalizePastedDate(raw);
+  if(!value)return; // ostatní obsah ponechá původnímu chování prohlížeče
+  event.preventDefault();
+  field.value=value;
+  field.dispatchEvent(new Event('input',{bubbles:true}));
+  field.dispatchEvent(new Event('change',{bubbles:true}));
+ },true);
+
  function start(){
   const form=document.querySelector('form');if(!form)return;
   // Load the common preview layer for every generator. The original pilot already links it.
