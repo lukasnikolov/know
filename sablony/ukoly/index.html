@@ -15,6 +15,23 @@
 @media (max-width:1200px){.app-shell{grid-template-columns:238px minmax(0,1fr)}.left{grid-column:1;grid-row:1}.results{grid-column:2;grid-row:1/span 2}.right{grid-column:1;grid-row:2}.side{max-height:none;position:static;overflow:visible}.crm-grid.compact{grid-template-columns:repeat(2,minmax(0,1fr))}.crm-grid.compact .crm-field.wide{grid-column:auto}}
 @media (max-width:800px){.topinner{padding:18px 17px;align-items:flex-start;flex-wrap:wrap}.topinner h1{font-size:23px}.app-shell{display:flex;flex-direction:column;padding:15px;gap:16px}.left,.results,.right{width:100%}.side{max-height:none}.crm-grid.compact{grid-template-columns:repeat(2,minmax(0,1fr))}.catlist{max-height:220px}.results-head{margin-top:4px}}
 @media (max-width:520px){.topinner h1{font-size:22px}.branding{gap:5px}.task-title{font-size:16px}.crm-grid,.crm-grid.compact{grid-template-columns:1fr}.crm-grid.compact .crm-field.wide{grid-column:1}.task-actions .button{width:100%}.pageline{flex-direction:column;align-items:stretch}.pagination{justify-content:center}.right-panel{padding:15px}}
+/* Kompaktní rozměry karet úkolů – pouze vizuální úprava */
+.cards{gap:14px}
+.task-card .task-top{padding:10px 14px}
+.task-card .task-aux{gap:6px;margin-bottom:5px}
+.task-card .tag{padding:2px 6px}
+.task-card .task-title{font-size:16px;line-height:1.3}
+.task-card .task-meta{padding:10px 14px}
+.task-card .task-meta h4{margin-bottom:6px}
+.task-card .task-meta .meta-subheading{margin-top:10px}
+.task-card .crm-grid,.task-card .crm-grid.compact{gap:6px 9px}
+.task-card .crm-label{margin-bottom:2px}
+.task-card .crm-value{min-height:26px;padding:4px 8px;line-height:1.35}
+.task-card .desc-wrap{padding:10px 14px}
+.task-card .desc-head{margin-bottom:5px}
+.task-card .description{min-height:42px;padding:9px 10px;line-height:1.5}
+.task-card .task-actions{padding:8px 14px;gap:7px}
+.task-card .task-actions .button{padding:6px 10px}
 @media print{.left,.right,.tools,.pagination,.task-actions,.topbar,.footer{display:none!important}.app-shell{display:block;margin:0;padding:0}.task-card{break-inside:avoid;margin-bottom:15px}.results-head{display:none}}
 </style>
 </head>
