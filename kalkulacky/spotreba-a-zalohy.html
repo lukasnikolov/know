@@ -56,6 +56,19 @@ html:not(.access-granted) body>footer,
 html:not(.access-granted) body>section,
 html:not(.access-granted) body>.wrap {visibility:hidden!important}
 html:not(.access-granted) #kalk-access-gate{display:grid!important;visibility:visible!important}
+</style><style id="znalostka-energy-v1">
+/* Znalostka Energy – visual layer; calculation and access logic unchanged */
+:root{--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--soft:#f8fafc;--green:#94c11f;--violet:#9362d6}
+body{background:#fff;font:14px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+body>header{max-width:1180px;margin:18px auto 0;padding:24px 26px;background:linear-gradient(115deg,#eef6d9,#f8fbf2 72%,#fff);color:#1e293b;border:1px solid #dce8c5;border-radius:22px}
+header .kicker{color:#60781a;letter-spacing:.12em}header h1{font-size:clamp(23px,3vw,30px);font-weight:780}header p{color:#64748b}.headerbadge{border-color:#d6e5bb;color:#536b23;background:#fff}
+nav,main,footer{max-width:1180px}nav{padding:0;margin:16px auto 12px;gap:10px}.tabbtn{flex:1;justify-content:center;min-height:48px;color:#475569;border-color:#e2e8f0;border-radius:14px;box-shadow:none}.tabbtn[aria-selected="true"]{background:#eef6dc;color:#415710;border-color:#94c11f;box-shadow:inset 0 -3px #94c11f}
+main{padding:0 0 24px}.notice{border-color:#e2e8f0;border-left:3px solid #94c11f;box-shadow:none;border-radius:12px;padding:10px 14px}.indicator{font-weight:650;color:#60781a}.toolbar{padding:8px 0 12px}.btn{border-radius:10px;font-weight:700;background:#334155}.btn.green{background:#60781a;color:#fff}.btn.outline{border-color:#e2e8f0;color:#475569}.frame{border-radius:16px;box-shadow:none}
+.card{border:1px solid #e2e8f0;border-radius:20px;box-shadow:0 5px 18px #1e293b08}.notes-head h2{color:#1e293b;font-size:21px;letter-spacing:-.025em}.notes-head h2:before{content:"";display:inline-block;width:4px;height:20px;background:#9362d6;border-radius:3px;margin-right:10px;vertical-align:-3px}
+#noteEditor{background:#fff;border-color:#e2e8f0;font:14px/1.65 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}.selectrow select{border-color:#e2e8f0}.examples>div{background:#f8fafc;border-color:#e2e8f0;border-radius:14px}.examples strong{color:#60781a}
+#kalk-access-gate{background:#fff}.access-card{border-color:#e2e8f0;box-shadow:0 12px 35px #1e293b12}.access-head{background:linear-gradient(125deg,#eef6d9,#f8fbf2);color:#1e293b;border-bottom:3px solid #94c11f}.access-head small{color:#60781a}.access-head h2{color:#1e293b}.access-head p{color:#64748b}.access-form button{background:#60781a}
+@media(max-width:1210px){body>header{margin-left:14px;margin-right:14px}nav,main{margin-left:14px;margin-right:14px}}@media(max-width:730px){body>header{padding:17px;margin-top:8px}nav{gap:5px}.tabbtn{padding:9px 5px;font-size:11px}main,nav{margin-left:8px;margin-right:8px}.headerbadge{display:none}.card{padding:15px}}
+@media print{body>header{margin:0;border:0;background:#fff;padding:0;box-shadow:none}.card{border:0;box-shadow:none}main{margin:0}}
 </style></head>
 <body>
 <div id="kalk-access-gate" role="main" aria-labelledby="access-title">
@@ -579,7 +592,16 @@ html:not(.access-granted) #kalk-access-gate{display:grid!important;visibility:vi
       *, *::before, *::after { transition-duration: .01ms !important; }
     }
   &lt;/style&gt;
-&lt;/head&gt;
+&lt;style id=&quot;znalostka-energy-v1&quot;&gt;
+/* Znalostka Energy – consumption cards */
+:root{--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--soft:#f8fafc;--electric-dark:#60781a;--gas-dark:#6940a3}
+html,body{background:#fff;color:var(--ink);font:14px/1.5 system-ui,-apple-system,&quot;Segoe UI&quot;,Arial,sans-serif}
+.hero{padding:12px 18px 16px;background:#fff;color:var(--ink);border:0}.hero::before,.hero::after{display:none}.hero-inner{width:min(1140px,100%)}.eyebrow{color:#60781a;font-size:10px;margin-bottom:5px}.eyebrow::before{width:20px;height:3px;background:#94c11f}.hero h1{font-size:clamp(20px,3vw,25px);letter-spacing:-.025em;line-height:1.2}.hero p{margin:6px 0 0;font-size:13px;color:#64748b}.formula-pill{margin-top:10px;background:#f8fafc;color:#475569;border:1px solid #e2e8f0;padding:5px 10px 5px 5px;font-size:11px}.formula-pill strong{background:#e8f2d0;color:#536b23}
+.page-shell{width:min(1140px,calc(100% - 24px));margin:0 auto 16px;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}.card{border-color:#e2e8f0;border-radius:20px;box-shadow:0 5px 18px #1e293b09}.card::before{height:3px}.electricity-card::before{background:#94c11f}.gas-card::before{background:#9362d6}.card-heading{padding:17px 18px 14px;gap:12px}.icon-badge{width:42px;height:42px;border-radius:12px}.card-kicker{font-size:10px}.card-heading h2{font-size:17px;font-weight:750;color:#1e293b}
+form{padding:16px 18px 18px}fieldset{margin-bottom:16px}legend{font-size:12px;margin-bottom:8px}label&gt;span{font-size:11px;margin-bottom:5px}.field-grid{gap:10px}input{height:39px;border-color:#dbe3eb;border-radius:9px;font-size:13px}.meter-row input{height:37px}.meter-row{padding:8px}.meter-head{padding:8px;font-size:10px}.primary-button,.secondary-button{min-height:40px;font-size:13px}.electricity-button{background:#94c11f;color:#263716}.electricity-button:hover{background:#7fa91b}.gas-button{background:#8050c5}.hint{font-size:11px}
+.result-panel{margin:0 12px 12px;padding:14px 12px 12px;border-radius:15px}.result-header{padding:0 4px 12px}.result-header h3{font-size:15px}.total-result{background:#fff;color:#1e293b;border:1px solid #dce8c5;padding:13px}.total-result small{color:#64748b}.total-result strong{color:#60781a;font-size:1.35rem}.total-result b{color:#60781a}.gas-result .total-result{border-color:#e0d2f1}.gas-result .total-result strong,.gas-result .total-result b{color:#6940a3}.task-note textarea{background:#fff;font:12px/1.6 system-ui,-apple-system,&quot;Segoe UI&quot;,Arial,sans-serif;min-height:180px}.copy-button{background:#60781a}.gas-result .copy-button{background:#6940a3}footer{padding-bottom:12px}
+@media(max-width:960px){.page-shell{grid-template-columns:1fr;width:min(680px,calc(100% - 24px))}}@media(max-width:580px){.hero{padding:10px 12px 14px}.page-shell{margin:0 auto 12px}.card-heading,form{padding-left:14px;padding-right:14px}.formula-pill{border-radius:10px}}
+&lt;/style&gt;&lt;/head&gt;
 &lt;body&gt;
   &lt;header class=&quot;hero&quot;&gt;
     &lt;div class=&quot;hero-inner&quot;&gt;
@@ -1422,7 +1444,21 @@ body.is-gas #inputSummary {
   &lt;/style&gt;
   
 
-&lt;/head&gt;
+&lt;style id=&quot;znalostka-energy-v1&quot;&gt;
+/* Znalostka Energy – advance dashboard */
+:root{--epet:#94c11f;--epet-dark:#60781a;--ink:#1e293b;--muted:#64748b;--soft:#f8fafc;--energy-accent:#94c11f;--energy-dark:#60781a;--energy-soft:#f3f8e7;--energy-border:#dce8c5}
+body:has(#supplier option[value=&quot;de&quot;]:checked){--epet:#f99f1c;--epet-dark:#a85c09;--energy-accent:#f99f1c;--energy-dark:#a85c09;--energy-soft:#fff7e9;--energy-border:#f4dcb8}
+body.crm-body{background:#fff;color:#1e293b;font:13px/1.5 system-ui,-apple-system,&quot;Segoe UI&quot;,Arial,sans-serif}
+#appContent{max-width:1160px;margin:auto}.crm-topbar{position:relative;background:#fff;color:#1e293b;border:1px solid #e2e8f0;border-radius:14px;margin:0 8px;box-shadow:0 3px 12px #1e293b06}.crm-topbar .container-fluid{padding:8px 12px!important}.brand-pill{background:var(--energy-soft);color:var(--energy-dark);border:1px solid var(--energy-border);border-radius:9px;font-size:12px}.crm-topbar .fw-bold{letter-spacing:-.02em}.crm-topbar .btn{font-size:12px}.crm-topbar .badge{font-weight:600;color:#475569}
+.crm-card,.card{border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 5px 18px #1e293b08}.card-header{background:#fff;border-bottom:1px solid #e2e8f0;border-radius:18px 18px 0 0!important;padding:13px 15px!important;color:#1e293b}.crm-compact{padding:14px}.crm-section-title{color:var(--energy-dark);font-size:12px;letter-spacing:.05em;margin-bottom:8px;border-left:3px solid var(--energy-accent);padding-left:8px}.crm-section-title.mt-3{border-top:1px solid #edf2f7;padding-top:12px;margin-top:16px!important}.crm-subtitle{color:#334155;font-size:13px;margin:0 0 8px}
+.form-label{font-size:12px;font-weight:650;color:#475569;line-height:1.4}.form-control,.form-select{border:1px solid #dbe3eb;border-radius:9px;min-height:36px;font-size:13px;background-color:#fff}.required-field{border-left:3px solid var(--energy-accent);background-color:#fff}.form-control:focus,.form-select:focus{border-color:var(--energy-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--energy-accent) 20%,transparent);outline:none}.btn{border-radius:9px;font-weight:650}.btn-epet{background:var(--energy-accent);border-color:var(--energy-accent);color:#263716}.btn-epet:hover{background:var(--energy-dark);border-color:var(--energy-dark);color:#fff}.btn-outline-secondary,.btn-outline-dark{border-color:#dbe3eb;color:#475569}
+.kpi{background:#fff;border-color:#e2e8f0;border-radius:14px}.kpi .label{font-size:11px;color:#64748b;font-weight:650}.kpi .value{font-size:17px;color:#1e293b;overflow-wrap:anywhere}.kpi .sub{font-size:10px;color:#64748b}.kpi-result.theme-electricity,.kpi-result.theme-gas{background:var(--energy-soft);border-color:var(--energy-border);box-shadow:none;padding:17px 18px}.kpi-result.theme-electricity .kpi-main,.kpi-result.theme-gas .kpi-main{font-size:clamp(26px,3.8vw,38px);font-weight:800;letter-spacing:-.04em;color:var(--energy-dark)}.kpi-result.theme-gas{background:#f6f1fc;border-color:#e0d2f1}.kpi-result.theme-gas .kpi-main{color:#6940a3}.kpi-result .kpi-alt{font-size:15px}.kpi-result .kpi-main small{font-size:12px;letter-spacing:0}.kpi-result .kpi-alt .alt-note{font-size:12px}
+#inputSummary,body.is-gas #inputSummary{background:#f8fafc;border-color:#e2e8f0!important;border-radius:13px;box-shadow:none}.task-note-panel{background:#fff;border-color:#e2e8f0;border-radius:18px;box-shadow:0 5px 18px #1e293b08}.task-note-heading{color:#6940a3}.task-note-preview{border-color:#e2e8f0;border-radius:10px;background:#f8fafc;min-height:150px;font:13px/1.6 system-ui,-apple-system,&quot;Segoe UI&quot;,Arial,sans-serif}
+.nav-pills-sm{background:#f8fafc;border:1px solid #e2e8f0;border-radius:11px;padding:5px;flex-wrap:wrap}.nav-pills-sm .nav-link{color:#475569;border-radius:8px;font-size:12px}.nav-pills-sm .nav-link.active{background:var(--energy-soft);color:var(--energy-dark);box-shadow:inset 0 -2px var(--energy-accent)}.table thead th{background:#f8fafc;color:#475569;font-size:11px;white-space:normal}.table td,.table th{padding:7px 6px;border-color:#e2e8f0}.table tfoot th{background:#f8fafc;color:#334155}.table-responsive{border:1px solid #e2e8f0;border-radius:11px}.table-responsive .table{margin-bottom:0}.table input{min-width:72px}
+@media screen and (min-width:900px){#appContent&gt;.container-fluid&gt;.row&gt;aside{width:37%}#appContent&gt;.container-fluid&gt;.row&gt;main{width:63%}#appContent main&gt;.row&gt;div.col-lg-5{width:100%}#appContent main&gt;.row&gt;div.col-lg-7{width:100%}#appContent main&gt;.row&gt;div.col-lg-7 .col-md-3{width:33.3333%}#tabBreakdown&gt;.row&gt;.col-lg-6{width:100%}}
+@media(max-width:899px){#appContent&gt;.container-fluid&gt;.row&gt;aside,#appContent&gt;.container-fluid&gt;.row&gt;main{width:100%}.crm-topbar .ms-auto{margin-left:0!important;flex-wrap:wrap}.crm-topbar .container-fluid&gt;.d-flex{flex-wrap:wrap}.crm-card.h-100{height:auto!important}}
+@media print{.crm-topbar{position:static;background:#fff!important;color:#1e293b;border:0;box-shadow:none}.card{box-shadow:none}.table-responsive{overflow:visible}.task-note-panel{display:none!important}}
+&lt;/style&gt;&lt;/head&gt;
 
 &lt;body class=&quot;crm-body&quot;&gt;
 
