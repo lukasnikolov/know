@@ -1458,6 +1458,8 @@ body.crm-body{background:#fff;color:#1e293b;font:13px/1.5 system-ui,-apple-syste
 @media screen and (min-width:900px){#appContent&gt;.container-fluid&gt;.row&gt;aside{width:37%}#appContent&gt;.container-fluid&gt;.row&gt;main{width:63%}#appContent main&gt;.row&gt;div.col-lg-5{width:100%}#appContent main&gt;.row&gt;div.col-lg-7{width:100%}#appContent main&gt;.row&gt;div.col-lg-7 .col-md-3{width:33.3333%}#tabBreakdown&gt;.row&gt;.col-lg-6{width:100%}}
 @media(max-width:899px){#appContent&gt;.container-fluid&gt;.row&gt;aside,#appContent&gt;.container-fluid&gt;.row&gt;main{width:100%}.crm-topbar .ms-auto{margin-left:0!important;flex-wrap:wrap}.crm-topbar .container-fluid&gt;.d-flex{flex-wrap:wrap}.crm-card.h-100{height:auto!important}}
 @media print{.crm-topbar{position:static;background:#fff!important;color:#1e293b;border:0;box-shadow:none}.card{box-shadow:none}.table-responsive{overflow:visible}.task-note-panel{display:none!important}}
+&lt;/style&gt;&lt;style id=&quot;energy-cost-chart-style&quot;&gt;
+.cost-chart{margin:0 0 14px;padding:16px;border:1px solid #e2e8f0;border-radius:18px;background:#fff;box-shadow:0 5px 18px #1e293b08}.cost-chart h3{margin:0 0 3px;font-size:15px;font-weight:750;color:#1e293b}.cost-chart .chart-period{color:#64748b;font-size:11px;margin:0 0 12px}.cost-chart-layout{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.cost-ring{width:152px;height:152px;flex:0 0 152px;position:relative;margin:0 auto}.cost-ring svg{width:100%;height:100%;display:block}.cost-ring-center{position:absolute;inset:23px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;pointer-events:none}.cost-ring-center strong{font-size:clamp(11px,1.7vw,15px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.2}.cost-ring-center small{color:#64748b;font-size:10px}.cost-legend{flex:1;min-width:190px}.cost-line{display:grid;grid-template-columns:10px 1fr auto;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #eef2f6;font-size:12px}.cost-line:last-child{border:0}.cost-dot{width:10px;height:10px;border-radius:3px;background:var(--dot)}.cost-line small{display:block;color:#64748b;font-size:11px}.cost-line strong{font-variant-numeric:tabular-nums;text-align:right;font-size:12px}.cost-chart-status{margin:8px 0 0;color:#64748b;font-size:11px}.cost-chart[data-valid=&quot;false&quot;] .cost-ring-center strong{color:#64748b}@media(max-width:420px){.cost-chart-layout{gap:8px}.cost-legend{min-width:100%}}@media print{.cost-chart{display:none!important}}
 &lt;/style&gt;&lt;/head&gt;
 
 &lt;body class=&quot;crm-body&quot;&gt;
@@ -1667,6 +1669,10 @@ body.crm-body{background:#fff;color:#1e293b;font:13px/1.5 system-ui,-apple-syste
        
   &lt;/div&gt;
 &lt;/div&gt;
+&lt;section class=&quot;cost-chart&quot; id=&quot;energyCostChart&quot; aria-labelledby=&quot;energyCostTitle&quot; data-valid=&quot;false&quot;&gt;
+&lt;h3 id=&quot;energyCostTitle&quot;&gt;Struktura nákladů&lt;/h3&gt;&lt;p class=&quot;chart-period&quot; id=&quot;energyCostPeriod&quot;&gt;Za zadané období · včetně DPH&lt;/p&gt;
+&lt;div class=&quot;cost-chart-layout&quot;&gt;&lt;div class=&quot;cost-ring&quot;&gt;&lt;svg viewBox=&quot;0 0 160 160&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;80&quot; cy=&quot;80&quot; r=&quot;60&quot; fill=&quot;none&quot; stroke=&quot;#e2e8f0&quot; stroke-width=&quot;19&quot;/&gt;&lt;g transform=&quot;rotate(-90 80 80)&quot; fill=&quot;none&quot; stroke-width=&quot;19&quot;&gt;&lt;circle id=&quot;energyArc0&quot; cx=&quot;80&quot; cy=&quot;80&quot; r=&quot;60&quot; stroke=&quot;#94c11f&quot; stroke-dasharray=&quot;0 377&quot;/&gt;&lt;circle id=&quot;energyArc1&quot; cx=&quot;80&quot; cy=&quot;80&quot; r=&quot;60&quot; stroke=&quot;#9362d6&quot; stroke-dasharray=&quot;0 377&quot;/&gt;&lt;circle id=&quot;energyArc2&quot; cx=&quot;80&quot; cy=&quot;80&quot; r=&quot;60&quot; stroke=&quot;#94a3b8&quot; stroke-dasharray=&quot;0 377&quot;/&gt;&lt;/g&gt;&lt;/svg&gt;&lt;div class=&quot;cost-ring-center&quot;&gt;&lt;strong id=&quot;energyCostTotal&quot;&gt;—&lt;/strong&gt;&lt;small&gt;Kč celkem&lt;/small&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;cost-legend&quot;&gt;
+&lt;div class=&quot;cost-line&quot;&gt;&lt;span class=&quot;cost-dot&quot; id=&quot;energyDot0&quot; style=&quot;--dot:#94c11f&quot;&gt;&lt;/span&gt;&lt;span&gt;Obchodní část&lt;small id=&quot;energyPct0&quot;&gt;—&lt;/small&gt;&lt;/span&gt;&lt;strong id=&quot;energyVal0&quot;&gt;—&lt;/strong&gt;&lt;/div&gt;&lt;div class=&quot;cost-line&quot;&gt;&lt;span class=&quot;cost-dot&quot; id=&quot;energyDot1&quot; style=&quot;--dot:#9362d6&quot;&gt;&lt;/span&gt;&lt;span&gt;Regulovaná část&lt;small id=&quot;energyPct1&quot;&gt;—&lt;/small&gt;&lt;/span&gt;&lt;strong id=&quot;energyVal1&quot;&gt;—&lt;/strong&gt;&lt;/div&gt;&lt;div class=&quot;cost-line&quot;&gt;&lt;span class=&quot;cost-dot&quot; id=&quot;energyDot2&quot; style=&quot;--dot:#94a3b8&quot;&gt;&lt;/span&gt;&lt;span&gt;DPH&lt;small id=&quot;energyPct2&quot;&gt;—&lt;/small&gt;&lt;/span&gt;&lt;strong id=&quot;energyVal2&quot;&gt;—&lt;/strong&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=&quot;cost-chart-status&quot; id=&quot;energyCostStatus&quot; role=&quot;status&quot;&gt;Vyplň vstupní údaje pro přepočet.&lt;/p&gt;&lt;/section&gt;
 &lt;!-- SOUHRN ZADANÝCH VSTUPŮ --&gt;
 &lt;div class=&quot;alert alert-light border small mb-3 d-flex align-items-start gap-2&quot; id=&quot;inputSummary&quot;&gt;
   &lt;i class=&quot;bi bi-info-circle-fill text-success mt-1&quot;&gt;&lt;/i&gt;
@@ -4756,7 +4762,42 @@ document.getElementById(&#x27;btnPDF&#x27;).addEventListener(&#x27;click&#x27;, 
   emitHeight();
 })();
 &lt;/script&gt;
-&lt;/html&gt;
+&lt;script id=&quot;energy-cost-chart-script&quot;&gt;
+(function(){
+ const get=id=&gt;document.getElementById(id);
+ const money=new Intl.NumberFormat('cs-CZ',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const pct=new Intl.NumberFormat('cs-CZ',{minimumFractionDigits:1,maximumFractionDigits:1});
+ const parse=text=&gt;{const cleaned=String(text).replace(/[\s\u00a0\u202f]/g,'').replace(/Kč/g,'').replace(',','.');return cleaned?Number(cleaned):NaN;};
+ function render(){
+  const chart=get('energyCostChart');if(!chart)return;
+  const months=Number(get('months').value);
+  const values=['sumCommercial','sumRegulated','kpiVat'].map(id=&gt;parse(get(id).textContent));
+  const total=parse(get('kpiWithVat').textContent);
+  const invalid=!(months&gt;0)||get('btnCopyTask').disabled||!values.every(v=&gt;Number.isFinite(v)&amp;&amp;v&gt;=0)||!Number.isFinite(total)||total&lt;=0||Math.abs(values.reduce((a,b)=&gt;a+b,0)-total)&gt;0.03;
+  const color=get('supplier').value==='de'?'#f99f1c':'#94c11f';
+  get('energyArc0').setAttribute('stroke',color);get('energyDot0').style.setProperty('--dot',color);
+  chart.dataset.valid=String(!invalid);
+  get('energyCostPeriod').textContent=months&gt;0?'Za zadané období ('+pct.format(months)+' měs.) · včetně DPH':'Za zadané období · včetně DPH';
+  get('energyCostTotal').textContent=invalid?'—':money.format(total);
+  const circumference=2*Math.PI*60;let offset=0;
+  const sum=values.reduce((a,b)=&gt;a+b,0);
+  values.forEach((v,i)=&gt;{
+   const ratio=invalid?0:v/sum;
+   const arc=get('energyArc'+i);
+   arc.setAttribute('stroke-dasharray',(ratio*circumference)+' '+circumference);
+   arc.setAttribute('stroke-dashoffset',-offset);
+   offset+=ratio*circumference;
+   get('energyVal'+i).textContent=invalid?'—':money.format(v)+' Kč';
+   get('energyPct'+i).textContent=invalid?'—':pct.format(ratio*100)+' %';
+  });
+  get('energyCostStatus').textContent=invalid?'Graf je dostupný po platném výpočtu s kladnými celkovými náklady.':'Hodnoty odpovídají aktuálnímu položkovému rozpisu za zadané období, před zaokrouhlením měsíční zálohy.';
+ }
+ ['sumCommercial','sumRegulated','kpiVat','kpiWithVat','finalAdvance','btnCopyTask'].forEach(id=&gt;{
+  const node=get(id);if(node)new MutationObserver(render).observe(node,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['disabled']});
+ });
+ document.addEventListener('input',render);document.addEventListener('change',render);render();
+})();
+&lt;/script&gt;&lt;/html&gt;
 "></iframe></section>
 <section class="pane" id="pane-notes" aria-label="Upravitelný zápis do úkolu"><div class="card"><div class="notes-head"><div><h2>Zápis do úkolu – Popis řešení</h2><p>Automatický návrh můžeš libovolně přepsat, zkrátit nebo doplnit. Tvé úpravy se při dalším přepočtu neztratí.</p></div><button type="button" class="btn outline" id="btnRegenerateNote">Obnovit z výpočtu</button></div>
 <div class="selectrow"><label for="noteMode"><strong>Typ zápisu</strong></label><select id="noteMode"><option value="advance">Zálohy – stručný výsledek</option><option value="electricity">Spotřeba elektřiny – detailní postup</option><option value="gas">Spotřeba plynu – detailní postup</option><option value="both">Spotřeba + záloha (spojený zápis)</option></select></div>
