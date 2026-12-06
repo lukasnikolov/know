@@ -4463,6 +4463,12 @@ const BREAKER_K_PER_A_HOUSEHOLD = {
 // -----------------------------
     // 7) Výpočty – Elektřina
     // -----------------------------
+    function calculatePoze(phases, amps, months, consumptionMWh, rateA, capB){
+      const nonNegative=value=&gt;Math.max(0,Number(value)||0);
+      const metodaA=nonNegative(phases)*nonNegative(amps)*nonNegative(months)*nonNegative(rateA);
+      const metodaB=nonNegative(consumptionMWh)*nonNegative(capB);
+      return Math.min(metodaA,metodaB);
+    }
     function calcElectricity(){
       const months = n(el(&#x27;months&#x27;).value);
       const vt = n(el(&#x27;consVT&#x27;).value);
@@ -4505,6 +4511,8 @@ if (useAutoBreaker) {
         { name:&#x27;Daň z elektřiny&#x27;, qty: totalMWh, unit:&#x27;MWh&#x27;, unitPrice: (reg.tax_electricity ?? 28.30) }
       ];
 
+      const poze2027 = year2027() ? {phases:phase===&#x27;3x&#x27;?3:1,amps,rateA:reg.poze_amp,capB:reg.poze_cap} : null;
+      const periodPoze = poze2027 ? calculatePoze(poze2027.phases,amps,months,totalMWh,poze2027.rateA,poze2027.capB) : null;
       // Regulovaná část (bez DPH)
       const regulatedRows = [
         { name:&#x27;Distribuce elektřiny ve VT&#x27;, qty: vt, unit:&#x27;MWh&#x27;, unitPrice: reg.dist_vt, key:&#x27;dist_vt&#x27; },
@@ -4512,7 +4520,7 @@ if (useAutoBreaker) {
         { name:`Hlavní jistič (${breakerBand})`, qty: months, unit:&#x27;měsíc&#x27;, unitPrice: reg.breaker_month, key:&#x27;breaker_month&#x27; },
         { name:&#x27;Cena za činnost zúčtování OTE&#x27;, qty: months, unit:&#x27;měsíc&#x27;, unitPrice: reg.ote_month, key:&#x27;ote_month&#x27; },
         { name:&#x27;Systémové služby&#x27;, qty: totalMWh, unit:&#x27;MWh&#x27;, unitPrice: reg.system_services, key:&#x27;system_services&#x27; },
-        { name:&#x27;Podpora výkupu el. z OZE&#x27;, qty: totalMWh, unit:&#x27;MWh&#x27;, unitPrice: reg.oze, key:&#x27;oze&#x27; }
+        poze2027 ? {name:&#x27;POZE (nižší z variant A a B)&#x27;,qty:1,unit:&#x27;období&#x27;,unitPrice:periodPoze,key:&#x27;oze&#x27;,fixed:true} : { name:&#x27;Podpora výkupu el. z OZE&#x27;, qty: totalMWh, unit:&#x27;MWh&#x27;, unitPrice: reg.oze, key:&#x27;oze&#x27; }
       ];
 
       // Render tabulek
@@ -4540,7 +4548,7 @@ if (useAutoBreaker) {
 
       let sumR = 0;
       for(const r of regulatedRows){
-        const unitCell = renderEditableUnitPriceCell(r.unitPrice, r.key);
+        const unitCell = r.fixed ? CZ.format(r.unitPrice) : renderEditableUnitPriceCell(r.unitPrice, r.key);
         const line = r.qty * r.unitPrice;
         sumR += line;
         regBody.insertAdjacentHTML(&#x27;beforeend&#x27;, `
@@ -4562,7 +4570,7 @@ if (useAutoBreaker) {
         let newSumR = 0;
 
         for(const r of regulatedRows){
-          const up = overrides[r.key] ?? r.unitPrice;
+          const up = r.fixed ? r.unitPrice : (overrides[r.key] ?? r.unitPrice);
           const line = r.qty * up;
           newSumR += line;
           const cell = regBody.querySelector(`[data-linesum=&quot;${r.key}&quot;]`);
@@ -4584,7 +4592,7 @@ if (useAutoBreaker) {
           months, vt, nt, isTwo, totalMWh,
           priceVT, priceNT, supplierFee,
           tax_electricity: (reg?.tax_electricity ?? 28.30),
-          overrides
+          poze2027, overrides
         });
       }
 
@@ -4606,7 +4614,7 @@ if (useAutoBreaker) {
         months, vt, nt, isTwo, totalMWh,
         priceVT, priceNT, supplierFee,
         tax_electricity: (reg.tax_electricity ?? 28.30),
-        overrides: {
+        poze2027, overrides: {
           dist_vt: reg.dist_vt,
           dist_nt: reg.dist_nt,
           breaker_month: reg.breaker_month,
@@ -4617,7 +4625,7 @@ if (useAutoBreaker) {
       });
     }
 
-    function renderAdvanceElectricity({ months, vt, nt, isTwo, totalMWh, priceVT, priceNT, supplierFee, tax_electricity, overrides }){
+    function renderAdvanceElectricity({ months, vt, nt, isTwo, totalMWh, priceVT, priceNT, supplierFee, tax_electricity, poze2027, overrides }){
       const kVT = monthsFactor(vt, months);
       const kNT = monthsFactor(isTwo ? nt : 0, months);
       const kTotal = monthsFactor(totalMWh, months);
@@ -4642,7 +4650,7 @@ if (useAutoBreaker) {
         { name:&#x27;Hlavní jistič&#x27;, k:12, yearly: 12 * breakerMonth },
         { name:&#x27;Cena za činnost zúčtování OTE&#x27;, k:12, yearly: 12 * oteMonth },
         { name:&#x27;Systémové služby&#x27;, k:kTotal, yearly: kTotal * sys },
-        { name:&#x27;Podpora výkupu el. z OZE&#x27;, k:kTotal, yearly: kTotal * oze }
+        { name:poze2027?&#x27;POZE (nižší z variant A a B)&#x27;:&#x27;Podpora výkupu el. z OZE&#x27;, k:kTotal, yearly:poze2027?calculatePoze(poze2027.phases,poze2027.amps,12,kTotal,poze2027.rateA,poze2027.capB):kTotal * oze }
       ];
 
       const body = el(&#x27;tblAdvance&#x27;).querySelector(&#x27;tbody&#x27;);
