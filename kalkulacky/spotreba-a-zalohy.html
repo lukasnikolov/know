@@ -2039,6 +2039,7 @@ body.crm-body{background:#fff;color:#1e293b;font:13px/1.5 system-ui,-apple-syste
       if (omAddress) lines.push(`OM: ${omAddress}`);
       lines.push(`${commodityName} | ${supplier} | ${segment} | ${distributor} | Regulované ceny ${el(&#x27;priceYear&#x27;).value}`);
       if(year2027() &amp;&amp; el(&#x27;tariff&#x27;).value===&#x27;D56d&#x27;)lines.push(&#x27;D56d: regulované ceny D45d (2027).&#x27;);
+      if(year2027() &amp;&amp; el(&#x27;tariff&#x27;).value===&#x27;C35d&#x27;)lines.push(&#x27;C35d: regulované ceny C45d (2027).&#x27;);
 
       if (commodity === &#x27;electricity&#x27;) {
         const tariff = el(&#x27;tariff&#x27;).value || &#x27;—&#x27;;
@@ -5128,13 +5129,17 @@ PRICEBOOK.gas[&#x27;QUANTUM, a.s.&#x27;] = {
   }
 };
     const PRICEBOOK_2027_FIRMA = {&#x27;ČEZ Distribuce, a.s.&#x27;:PRICEBOOK_2027_CEZ_FIRMA};
+    // C35d: historická volba pro operátory, od 2027 se použije C45d.
+    for(const pricebook of Object.values(PRICEBOOK_2027_FIRMA)){
+      if(pricebook.C45d) pricebook.C35d = pricebook.C45d;
+    }
     const activePricebook2027 = () =&gt; el(&#x27;segment&#x27;).value===&#x27;business&#x27; ? PRICEBOOK_2027_FIRMA : PRICEBOOK_2027_DOM;
     const year2027 = () =&gt; el(&#x27;priceYear&#x27;).value === &#x27;2027&#x27;;
     const isTwoTariff = tariff =&gt; !(year2027() &amp;&amp; tariff===&#x27;C62d&#x27;) &amp;&amp; TWO_TARIFF.has(tariff);
     function syncPriceYear(){
       const limited=year2027();
       el(&#x27;commodity&#x27;).disabled=limited;
-      el(&#x27;priceYearHint&#x27;).textContent=limited?(el(&#x27;segment&#x27;).value===&#x27;business&#x27;?&#x27;2027: firma • ČEZ Distribuce. C60d vyžaduje zvláštní výpočet a C35d není v ceníku.&#x27;:&#x27;2027: domácnost • ČEZ / EG.D / PRE. D56d používá ceny D45d.&#x27;):&#x27;2026 – původní ceníky.&#x27;;
+      el(&#x27;priceYearHint&#x27;).textContent=limited?(el(&#x27;segment&#x27;).value===&#x27;business&#x27;?&#x27;2027: firma • ČEZ Distribuce. C60d vyžaduje zvláštní výpočet. C35d používá ceny C45d.&#x27;:&#x27;2027: domácnost • ČEZ / EG.D / PRE. D56d používá ceny D45d.&#x27;):&#x27;2026 – původní ceníky.&#x27;;
     }
     function lookupRegulatedPricesElectricity(distributor, tariff, breakerBandLabel){
       if(year2027()){
@@ -5190,7 +5195,7 @@ PRICEBOOK.gas[&#x27;QUANTUM, a.s.&#x27;] = {
 
     function fillTariffs(){
       const seg = el(&#x27;segment&#x27;).value;
-      const list = year2027() ? Object.keys(activePricebook2027()[el(&#x27;distributor&#x27;).value] || {}) : (TARIFFS[seg] || []);
+      const list = year2027() ? Object.keys(activePricebook2027()[el(&#x27;distributor&#x27;).value] || {}).sort() : (TARIFFS[seg] || []);
       el(&#x27;tariff&#x27;).innerHTML = list.map(x=&gt;`&lt;option value=&quot;${x}&quot;&gt;${x}&lt;/option&gt;`).join(&#x27;&#x27;);
     }
 
@@ -5644,6 +5649,8 @@ if (useAutoBreaker) {
     // 9) Spuštění
     // -----------------------------
 function calculate(){
+  syncPriceYear();
+  if(year2027() &amp;&amp; el(&#x27;tariff&#x27;).value===&#x27;C35d&#x27;)el(&#x27;priceYearHint&#x27;).textContent=&#x27;C35d je od 1. 1. 2027 nahrazena C45d. Pro výpočet jsou automaticky použity regulované ceny C45d.&#x27;;
   if(el(&#x27;commodity&#x27;).value === &#x27;electricity&#x27;){
     updateBreakerHelper();
     calcElectricity();
@@ -5652,7 +5659,7 @@ function calculate(){
   }
 
   updateInputSummary();
-  const summary=el(&#x27;inputSummaryText&#x27;);if(summary){const year=document.createElement(&#x27;div&#x27;);year.textContent=&#x27;Regulované ceny: &#x27;+el(&#x27;priceYear&#x27;).value+(year2027() &amp;&amp; el(&#x27;tariff&#x27;).value===&#x27;D56d&#x27;?&#x27; (D56d = D45d)&#x27;:&#x27;&#x27;);summary.prepend(year);}
+  const summary=el(&#x27;inputSummaryText&#x27;);if(summary){const year=document.createElement(&#x27;div&#x27;);year.textContent=&#x27;Regulované ceny: &#x27;+el(&#x27;priceYear&#x27;).value+(year2027() &amp;&amp; el(&#x27;tariff&#x27;).value===&#x27;D56d&#x27;?&#x27; (D56d = D45d)&#x27;:year2027() &amp;&amp; el(&#x27;tariff&#x27;).value===&#x27;C35d&#x27;?&#x27; (C35d = C45d)&#x27;:&#x27;&#x27;);summary.prepend(year);}
 }
 
     function resetDemo(){
