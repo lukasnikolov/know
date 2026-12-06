@@ -1517,6 +1517,12 @@ body.crm-body{background:#fff;color:#1e293b;font:13px/1.5 system-ui,-apple-syste
                 &lt;/select&gt;
               &lt;/div&gt;
 
+              &lt;div class=&quot;col-12&quot;&gt;
+                &lt;label class=&quot;form-label mb-1&quot; for=&quot;priceYear&quot;&gt;&lt;i class=&quot;bi bi-calendar3 me-1&quot;&gt;&lt;/i&gt;Rok regulovaných cen&lt;/label&gt;
+                &lt;select id=&quot;priceYear&quot; class=&quot;form-select form-select-sm&quot;&gt;&lt;option value=&quot;2026&quot; selected&gt;2026&lt;/option&gt;&lt;option value=&quot;2027&quot;&gt;2027 – ČEZ / domácnost&lt;/option&gt;&lt;/select&gt;
+                &lt;div id=&quot;priceYearHint&quot; class=&quot;form-text&quot; role=&quot;status&quot;&gt;2026 – původní ceníky.&lt;/div&gt;
+              &lt;/div&gt;
+
               &lt;div class=&quot;col-6&quot;&gt;
                 &lt;label class=&quot;form-label mb-1&quot;&gt;Komodita &lt;span class=&quot;jsTip&quot; data-tip=&quot;Elektřina / Plyn. Přepne výpočet a nabídku distribučních sazeb.&quot; data-tip-title=&quot;Komodita&quot;&gt;&lt;i class=&quot;bi bi-info-circle&quot;&gt;&lt;/i&gt;&lt;/span&gt; &lt;/label&gt;
                 &lt;select id=&quot;commodity&quot; class=&quot;form-select form-select-sm required-field&quot;&gt;
@@ -2031,7 +2037,8 @@ body.crm-body{background:#fff;color:#1e293b;font:13px/1.5 system-ui,-apple-syste
       if (omIdentifier) omParts.push(`EAN/EIC: ${omIdentifier}`);
       if (omParts.length) lines.push(omParts.join(&#x27; | &#x27;));
       if (omAddress) lines.push(`OM: ${omAddress}`);
-      lines.push(`${commodityName} | ${supplier} | ${segment} | ${distributor}`);
+      lines.push(`${commodityName} | ${supplier} | ${segment} | ${distributor} | Regulované ceny ${el(&#x27;priceYear&#x27;).value}`);
+      if(year2027() &amp;&amp; el(&#x27;tariff&#x27;).value===&#x27;D56d&#x27;)lines.push(&#x27;D56d: regulované ceny D45d (2027).&#x27;);
 
       if (commodity === &#x27;electricity&#x27;) {
         const tariff = el(&#x27;tariff&#x27;).value || &#x27;—&#x27;;
@@ -2219,7 +2226,7 @@ document.getElementById(&quot;commodity&quot;)?.addEventListener(&quot;change&qu
       business:  [&#x27;C01d&#x27;,&#x27;C02d&#x27;,&#x27;C03d&#x27;,&#x27;C25d&#x27;,&#x27;C26d&#x27;,&#x27;C27d&#x27;,&#x27;C35d&#x27;,&#x27;C45d&#x27;,&#x27;C46d&#x27;,&#x27;C56d&#x27;,&#x27;C62d&#x27;]
     };
 
-    const TWO_TARIFF = new Set([&#x27;D25d&#x27;,&#x27;D26d&#x27;,&#x27;D27d&#x27;,&#x27;D35d&#x27;,&#x27;D45d&#x27;,&#x27;D56d&#x27;,&#x27;D57d&#x27;,&#x27;C25d&#x27;,&#x27;C26d&#x27;,&#x27;C27d&#x27;,&#x27;C35d&#x27;,&#x27;C45d&#x27;,&#x27;C46d&#x27;,&#x27;C56d&#x27;,&#x27;C62d&#x27;]);
+    const TWO_TARIFF = new Set([&#x27;D25d&#x27;,&#x27;D26d&#x27;,&#x27;D27d&#x27;,&#x27;D35d&#x27;,&#x27;D45d&#x27;,&#x27;D56d&#x27;,&#x27;D57d&#x27;,&#x27;D61d&#x27;,&#x27;C25d&#x27;,&#x27;C26d&#x27;,&#x27;C27d&#x27;,&#x27;C35d&#x27;,&#x27;C45d&#x27;,&#x27;C46d&#x27;,&#x27;C56d&#x27;,&#x27;C62d&#x27;]);
 
     // -----------------------------
     // 3) Jistič – hranice pomocník
@@ -4030,7 +4037,294 @@ PRICEBOOK.gas[&#x27;QUANTUM, a.s.&#x27;] = {
       }
     };
 
+    // Samostatná cenová sada 2027: ČEZ Distribuce – domácnosti. D56d = D45d.
+    const PRICEBOOK_2027_CEZ_DOM = {
+  &quot;D01d&quot;: {
+    &quot;tax_electricity&quot;: 28.3,
+    &quot;dist_vt&quot;: 2792.23,
+    &quot;dist_nt&quot;: 0,
+    &quot;breaker_month&quot;: {
+      &quot;do 1×25 A&quot;: 56,
+      &quot;do 3×10 A&quot;: 56,
+      &quot;nad 3×10 – 3×16 A&quot;: 90,
+      &quot;nad 3×16 – 3×20 A&quot;: 113,
+      &quot;nad 3×20 – 3×25 A&quot;: 141,
+      &quot;nad 3×25 – 3×32 A&quot;: 181,
+      &quot;nad 3×32 – 3×40 A&quot;: 226,
+      &quot;nad 3×40 – 3×50 A&quot;: 284,
+      &quot;nad 3×50 – 3×63 A&quot;: 362,
+      &quot;nad 3×63 – 3×80 A&quot;: 471,
+      &quot;nad 3×80 – 3×100 A&quot;: 612,
+      &quot;nad 3×100 – 3×125 A&quot;: 817,
+      &quot;nad 3×125 – 3×160 A&quot;: 1174,
+      &quot;nad 1×25 A&quot;: 2.45,
+      &quot;nad 3×160 A&quot;: 7.34
+    },
+    &quot;ote_month&quot;: 14.88,
+    &quot;system_services&quot;: 121.44,
+    &quot;poze_amp&quot;: 0,
+    &quot;poze_cap&quot;: 495,
+    &quot;oze&quot;: 0
+  },
+  &quot;D02d&quot;: {
+    &quot;tax_electricity&quot;: 28.3,
+    &quot;dist_vt&quot;: 2179.47,
+    &quot;dist_nt&quot;: 0,
+    &quot;breaker_month&quot;: {
+      &quot;do 1×25 A&quot;: 107,
+      &quot;do 3×10 A&quot;: 107,
+      &quot;nad 3×10 – 3×16 A&quot;: 171,
+      &quot;nad 3×16 – 3×20 A&quot;: 213,
+      &quot;nad 3×20 – 3×25 A&quot;: 266,
+      &quot;nad 3×25 – 3×32 A&quot;: 341,
+      &quot;nad 3×32 – 3×40 A&quot;: 427,
+      &quot;nad 3×40 – 3×50 A&quot;: 536,
+      &quot;nad 3×50 – 3×63 A&quot;: 683,
+      &quot;nad 3×63 – 3×80 A&quot;: 889,
+      &quot;nad 3×80 – 3×100 A&quot;: 1156,
+      &quot;nad 3×100 – 3×125 A&quot;: 1543,
+      &quot;nad 3×125 – 3×160 A&quot;: 2217,
+      &quot;nad 1×25 A&quot;: 4.62,
+      &quot;nad 3×160 A&quot;: 13.86
+    },
+    &quot;ote_month&quot;: 14.88,
+    &quot;system_services&quot;: 121.44,
+    &quot;poze_amp&quot;: 0,
+    &quot;poze_cap&quot;: 495,
+    &quot;oze&quot;: 0
+  },
+  &quot;D25d&quot;: {
+    &quot;tax_electricity&quot;: 28.3,
+    &quot;dist_vt&quot;: 2360.64,
+    &quot;dist_nt&quot;: 137.31,
+    &quot;breaker_month&quot;: {
+      &quot;do 1×25 A&quot;: 115,
+      &quot;do 3×10 A&quot;: 115,
+      &quot;nad 3×10 – 3×16 A&quot;: 184,
+      &quot;nad 3×16 – 3×20 A&quot;: 230,
+      &quot;nad 3×20 – 3×25 A&quot;: 288,
+      &quot;nad 3×25 – 3×32 A&quot;: 368,
+      &quot;nad 3×32 – 3×40 A&quot;: 461,
+      &quot;nad 3×40 – 3×50 A&quot;: 579,
+      &quot;nad 3×50 – 3×63 A&quot;: 738,
+      &quot;nad 3×63 – 3×80 A&quot;: 959,
+      &quot;nad 3×80 – 3×100 A&quot;: 1248,
+      &quot;nad 3×100 – 3×125 A&quot;: 1666,
+      &quot;nad 3×125 – 3×160 A&quot;: 2394,
+      &quot;nad 1×25 A&quot;: 4.99,
+      &quot;nad 3×160 A&quot;: 14.96
+    },
+    &quot;ote_month&quot;: 14.88,
+    &quot;system_services&quot;: 121.44,
+    &quot;poze_amp&quot;: 0,
+    &quot;poze_cap&quot;: 495,
+    &quot;oze&quot;: 0
+  },
+  &quot;D26d&quot;: {
+    &quot;tax_electricity&quot;: 28.3,
+    &quot;dist_vt&quot;: 1266.17,
+    &quot;dist_nt&quot;: 137.31,
+    &quot;breaker_month&quot;: {
+      &quot;do 1×25 A&quot;: 156,
+      &quot;do 3×10 A&quot;: 156,
+      &quot;nad 3×10 – 3×16 A&quot;: 250,
+      &quot;nad 3×16 – 3×20 A&quot;: 313,
+      &quot;nad 3×20 – 3×25 A&quot;: 391,
+      &quot;nad 3×25 – 3×32 A&quot;: 500,
+      &quot;nad 3×32 – 3×40 A&quot;: 626,
+      &quot;nad 3×40 – 3×50 A&quot;: 786,
+      &quot;nad 3×50 – 3×63 A&quot;: 1002,
+      &quot;nad 3×63 – 3×80 A&quot;: 1304,
+      &quot;nad 3×80 – 3×100 A&quot;: 1696,
+      &quot;nad 3×100 – 3×125 A&quot;: 2264,
+      &quot;nad 3×125 – 3×160 A&quot;: 3252,
+      &quot;nad 1×25 A&quot;: 6.78,
+      &quot;nad 3×160 A&quot;: 20.33
+    },
+    &quot;ote_month&quot;: 14.88,
+    &quot;system_services&quot;: 121.44,
+    &quot;poze_amp&quot;: 0,
+    &quot;poze_cap&quot;: 495,
+    &quot;oze&quot;: 0
+  },
+  &quot;D27d&quot;: {
+    &quot;tax_electricity&quot;: 28.3,
+    &quot;dist_vt&quot;: 2360.64,
+    &quot;dist_nt&quot;: 137.31,
+    &quot;breaker_month&quot;: {
+      &quot;do 1×25 A&quot;: 109,
+      &quot;do 3×10 A&quot;: 109,
+      &quot;nad 3×10 – 3×16 A&quot;: 175,
+      &quot;nad 3×16 – 3×20 A&quot;: 219,
+      &quot;nad 3×20 – 3×25 A&quot;: 273,
+      &quot;nad 3×25 – 3×32 A&quot;: 350,
+      &quot;nad 3×32 – 3×40 A&quot;: 438,
+      &quot;nad 3×40 – 3×50 A&quot;: 550,
+      &quot;nad 3×50 – 3×63 A&quot;: 701,
+      &quot;nad 3×63 – 3×80 A&quot;: 911,
+      &quot;nad 3×80 – 3×100 A&quot;: 1186,
+      &quot;nad 3×100 – 3×125 A&quot;: 1583,
+      &quot;nad 3×125 – 3×160 A&quot;: 2274,
+      &quot;nad 1×25 A&quot;: 4.74,
+      &quot;nad 3×160 A&quot;: 14.21
+    },
+    &quot;ote_month&quot;: 14.88,
+    &quot;system_services&quot;: 121.44,
+    &quot;poze_amp&quot;: 0,
+    &quot;poze_cap&quot;: 495,
+    &quot;oze&quot;: 0
+  },
+  &quot;D35d&quot;: {
+    &quot;tax_electricity&quot;: 28.3,
+    &quot;dist_vt&quot;: 881.36,
+    &quot;dist_nt&quot;: 137.31,
+    &quot;breaker_month&quot;: {
+      &quot;do 1×25 A&quot;: 242,
+      &quot;do 3×10 A&quot;: 242,
+      &quot;nad 3×10 – 3×16 A&quot;: 388,
+      &quot;nad 3×16 – 3×20 A&quot;: 484,
+      &quot;nad 3×20 – 3×25 A&quot;: 606,
+      &quot;nad 3×25 – 3×32 A&quot;: 775,
+      &quot;nad 3×32 – 3×40 A&quot;: 970,
+      &quot;nad 3×40 – 3×50 A&quot;: 1218,
+      &quot;nad 3×50 – 3×63 A&quot;: 1553,
+      &quot;nad 3×63 – 3×80 A&quot;: 2020,
+      &quot;nad 3×80 – 3×100 A&quot;: 2627,
+      &quot;nad 3×100 – 3×125 A&quot;: 3507,
+      &quot;nad 3×125 – 3×160 A&quot;: 5038,
+      &quot;nad 1×25 A&quot;: 10.5,
+      &quot;nad 3×160 A&quot;: 31.49
+    },
+    &quot;ote_month&quot;: 14.88,
+    &quot;system_services&quot;: 121.44,
+    &quot;poze_amp&quot;: 0,
+    &quot;poze_cap&quot;: 495,
+    &quot;oze&quot;: 0
+  },
+  &quot;D45d&quot;: {
+    &quot;tax_electricity&quot;: 28.3,
+    &quot;dist_vt&quot;: 881.36,
+    &quot;dist_nt&quot;: 137.31,
+    &quot;breaker_month&quot;: {
+      &quot;do 1×25 A&quot;: 242,
+      &quot;do 3×10 A&quot;: 242,
+      &quot;nad 3×10 – 3×16 A&quot;: 388,
+      &quot;nad 3×16 – 3×20 A&quot;: 484,
+      &quot;nad 3×20 – 3×25 A&quot;: 606,
+      &quot;nad 3×25 – 3×32 A&quot;: 775,
+      &quot;nad 3×32 – 3×40 A&quot;: 970,
+      &quot;nad 3×40 – 3×50 A&quot;: 1218,
+      &quot;nad 3×50 – 3×63 A&quot;: 1553,
+      &quot;nad 3×63 – 3×80 A&quot;: 2020,
+      &quot;nad 3×80 – 3×100 A&quot;: 2627,
+      &quot;nad 3×100 – 3×125 A&quot;: 3507,
+      &quot;nad 3×125 – 3×160 A&quot;: 5038,
+      &quot;nad 1×25 A&quot;: 10.5,
+      &quot;nad 3×160 A&quot;: 31.49
+    },
+    &quot;ote_month&quot;: 14.88,
+    &quot;system_services&quot;: 121.44,
+    &quot;poze_amp&quot;: 0,
+    &quot;poze_cap&quot;: 495,
+    &quot;oze&quot;: 0
+  },
+  &quot;D56d&quot;: {
+    &quot;tax_electricity&quot;: 28.3,
+    &quot;dist_vt&quot;: 881.36,
+    &quot;dist_nt&quot;: 137.31,
+    &quot;breaker_month&quot;: {
+      &quot;do 1×25 A&quot;: 242,
+      &quot;do 3×10 A&quot;: 242,
+      &quot;nad 3×10 – 3×16 A&quot;: 388,
+      &quot;nad 3×16 – 3×20 A&quot;: 484,
+      &quot;nad 3×20 – 3×25 A&quot;: 606,
+      &quot;nad 3×25 – 3×32 A&quot;: 775,
+      &quot;nad 3×32 – 3×40 A&quot;: 970,
+      &quot;nad 3×40 – 3×50 A&quot;: 1218,
+      &quot;nad 3×50 – 3×63 A&quot;: 1553,
+      &quot;nad 3×63 – 3×80 A&quot;: 2020,
+      &quot;nad 3×80 – 3×100 A&quot;: 2627,
+      &quot;nad 3×100 – 3×125 A&quot;: 3507,
+      &quot;nad 3×125 – 3×160 A&quot;: 5038,
+      &quot;nad 1×25 A&quot;: 10.5,
+      &quot;nad 3×160 A&quot;: 31.49
+    },
+    &quot;ote_month&quot;: 14.88,
+    &quot;system_services&quot;: 121.44,
+    &quot;poze_amp&quot;: 0,
+    &quot;poze_cap&quot;: 495,
+    &quot;oze&quot;: 0
+  },
+  &quot;D57d&quot;: {
+    &quot;tax_electricity&quot;: 28.3,
+    &quot;dist_vt&quot;: 881.36,
+    &quot;dist_nt&quot;: 137.31,
+    &quot;breaker_month&quot;: {
+      &quot;do 1×25 A&quot;: 242,
+      &quot;do 3×10 A&quot;: 242,
+      &quot;nad 3×10 – 3×16 A&quot;: 388,
+      &quot;nad 3×16 – 3×20 A&quot;: 484,
+      &quot;nad 3×20 – 3×25 A&quot;: 606,
+      &quot;nad 3×25 – 3×32 A&quot;: 775,
+      &quot;nad 3×32 – 3×40 A&quot;: 985,
+      &quot;nad 3×40 – 3×50 A&quot;: 1311,
+      &quot;nad 3×50 – 3×63 A&quot;: 1899,
+      &quot;nad 3×63 – 3×80 A&quot;: 3074,
+      &quot;nad 3×80 – 3×100 A&quot;: 5273,
+      &quot;nad 3×100 – 3×125 A&quot;: 9693,
+      &quot;nad 3×125 – 3×160 A&quot;: 20038,
+      &quot;nad 1×25 A&quot;: 41.74,
+      &quot;nad 3×160 A&quot;: 125.23
+    },
+    &quot;ote_month&quot;: 14.88,
+    &quot;system_services&quot;: 121.44,
+    &quot;poze_amp&quot;: 0,
+    &quot;poze_cap&quot;: 495,
+    &quot;oze&quot;: 0
+  },
+  &quot;D61d&quot;: {
+    &quot;tax_electricity&quot;: 28.3,
+    &quot;dist_vt&quot;: 3553.23,
+    &quot;dist_nt&quot;: 137.31,
+    &quot;breaker_month&quot;: {
+      &quot;do 1×25 A&quot;: 95,
+      &quot;do 3×10 A&quot;: 95,
+      &quot;nad 3×10 – 3×16 A&quot;: 152,
+      &quot;nad 3×16 – 3×20 A&quot;: 190,
+      &quot;nad 3×20 – 3×25 A&quot;: 237,
+      &quot;nad 3×25 – 3×32 A&quot;: 304,
+      &quot;nad 3×32 – 3×40 A&quot;: 380,
+      &quot;nad 3×40 – 3×50 A&quot;: 477,
+      &quot;nad 3×50 – 3×63 A&quot;: 608,
+      &quot;nad 3×63 – 3×80 A&quot;: 791,
+      &quot;nad 3×80 – 3×100 A&quot;: 1029,
+      &quot;nad 3×100 – 3×125 A&quot;: 1374,
+      &quot;nad 3×125 – 3×160 A&quot;: 1973,
+      &quot;nad 1×25 A&quot;: 4.11,
+      &quot;nad 3×160 A&quot;: 12.33
+    },
+    &quot;ote_month&quot;: 14.88,
+    &quot;system_services&quot;: 121.44,
+    &quot;poze_amp&quot;: 0,
+    &quot;poze_cap&quot;: 495,
+    &quot;oze&quot;: 0
+  }
+};
+    const year2027 = () =&gt; el(&#x27;priceYear&#x27;).value === &#x27;2027&#x27;;
+    function syncPriceYear(){
+      const limited=year2027();
+      for(const id of [&#x27;commodity&#x27;,&#x27;segment&#x27;,&#x27;distributor&#x27;]) el(id).disabled=limited;
+      el(&#x27;priceYearHint&#x27;).textContent=limited?&#x27;2027: pouze elektřina • ČEZ Distribuce • domácnost. D56d používá ceny D45d.&#x27;:&#x27;2026 – původní ceníky.&#x27;;
+    }
     function lookupRegulatedPricesElectricity(distributor, tariff, breakerBandLabel){
+      if(year2027()){
+        const src=PRICEBOOK_2027_CEZ_DOM[tariff];
+        if(!src || distributor!==&#x27;ČEZ Distribuce, a.s.&#x27; || el(&#x27;segment&#x27;).value!==&#x27;household&#x27;) throw new Error(&#x27;Ceník 2027 pro tuto kombinaci není dostupný.&#x27;);
+        const coefficient=src.breaker_month[breakerBandLabel];
+        if(coefficient==null) throw new Error(&#x27;Chybí cena jističe 2027.&#x27;);
+        const variableBand=[&#x27;nad 1×25 A&#x27;,&#x27;nad 3×160 A&#x27;].includes(breakerBandLabel);
+        return {...src,breaker_month:variableBand?round2(coefficient*n(el(&#x27;breakerA&#x27;).value)):coefficient,oze:0};
+      }
       const dist = PRICEBOOK.electricity?.[distributor]?.[tariff];
       if(dist){
         const breakerMonth =
@@ -4070,13 +4364,13 @@ PRICEBOOK.gas[&#x27;QUANTUM, a.s.&#x27;] = {
     // -----------------------------
     function fillDistributors(){
       const commodity = el(&#x27;commodity&#x27;).value;
-      const list = DISTRIBUTORS[commodity] || [];
+      const list = year2027() ? [&#x27;ČEZ Distribuce, a.s.&#x27;] : (DISTRIBUTORS[commodity] || []);
       el(&#x27;distributor&#x27;).innerHTML = list.map(x=&gt;`&lt;option value=&quot;${x}&quot;&gt;${x}&lt;/option&gt;`).join(&#x27;&#x27;);
     }
 
     function fillTariffs(){
       const seg = el(&#x27;segment&#x27;).value;
-      const list = TARIFFS[seg] || [];
+      const list = year2027() ? Object.keys(PRICEBOOK_2027_CEZ_DOM) : (TARIFFS[seg] || []);
       el(&#x27;tariff&#x27;).innerHTML = list.map(x=&gt;`&lt;option value=&quot;${x}&quot;&gt;${x}&lt;/option&gt;`).join(&#x27;&#x27;);
     }
 
@@ -4191,7 +4485,7 @@ const seg = el(&#x27;segment&#x27;).value;        // household | business
 const phase = el(&#x27;breakerPhase&#x27;).value; // 1x | 3x
 const amps = n(el(&#x27;breakerA&#x27;).value);
 
-const k = BREAKER_K_PER_A_HOUSEHOLD[tariff];
+const k = year2027() ? undefined : BREAKER_K_PER_A_HOUSEHOLD[tariff];
 const useAutoBreaker =
   (seg === &#x27;household&#x27;) &amp;&amp;
   (phase === &#x27;3x&#x27;) &amp;&amp;
@@ -4223,7 +4517,9 @@ if (useAutoBreaker) {
 
       // Render tabulek
       const commBody = el(&#x27;tblCommercial&#x27;).querySelector(&#x27;tbody&#x27;);
-      const regBody = el(&#x27;tblRegulated&#x27;).querySelector(&#x27;tbody&#x27;);
+      const previousRegBody = el(&#x27;tblRegulated&#x27;).querySelector(&#x27;tbody&#x27;);
+      const regBody = previousRegBody.cloneNode(false);
+      previousRegBody.replaceWith(regBody);
       commBody.innerHTML = &#x27;&#x27;;
       regBody.innerHTML = &#x27;&#x27;;
 
@@ -4409,7 +4705,9 @@ if (useAutoBreaker) {
 
       // Render tabulek
       const commBody = el(&#x27;tblCommercial&#x27;).querySelector(&#x27;tbody&#x27;);
-      const regBody = el(&#x27;tblRegulated&#x27;).querySelector(&#x27;tbody&#x27;);
+      const previousRegBody = el(&#x27;tblRegulated&#x27;).querySelector(&#x27;tbody&#x27;);
+      const regBody = previousRegBody.cloneNode(false);
+      previousRegBody.replaceWith(regBody);
       commBody.innerHTML = &#x27;&#x27;;
       regBody.innerHTML = &#x27;&#x27;;
 
@@ -4526,6 +4824,7 @@ function calculate(){
   }
 
   updateInputSummary();
+  const summary=el(&#x27;inputSummaryText&#x27;);if(summary){const year=document.createElement(&#x27;div&#x27;);year.textContent=&#x27;Regulované ceny: &#x27;+el(&#x27;priceYear&#x27;).value+(year2027() &amp;&amp; el(&#x27;tariff&#x27;).value===&#x27;D56d&#x27;?&#x27; (D56d = D45d)&#x27;:&#x27;&#x27;);summary.prepend(year);}
 }
 
     function resetDemo(){
@@ -4552,6 +4851,14 @@ function calculate(){
     }
 
     // listeners
+    el(&#x27;priceYear&#x27;).addEventListener(&#x27;change&#x27;,()=&gt;{
+      const tariff=el(&#x27;tariff&#x27;).value, distributor=el(&#x27;distributor&#x27;).value;
+      if(year2027()){el(&#x27;commodity&#x27;).value=&#x27;electricity&#x27;;el(&#x27;segment&#x27;).value=&#x27;household&#x27;;}
+      toggleCommodityUI();
+      if([...el(&#x27;tariff&#x27;).options].some(o=&gt;o.value===tariff))el(&#x27;tariff&#x27;).value=tariff;
+      if([...el(&#x27;distributor&#x27;).options].some(o=&gt;o.value===distributor))el(&#x27;distributor&#x27;).value=distributor;
+      syncPriceYear();calculate();
+    });
     el(&#x27;commodity&#x27;).addEventListener(&#x27;change&#x27;, ()=&gt;{ toggleCommodityUI(); calculate(); });
     el(&#x27;segment&#x27;).addEventListener(&#x27;change&#x27;, ()=&gt;{ fillTariffs(); calculate(); });
     el(&#x27;distributor&#x27;).addEventListener(&#x27;change&#x27;, calculate);
@@ -4600,8 +4907,11 @@ function calculate(){
           ...(data.commodity===&#x27;gas&#x27; ? {factor:data.factor} : {})
         } : null;
         advanceNoteDirty=false;
+        const switchedYear=year2027() &amp;&amp; data.commodity===&#x27;gas&#x27;;
+        if(switchedYear)el(&#x27;priceYear&#x27;).value=&#x27;2026&#x27;;
         el(&#x27;commodity&#x27;).value=data.commodity;
-        toggleCommodityUI();
+        toggleCommodityUI();syncPriceYear();
+        if(switchedYear)el(&#x27;priceYearHint&#x27;).textContent=&#x27;Přenos plynu: použit rok 2026, ceník plynu 2027 zatím není k dispozici.&#x27;;
         el(&#x27;months&#x27;).value=&#x27;12&#x27;;
         el(&#x27;consVT&#x27;).value=(Math.round(data.vt*1000)/1000).toFixed(3);
         el(&#x27;consNT&#x27;).value=data.commodity===&#x27;electricity&#x27;?(Math.round(data.nt*1000)/1000).toFixed(3):&#x27;0&#x27;;
@@ -4616,6 +4926,7 @@ function calculate(){
     el(&#x27;btnReset&#x27;).addEventListener(&#x27;click&#x27;, resetDemo);
 
     // init
+    syncPriceYear();
     fillDistributors();
     fillTariffs();
     toggleCommodityUI();
@@ -4681,6 +4992,7 @@ document.getElementById(&#x27;btnPDF&#x27;).addEventListener(&#x27;click&#x27;, 
 
         // 3. SESTAVENÍ PAYLOADU PRO GOOGLE APPS SCRIPT
         const payload = {
+            priceYear: el(&#x27;priceYear&#x27;).value,
             brand: document.getElementById(&#x27;supplier&#x27;).value, // Přidá informaci &quot;epet&quot; nebo &quot;de&quot;
             commodity: commodityText, // Elektřina / Plyn
             segment: document.getElementById(&#x27;segment&#x27;).options[document.getElementById(&#x27;segment&#x27;).selectedIndex].text,
