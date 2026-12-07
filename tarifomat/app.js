@@ -6,10 +6,10 @@
   const homeRates=['D01d','D02d','D25d','D26d','D27d','D57d','D61d'];
   const businessRates=['C01d','C02d','C03d','C25d','C26d','C27d','C46d','C56d'];
   const characteristics={
-    domacnost:{'D01d':'Jednotarifní','D02d':'Jednotarifní','D25d':'Akumulace','D26d':'Akumulace','D45d':'Přímotop','D55d':'Přímotop','D56d':'Přímotop','D35d':'Hybridní','D57d':'Tepelné čerpadlo'},
+    domacnost:{'D01d':'Jednotarifní','D02d':'Jednotarifní','D25d':'Akumulace','D26d':'Akumulace','D27d':'Akumulace','D45d':'Přímotop','D55d':'Přímotop','D56d':'Přímotop','D35d':'Hybridní','D57d':'Tepelné čerpadlo'},
     podnikatel:{'C01d':'Jednotarifní','C02d':'Jednotarifní','C03d':'Jednotarifní','C25d':'Akumulační','C26d':'Akumulační','C35d':'Hybridní','C62d':'Veřejné osvětlení','C45d':'Přímotop','C55d':'Přímotop','C56d':'Tepelné čerpadlo'}
   };
-  const charRates={domacnost:['D01d','D02d','D25d','D26d','D45d','D55d','D56d','D35d','D57d'],podnikatel:['C01d','C02d','C03d','C25d','C26d','C35d','C62d','C45d','C55d','C56d']};
+  const charRates={domacnost:['D01d','D02d','D25d','D26d','D27d','D45d','D55d','D56d','D35d','D57d'],podnikatel:['C01d','C02d','C03d','C25d','C26d','C35d','C62d','C45d','C55d','C56d']};
   const explain={Jednotarifní:'Základní jednotarifní charakter odběru – rozlišení dle distribuční sazby.',Akumulace:'Sazba spojená s akumulačním využitím elektrické energie.',Akumulační:'Sazba spojená s akumulačním využitím elektrické energie.',Přímotop:'Charakter sazby pro elektrické vytápění.',Hybridní:'Hybridní charakter sazby podle původního číselníku.', 'Tepelné čerpadlo':'Charakter sazby používané pro odběry spojené s tepelným čerpadlem.', 'Veřejné osvětlení':'Charakter sazby určený pro veřejné osvětlení.'};
   const breakerValues=['1x6','1x10','1x16','1x20','1x25','3x10','3x16','3x20','3x25','3x32','3x40','3x50','3x63','3x80','3x100','3x125','3x160','3x200','3x250'];
   
