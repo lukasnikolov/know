@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="cs">
+<!--
+Splátkový kalendář: přímé vyplnění dodaných PDF formulářů.
+PDF-LIB 1.17.1 (MIT), @pdf-lib/fontkit 1.1.1 (MIT), Bootstrap 5.3.2 (MIT),
+Bootstrap Icons 1.10.5 (MIT); DejaVu Sans (Bitstream Vera / DejaVu license).
+PDF API reference: https://pdf-lib.js.org/docs/api/classes/pdfform
+PDF source fields VS_FA and VS_platby are intentionally independent.
+Word (Docx) retains the original Google Apps Script endpoint; it was not called
+during offline verification. Finance text-PDF import loads PDF.js on demand.
+-->
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Splátkový kalendář</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="stylesheet" href="./assets/bootstrap.min.css">
+<link rel="stylesheet" href="./assets/bootstrap-icons.css">
+  <style>
+    :root{
+      --brand:#94C11F;
+      --brand-600:#7FA718;
+      --ink:#1c1f23;
+      --muted:#6c757d;
+      --border:#e9ecef;
+      --card-radius:1.1rem;
+    }
+    html,body{background:#fff;color:var(--ink)}
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;font-size:11pt;}
+    .page-wrap{max-width:960px;margin-inline:auto;padding:24px 16px 40px;}
+
+    .app-card{
+      border:1px solid var(--border);
+      border-radius:var(--card-radius);
+      box-shadow:0 10px 24px rgba(18,38,63,.05);
+      overflow:hidden;background:#fff;
+    }
+    .app-header{
+      display:flex;align-items:center;gap:.75rem;
+      padding:20px 22px;border-bottom:1px solid var(--border);
+      background:linear-gradient(0deg,#fff,#f5faea);
+    }
+    .app-header .title{margin:0}
+    .badge-brand{background:var(--brand)}
+
+    .section-status-bar{padding:8px 22px 0 22px;}
+    .section-pill{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:3px 10px;
+      margin-right:6px;
+      margin-bottom:4px;
+      border-radius:999px;
+      border:1px solid #e5e7eb;
+      background:#f9fafb;
+      font-size:.75rem;
+      color:var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .section-pill::after{
+      content:"";
+      width:8px;height:8px;
+      border-radius:999px;
+      background:#d1d5db;
+    }
+    .section-pill.active{
+      border-color:var(--brand);
+      background:#e6f4d4;
+      color:#2c5a00;
+      font-weight: bold;
+    }
+    .section-pill.active::after{background:#16a34a;}
+
+    .section-card{border:1px solid #e4f1ca;border-radius:.9rem;background:#fff;overflow:hidden}
+    .section-head{display:flex;align-items:center;gap:.5rem;padding:.75rem 1rem;font-weight:700}
+    .section-head.primary{color:#2c5a00;background:#f7fde9;border-bottom:1px solid #e7f6bf}
+    .section-head.success{color:#205015;background:#f3fbeb;border-bottom:1px solid #dff2c5}
+    .section-head.warn{color:#3d3a00;background:#fffbe6;border-bottom:1px solid #fff0a3}
+    .section-body{padding:1rem;background:#fcfcfc}
+
+    .form-floating>.form-control:focus,
+    .form-floating>.form-select:focus{
+      border-color:var(--brand);
+      box-shadow:0 0 0 .25rem rgba(148,193,31,.25);
+    }
+    .form-floating>label{color:#5d6a52}
+    .form-text{color:#6c757d}
+
+    .btn-brand{
+      --bs-btn-bg:var(--brand);
+      --bs-btn-border-color:var(--brand);
+      --bs-btn-hover-bg:var(--brand-600);
+      --bs-btn-hover-border-color:var(--brand-600);
+      --bs-btn-focus-shadow-rgb:148,193,31;
+    }
+
+    .btn-helper{
+      --bs-btn-color:#1f2933;
+      --bs-btn-bg:#ffffff;
+      --bs-btn-border-color:#d1e9b6;
+      --bs-btn-hover-bg:#f5faea;
+      --bs-btn-hover-border-color:#94C11F;
+      --bs-btn-focus-shadow-rgb:148,193,31;
+      font-size:.75rem;
+      padding:.25rem .6rem;
+      border-radius:999px;
+    }
+
+    a{color:var(--brand);text-decoration:none}
+    a:hover{text-decoration:underline}
+
+    #vystup{font-size:.98rem;padding-top:.75rem}
+    #copyStatus{min-height:1.1em;}
+    
+    /* Wizard krok transition */
+    .wizard-step { animation: fadeIn 0.3s; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ====== KARTY PRO VÝBĚR SPOLEČNOSTI ====== */
+    .company-select-wrapper {
+      display: flex; gap: 1rem; margin-bottom: 1rem;
+    }
+    .company-card-label {
+      flex: 1; cursor: pointer; margin: 0;
+    }
+    .company-card-label input[type="radio"] {
+      display: none;
+    }
+    .company-card {
+      border: 2px solid var(--border);
+      border-radius: .75rem;
+      padding: 1.25rem 1rem;
+      text-align: center;
+      transition: all 0.2s ease;
+      background: #fff;
+      position: relative;
+      height: 100%;
+    }
+    .company-card:hover { border-color: #d1d5db; }
+    .company-card .check-icon {
+      position: absolute; top: 12px; right: 14px;
+      font-size: 1.2rem; opacity: 0; transition: opacity 0.2s;
+    }
+    
+    /* EPET (Zelená) */
+    #spol_epet:checked + .company-card {
+      border-color: #94C11F; background: #f7fceb;
+    }
+    #spol_epet:checked + .company-card .check-icon {
+      opacity: 1; color: #94C11F;
+    }
+    #spol_epet:checked + .company-card h5 { color: #4e6b0b; font-weight: 700; }
+
+    /* Dobrá Energie (Oranžová) */
+    #spol_de:checked + .company-card {
+      border-color: #F99F1C; background: #fffaf4;
+    }
+    #spol_de:checked + .company-card .check-icon {
+      opacity: 1; color: #F99F1C;
+    }
+    #spol_de:checked + .company-card h5 { color: #a1640c; font-weight: 700; }
+
+    /* ====== IMPORT SPLÁTKOVÉHO KALENDÁŘE Z PDF ====== */
+    .pdf-import-card {
+      margin: 16px 22px 4px;
+      padding: 14px 16px;
+      border: 1.5px dashed #b8d67a;
+      border-radius: .9rem;
+      background: linear-gradient(135deg, #fbfff5, #f4fae9);
+      transition: border-color .2s, background-color .2s, box-shadow .2s;
+    }
+    .pdf-import-card.is-dragover {
+      border-color: var(--brand-600);
+      background: #edf8dc;
+      box-shadow: 0 0 0 .25rem rgba(148,193,31,.16);
+    }
+    .pdf-import-main { display:flex; align-items:center; gap:12px; }
+    .pdf-import-icon {
+      width:42px; height:42px; flex:0 0 42px;
+      display:grid; place-items:center;
+      border-radius:12px;
+      color:#4e6b0b; background:#e5f3c8;
+      font-size:1.25rem;
+    }
+    .pdf-import-copy { min-width:0; flex:1; }
+    .pdf-import-title { font-weight:750; color:#315400; }
+    .pdf-import-help { color:var(--muted); font-size:.78rem; line-height:1.35; }
+    .pdf-import-status { margin-top:10px; }
+    .pdf-import-status:empty { display:none; }
+    .pdf-import-status .alert { margin:0; padding:.65rem .8rem; font-size:.82rem; }
+    .pdf-import-status ul { margin:.35rem 0 0; padding-left:1.1rem; }
+
+    @media (max-width: 576px) {
+      .pdf-import-card { margin:12px 12px 2px; }
+      .pdf-import-main { align-items:flex-start; flex-wrap:wrap; }
+      .pdf-import-copy { flex-basis:calc(100% - 58px); }
+      .pdf-import-action { width:100%; }
+      .pdf-import-action .btn { width:100%; }
+    }
+  </style>
+<link rel="stylesheet" href="./design.css?v=20261207">
+</head>
+<body>
+  <div class="page-wrap">
+    <div class="app-card">
+      <div class="spk-topline"><span class="spk-mark"><i class="bi bi-calculator"></i></span><span>Znalostka · SPK</span><small>Interní nástroj</small></div>
+      <div class="app-header">
+        <span class="spk-hero-icon"><i class="bi bi-file-earmark-text"></i></span>
+        <div>
+          <div class="spk-hero-kicker">Finance · Zákaznická péče</div>
+          <h3 class="title">Splátkový kalendář – rozpis splátek</h3>
+          <div class="small text-muted">Vyplňte údaje a vygenerujeme dokument i e-mail. Postupujte krok za krokem.</div>
+        </div>
+        <span class="badge badge-brand text-dark ms-auto">v3.3 PDF + OCR</span>
+      </div>
+
+      <div class="pdf-import-card" id="pdfDropZone">
+        <div class="pdf-import-main">
+          <div class="pdf-import-icon"><i class="bi bi-file-earmark-pdf"></i></div>
+          <div class="pdf-import-copy">
+            <div class="pdf-import-title">Načíst údaje ze splátkového kalendáře, který naleznete v úkolu z FINANCÍ</div>
+            <div class="pdf-import-help">Daný soubor stačí uložit do PC a nahrát přes tlačítko napravo. Pole se podle údajů automaticky předvyplní. Aplikace umí načíst i obrazové PDF bez textové vrstvy pomocí OCR; u něj může zpracování chvíli trvat. <b>Zkontroluj si, že vše souhlasí! Případně uprav!</b></div>
+          </div>
+          <div class="pdf-import-action">
+            <input type="file" id="pdfImportInput" accept="application/pdf,.pdf" hidden>
+            <button type="button" class="btn btn-brand btn-sm" id="pdfImportButton">
+              <i class="bi bi-upload me-1"></i> Vybrat PDF
+            </button>
+          </div>
+        </div>
+        <div class="pdf-import-status" id="pdfImportStatus" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="section-status-bar">
+        <span class="section-pill active" id="pill-1" onclick="goToStep(1)">1. Osobní údaje</span>
+        <span class="section-pill" id="pill-2" onclick="goToStep(2)">2. Adresa a identifikace</span>
+        <span class="section-pill" id="pill-3" onclick="goToStep(3)">3. Rozpis splátek</span>
+      </div>
+
+      <div class="p-3 p-md-4">
+        <div class="row g-4 align-items-start">
+          
+          <div class="col-lg-7">
+            <form id="splatkovy-formular" novalidate>
+              
+              <div class="wizard-step" id="step-1">
+                <div class="section-card mb-3">
+                  <div class="section-head primary">
+                    <i class="bi bi-person-circle"></i> Osobní údaje
+                  </div>
+                  <div class="section-body">
+                    <div class="row g-3">
+                      
+                      <div class="col-12">
+                        <label class="form-label text-muted small fw-bold mb-2">Pro jakou společnost tvoříte dokument?</label>
+                        <div class="company-select-wrapper">
+                          
+                          <label class="company-card-label">
+                            <input type="radio" name="spolecnost" id="spol_epet" value="epet" checked>
+                            <div class="company-card shadow-sm">
+                              <i class="bi bi-check-circle-fill check-icon"></i>
+                              <div class="company-logo"><img src="data:image/svg+xml;charset=utf-8,%3Csvg%20width%3D%22110%22%20height%3D%2240%22%20viewBox%3D%220%200%20110%2040%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%20%20%20%20%3Cpath%20fill-rule%3D%22evenodd%22%20clip-rule%3D%22evenodd%22%0A%20%20%20%20%20%20%20%20d%3D%22M93.1529%2027.8915L93.5183%2027.894C93.5687%2027.894%2093.609%2027.9346%2093.6094%2027.9841V33.5129C93.6094%2033.5368%2093.6003%2033.5592%2093.5822%2033.5775C93.5652%2033.5942%2093.5423%2033.6044%2093.5176%2033.6044L93.1474%2033.6016C86.5767%2033.5698%2081.0754%2028.9562%2079.7665%2022.8596H73.961C73.9558%2022.8596%2073.951%2022.8596%2073.9451%2022.8582H66.4487C66.3979%2022.8582%2066.3569%2022.8179%2066.3569%2022.7678V17.2701C66.3569%2017.2206%2066.3979%2017.1797%2066.4487%2017.1797H74.1734C72.9703%2014.178%2070.0846%2012.2458%2066.7855%2012.2458C62.4032%2012.2458%2058.8386%2015.7547%2058.8386%2020.0681C58.8386%2024.3757%2062.398%2027.886%2066.773%2027.893L67.1398%2027.8937C67.1909%2027.8937%2067.2322%2027.9333%2067.2322%2027.9837V33.5133C67.2322%2033.5372%2067.2228%2033.5596%2067.2055%2033.5778C67.1881%2033.5946%2067.1644%2033.6048%2067.1398%2033.6048L66.7723%2033.6041C60.4481%2033.5967%2055.1119%2029.361%2053.5222%2023.6236C51.9321%2029.3669%2046.59%2033.6044%2040.2589%2033.6044C37.4205%2033.6044%2034.5959%2032.7132%2032.2838%2031.0923V39.9099C32.2838%2039.9594%2032.2424%2040%2032.1913%2040H26.6076C26.5579%2040%2026.5158%2039.9594%2026.5158%2039.9099L26.5145%2022.8596L13.3071%2022.8582C13.2564%2022.8582%2013.2153%2022.8179%2013.2153%2022.7678V17.2701C13.2153%2017.2206%2013.2564%2017.1797%2013.3071%2017.1797H21.1358C19.9327%2014.178%2017.0473%2012.2458%2013.7483%2012.2458C9.36563%2012.2458%205.80133%2015.7547%205.80133%2020.0681C5.80133%2024.3652%209.35242%2027.8754%2013.7166%2027.8922L14.0837%2027.894C14.1345%2027.894%2014.1748%2027.9333%2014.1748%2027.9837V33.5133C14.1748%2033.5375%2014.1651%2033.5599%2014.1477%2033.5775C14.1307%2033.5949%2014.1074%2033.6044%2014.0823%2033.6044L13.7138%2033.6027C6.15209%2033.5845%200%2027.513%200%2020.0681C0%2012.6044%206.16774%206.53437%2013.7483%206.53437C20.0693%206.53437%2025.4041%2010.7563%2027.0039%2016.4854C28.6037%2010.7563%2033.9378%206.53437%2040.2589%206.53437C46.5897%206.53437%2051.9314%2010.7694%2053.5222%2016.512C55.1126%2010.7694%2060.4547%206.53437%2066.7855%206.53437C72.5291%206.53437%2077.4586%2010.0204%2079.5117%2014.956L79.5107%200.0904391C79.5107%200.077947%2079.5131%200.0657972%2079.518%200.054503C79.5225%200.0442356%2079.5288%200.0346526%2079.5371%200.0262675C79.5548%200.00983964%2079.5781%200%2079.6025%200H85.1862C85.2369%200%2085.2779%200.0402997%2085.2779%200.0904391V5.66455H90.966C90.9899%205.66455%2091.0118%205.6737%2091.0282%205.68851C91.0462%205.70502%2091.0577%205.72855%2091.0577%205.75456V11.2526C91.0577%2011.3021%2091.0167%2011.3427%2090.966%2011.3427H85.2776V19.8264C85.2734%2019.9094%2085.27%2019.9882%2085.27%2020.0681C85.27%2024.348%2088.8061%2027.8569%2093.1529%2027.8915ZM32.312%2020.0681C32.312%2024.382%2035.877%2027.8937%2040.2589%2027.8937C44.6415%2027.8937%2048.2058%2024.382%2048.2058%2020.0681C48.2058%2015.7547%2044.6415%2012.2458%2040.2589%2012.2458C35.877%2012.2458%2032.312%2015.7547%2032.312%2020.0681Z%22%0A%20%20%20%20%20%20%20%20fill%3D%22white%22%20%2F%3E%0A%20%20%20%20%3Cpath%0A%20%20%20%20%20%20%20%20d%3D%22M98.5319%2028.1361C98.5319%2025.0188%20101.099%2022.492%20104.266%2022.492C107.432%2022.492%20110%2025.0188%20110%2028.1361C110%2031.2545%20107.432%2033.7828%20104.266%2033.7828C101.099%2033.7828%2098.5319%2031.2545%2098.5319%2028.1361Z%22%0A%20%20%20%20%20%20%20%20fill%3D%22white%22%20%2F%3E%0A%3C%2Fsvg%3E" alt="epet"></div>
+                              <h5 class="mb-0">EPET</h5>
+                            </div>
+                          </label>
+
+                          <label class="company-card-label">
+                            <input type="radio" name="spolecnost" id="spol_de" value="de">
+                            <div class="company-card shadow-sm">
+                              <i class="bi bi-check-circle-fill check-icon"></i>
+                              <div class="company-logo"><img src="data:image/svg+xml;charset=utf-8,%3Csvg%20width%3D%22110%22%20height%3D%2240%22%20viewBox%3D%220%200%20110%2040%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%20%20%20%20%3Cg%20clip-path%3D%22url(%23clip0_7584_50856)%22%3E%0A%20%20%20%20%20%20%20%20%3Cpath%0A%20%20%20%20%20%20%20%20%20%20%20%20d%3D%22M53.4919%2031.4707H43.9331V19.9361H53.491V22.1002H46.1276L46.3558%2022.3288V24.3931L46.1276%2024.6209H52.8037V26.7823H46.1276L46.3558%2027.01V29.0752L46.1276%2029.303H53.491L53.4919%2031.4707Z%22%0A%20%20%20%20%20%20%20%20%20%20%20%20fill%3D%22white%22%20%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%0A%20%20%20%20%20%20%20%20%20%20%20%20d%3D%22M64.6152%2031.4715H62.2516V26.1316C62.2516%2025.0491%2061.9789%2024.4076%2060.268%2024.4076C58.9554%2024.4076%2058.0563%2025.0482%2058.0563%2026.2296V31.4697H55.6745V22.4867H58.0563V23.2697H58.0863C58.816%2022.6686%2059.7366%2022.3469%2060.6826%2022.3623C63.0652%2022.3623%2064.6343%2023.6726%2064.6343%2025.9084L64.6152%2031.4715Z%22%0A%20%20%20%20%20%20%20%20%20%20%20%20fill%3D%22white%22%20%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%0A%20%20%20%20%20%20%20%20%20%20%20%20d%3D%22M75.9464%2027.912H68.7703L68.9839%2028.1397C69.168%2028.6149%2069.5003%2029.0183%2069.9319%2029.2902C70.3635%2029.5621%2070.8713%2029.6881%2071.3802%2029.6496C72.2398%2029.6613%2073.0735%2029.3556%2073.7211%2028.7912L75.1619%2030.243C74.1205%2031.1599%2072.7693%2031.6483%2071.3811%2031.6095C68.0576%2031.6095%2066.4449%2029.6015%2066.4449%2027.0527C66.4098%2026.4177%2066.5109%2025.7827%2066.7415%2025.1899C66.9721%2024.5972%2067.3269%2024.0604%2067.7821%2023.6155C68.2372%2023.1706%2068.7823%2022.8279%2069.3809%2022.6102C69.9795%2022.3925%2070.6177%2022.305%2071.2529%2022.3533C71.8868%2022.2993%2072.5248%2022.3834%2073.1229%2022.5999C73.721%2022.8163%2074.2648%2023.1599%2074.7166%2023.6069C75.1685%2024.0538%2075.5176%2024.5935%2075.7398%2025.1885C75.9621%2025.7834%2076.0521%2026.4195%2076.0037%2027.0527C76.0042%2027.3386%2075.985%2027.6241%2075.9464%2027.9074M73.6738%2026.0019L73.4456%2025.7751C73.301%2025.3176%2073.0046%2024.923%2072.6052%2024.6563C72.2058%2024.3895%2071.7272%2024.2666%2071.2484%2024.3078C70.7657%2024.2743%2070.2852%2024.3996%2069.8807%2024.6646C69.4761%2024.9296%2069.1697%2025.3197%2069.0085%2025.7751L68.7939%2026.0019H73.6738Z%22%0A%20%20%20%20%20%20%20%20%20%20%20%20fill%3D%22white%22%20%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%0A%20%20%20%20%20%20%20%20%20%20%20%20d%3D%22M83.4506%2024.5628H82.7379C81.0552%2024.5628%2080.2834%2025.3459%2080.2834%2027.0272V31.4734H77.9017V22.5003H80.2834V23.6963H80.3116C80.5942%2023.2699%2080.9845%2022.9256%2081.4431%2022.6981C81.9016%2022.4706%2082.4123%2022.3679%2082.9234%2022.4005H83.4506V24.5628Z%22%0A%20%20%20%20%20%20%20%20%20%20%20%20fill%3D%22white%22%20%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%0A%20%20%20%20%20%20%20%20%20%20%20%20d%3D%22M93.8088%2022.5003V30.5025C93.8088%2033.0513%2092.2397%2034.5331%2089.2007%2034.5331C87.6726%2034.5644%2086.174%2034.1107%2084.9209%2033.2373L86.519%2031.6422C87.3076%2032.1875%2088.2414%2032.4852%2089.2007%2032.4969C90.6552%2032.4969%2091.427%2031.771%2091.427%2030.5914V30.3346H91.3988C90.7075%2030.7965%2089.8906%2031.035%2089.0589%2031.0179C85.9908%2031.0179%2084.4227%2029.2376%2084.4227%2026.6897C84.4227%2024.325%2086.0208%2022.3597%2089.0453%2022.3597C89.8914%2022.3475%2090.7182%2022.6127%2091.3988%2023.1146H91.427V22.5021L93.8088%2022.5003ZM89.1725%2024.394C88.8567%2024.3591%2088.537%2024.3949%2088.2367%2024.4986C87.9363%2024.6023%2087.6629%2024.7715%2087.4362%2024.9938C87.2095%2025.2161%2087.0351%2025.486%2086.9259%2025.7838C86.8166%2026.0817%2086.7751%2026.4001%2086.8044%2026.716C86.7797%2027.0277%2086.8249%2027.3409%2086.9368%2027.633C87.0488%2027.925%2087.2246%2028.1883%2087.4516%2028.4039C87.6785%2028.6194%2087.9507%2028.7817%2088.2485%2028.8788C88.5462%2028.976%2088.8619%2029.0055%2089.1725%2028.9654C90.9134%2028.9654%2091.5361%2028.0263%2091.5361%2026.716C91.5663%2026.4003%2091.5256%2026.0819%2091.417%2025.7839C91.3083%2025.4859%2091.1345%2025.2159%2090.908%2024.9935C90.6816%2024.771%2090.4083%2024.6018%2090.1081%2024.4981C89.8079%2024.3944%2089.4883%2024.3588%2089.1725%2024.394Z%22%0A%20%20%20%20%20%20%20%20%20%20%20%20fill%3D%22white%22%20%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%0A%20%20%20%20%20%20%20%20%20%20%20%20d%3D%22M97.375%2021.8978C97.1141%2021.9035%2096.8575%2021.8316%2096.6378%2021.6912C96.4182%2021.5507%2096.2454%2021.3481%2096.1416%2021.1092C96.0378%2020.8703%2096.0077%2020.6059%2096.055%2020.3498C96.1024%2020.0938%2096.2252%2019.8576%2096.4077%2019.6715C96.5901%2019.4853%2096.824%2019.3577%2097.0795%2019.3049C97.3349%2019.252%2097.6004%2019.2763%2097.8419%2019.3747C98.0835%2019.4731%2098.2901%2019.6411%2098.4356%2019.8573C98.5811%2020.0735%2098.6587%2020.328%2098.6586%2020.5884C98.667%2020.7602%2098.6398%2020.9319%2098.5787%2021.0927C98.5175%2021.2535%2098.4238%2021.4%2098.3033%2021.5229C98.1827%2021.6459%2098.0381%2021.7426%2097.8783%2021.8071C97.7186%2021.8716%2097.5472%2021.9025%2097.375%2021.8978ZM98.5568%2031.467H96.175V22.5003H98.5568V31.467Z%22%0A%20%20%20%20%20%20%20%20%20%20%20%20fill%3D%22white%22%20%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%0A%20%20%20%20%20%20%20%20%20%20%20%20d%3D%22M109.943%2027.912H102.767L102.981%2028.1397C103.165%2028.6149%20103.497%2029.0183%20103.929%2029.2902C104.361%2029.5621%20104.868%2029.6881%20105.377%2029.6496C106.237%2029.6611%20107.07%2029.3554%20107.717%2028.7912L109.159%2030.243C108.117%2031.1596%20106.766%2031.648%20105.378%2031.6095C102.055%2031.6095%20100.442%2029.6015%20100.442%2027.0527C100.407%2026.4177%20100.508%2025.7827%20100.739%2025.1899C100.969%2024.5972%20101.324%2024.0604%20101.779%2023.6155C102.234%2023.1706%20102.779%2022.8279%20103.378%2022.6102C103.977%2022.3925%20104.615%2022.305%20105.25%2022.3533C105.884%2022.2993%20106.522%2022.3834%20107.12%2022.5999C107.718%2022.8163%20108.262%2023.1599%20108.714%2023.6069C109.165%2024.0538%20109.515%2024.5935%20109.737%2025.1885C109.959%2025.7834%20110.049%2026.4195%20110.001%2027.0527C110.001%2027.3386%20109.982%2027.6241%20109.943%2027.9074M107.671%2026.0019L107.443%2025.7751C107.298%2025.3176%20107.002%2024.923%20106.602%2024.6563C106.203%2024.3895%20105.724%2024.2666%20105.245%2024.3078C104.763%2024.2743%20104.282%2024.3996%20103.878%2024.6646C103.473%2024.9296%20103.167%2025.3197%20103.005%2025.7751L102.791%2026.0019H107.671Z%22%0A%20%20%20%20%20%20%20%20%20%20%20%20fill%3D%22white%22%20%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%0A%20%20%20%20%20%20%20%20%20%20%20%20d%3D%22M48.8975%2018.1005H43.9331V6.56586H48.842C53.8064%206.56586%2054.6773%209.71266%2054.6773%2012.3332C54.6773%2014.9537%2053.8355%2018.1005%2048.8993%2018.1005M48.6993%208.72633H46.1312L46.3594%208.95409V15.7041L46.1312%2015.9318H48.7566C51.7519%2015.9318%2052.211%2014.4083%2052.211%2012.3295C52.211%2010.2789%2051.7256%208.72633%2048.7011%208.72633%22%0A%20%20%20%20%20%20%20%20%20%20%20%20fill%3D%22%23F99F1C%22%20%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%0A%20%20%20%20%20%20%20%20%20%20%20%20d%3D%22M60.9551%2018.2429C57.7588%2018.2429%2056.1752%2016.2212%2056.1752%2013.6152C56.1752%2011.0093%2057.7588%208.98761%2060.9405%208.98761C64.1495%208.98761%2065.7331%2010.9956%2065.7331%2013.6152C65.7331%2016.2058%2064.1213%2018.2429%2060.9542%2018.2429M60.9542%2011.0374C59.2715%2011.0374%2058.5579%2012.0627%2058.5579%2013.6152C58.5579%2015.1523%2059.2988%2016.2058%2060.9542%2016.2058C62.6232%2016.2058%2063.3505%2015.1523%2063.3505%2013.6152C63.3505%2012.0781%2062.6232%2011.0374%2060.9542%2011.0374Z%22%0A%20%20%20%20%20%20%20%20%20%20%20%20fill%3D%22%23F99F1C%22%20%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%0A%20%20%20%20%20%20%20%20%20%20%20%20d%3D%22M72.5349%2018.242C71.6364%2018.2834%2070.7522%2018.0064%2070.0386%2017.4598H70.0095V18.1141H67.6259V6.13665H70.0086V9.82515H70.0377C70.7358%209.24442%2071.6261%208.94478%2072.534%208.98492C75.5584%208.98492%2077.0138%2010.9648%2077.0138%2013.6271C77.0138%2016.2893%2075.5348%2018.242%2072.5349%2018.242ZM72.2494%2011.0365C70.5522%2011.0365%2069.8813%2012.0346%2069.8813%2013.628C69.8813%2015.2086%2070.5668%2016.1913%2072.2631%2016.1913C73.9594%2016.1913%2074.6266%2015.2232%2074.6266%2013.628C74.6266%2012.0328%2073.943%2011.0365%2072.2449%2011.0365%22%0A%20%20%20%20%20%20%20%20%20%20%20%20fill%3D%22%23F99F1C%22%20%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%0A%20%20%20%20%20%20%20%20%20%20%20%20d%3D%22M84.4636%2011.1944H83.7509C82.0682%2011.1944%2081.2964%2011.9774%2081.2964%2013.6579V18.1041H78.9137V9.12917H81.2964V10.3251H81.3246C81.6071%209.8989%2081.9972%209.55466%2082.4556%209.32715C82.914%209.09964%2083.4245%208.99692%2083.9354%209.02936H84.4627L84.4636%2011.1944Z%22%0A%20%20%20%20%20%20%20%20%20%20%20%20fill%3D%22%23F99F1C%22%20%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%0A%20%20%20%20%20%20%20%20%20%20%20%20d%3D%22M94.4222%2018.114H92.0386V17.6014H92.0105C91.2526%2018.0519%2090.3824%2018.279%2089.5005%2018.2565C87.7315%2018.2565%2085.4343%2017.6159%2085.4343%2015.3084C85.4343%2012.5863%2089.1615%2012.3141%2091.4414%2012.3141C91.5123%2012.3141%2092.1541%2012.3141%2092.2395%2012.3286L91.9968%2012.0999C91.9405%2011.3459%2091.255%2010.9612%2090.1851%2010.9612C89.2507%2010.9462%2088.333%2011.2089%2087.5488%2011.7161L86.0798%2010.2344C87.2915%209.39235%2088.7409%208.95843%2090.2169%208.99579C92.6413%208.99579%2094.4258%2010.0647%2094.4258%2012.5282L94.4222%2018.114ZM92.2668%2014.2123C92.1823%2014.1978%2091.7814%2014.1978%2091.7214%2014.1978C91.3359%2014.1978%2090.965%2014.1978%2090.4805%2014.2268C90.0058%2014.2349%2089.5328%2014.2871%2089.0678%2014.3829C88.1697%2014.5644%2087.7951%2014.882%2087.7951%2015.3375C87.7951%2015.9926%2088.6515%2016.2775%2089.5787%2016.2775C90.306%2016.2775%2092.0332%2016.1922%2092.0332%2015.2948V14.441L92.2668%2014.2123ZM92.4095%205.5541L89.3142%208.20546L88.3869%207.26632L91.0396%204.19031L92.4095%205.5541Z%22%0A%20%20%20%20%20%20%20%20%20%20%20%20fill%3D%22%23F99F1C%22%20%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%0A%20%20%20%20%20%20%20%20%20%20%20%20d%3D%22M9.15136%2017.7783C5.90783%2017.7783%204.58969%2019.6992%204.58969%2022.7689C4.58969%2025.8385%205.88056%2027.7059%209.15136%2027.7059C12.4222%2027.7059%2013.713%2025.814%2013.713%2022.7689C13.713%2019.6974%2012.4494%2017.7783%209.15136%2017.7783Z%22%0A%20%20%20%20%20%20%20%20%20%20%20%20fill%3D%22white%22%20%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%0A%20%20%20%20%20%20%20%20%20%20%20%20d%3D%22M18.9845%2020.4116L18.5718%2020.8498H27.9697L27.5306%2020.4116C27.2517%2019.5309%2026.6807%2018.7712%2025.9115%2018.2576C25.1424%2017.7441%2024.2209%2017.5072%2023.2989%2017.586C22.3692%2017.5214%2021.4439%2017.7628%2020.6647%2018.2731C19.8855%2018.7834%2019.2953%2019.5346%2018.9845%2020.4116Z%22%0A%20%20%20%20%20%20%20%20%20%20%20%20fill%3D%22url(%23paint0_linear_7584_50856)%22%20%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%0A%20%20%20%20%20%20%20%20%20%20%20%20d%3D%22M20.0382%200C19.3782%200%2018.7255%200.033573%2018.0828%200.0952748V15.1423C19.6699%2014.2402%2021.4731%2013.7863%2023.299%2013.8294C29.4542%2013.8294%2032.4496%2017.8336%2032.4496%2022.8814C32.4505%2023.4316%2032.4137%2023.9812%2032.3396%2024.5265H18.5173L18.93%2024.9647C19.2852%2025.8793%2019.9258%2026.6554%2020.7572%2027.1784C21.5885%2027.7013%2022.5664%2027.9432%2023.5462%2027.8683C25.1999%2027.8921%2026.8043%2027.3064%2028.0525%2026.2233L30.8278%2029.0252C28.8214%2030.79%2026.2195%2031.7302%2023.5462%2031.6566C21.6457%2031.7116%2019.7633%2031.274%2018.0828%2030.3863V31.408H13.4938V30.1468H13.4375C12.0551%2031.2045%2010.3419%2031.7388%208.60219%2031.6548C7.44181%2031.7169%206.28114%2031.5381%205.19352%2031.1297C4.1059%2030.7213%203.11496%2030.0921%202.28331%2029.282C3.93164%2032.4225%206.38669%2035.0692%209.39697%2036.951C12.4073%2038.8328%2015.8646%2039.8821%2019.4148%2039.9914C22.9651%2040.1007%2026.4806%2039.2661%2029.6013%2037.573C32.7221%2035.8799%2035.3359%2033.3893%2037.175%2030.3562C39.0141%2027.3231%2040.0124%2023.8565%2040.0676%2020.3116C40.1229%2016.7667%2039.2331%2013.2708%2037.4894%2010.182C35.7457%207.09329%2033.2109%204.52269%2030.1444%202.73354C27.0779%200.944389%2023.5901%200.000999342%2020.0382%200Z%22%0A%20%20%20%20%20%20%20%20%20%20%20%20fill%3D%22url(%23paint1_linear_7584_50856)%22%20%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%0A%20%20%20%20%20%20%20%20%20%20%20%20d%3D%22M4.58792%2022.7689C4.58792%2025.8413%205.87787%2027.7059%209.14867%2027.7059C12.4195%2027.7059%2013.7103%2025.814%2013.7103%2022.7689C13.7103%2019.6974%2012.4467%2017.7783%209.14867%2017.7783C5.90605%2017.7783%204.58792%2019.6992%204.58792%2022.7689Z%22%0A%20%20%20%20%20%20%20%20%20%20%20%20fill%3D%22url(%23paint2_linear_7584_50856)%22%20%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%0A%20%20%20%20%20%20%20%20%20%20%20%20d%3D%22M4.73583e-09%2020.0005C4.73583e-09%2020.5165%200.0193933%2021.0286%200.0581799%2021.5367C0.478166%2017.0425%203.25626%2013.8295%208.62881%2013.8295C10.3767%2013.757%2012.0896%2014.3334%2013.4368%2015.4473H13.4932V1.09258C9.55348%202.45229%206.13653%205.0043%203.71805%208.39331C1.29957%2011.7823%20-9.05696e-05%2015.8397%204.73583e-09%2020.0005Z%22%0A%20%20%20%20%20%20%20%20%20%20%20%20fill%3D%22url(%23paint3_linear_7584_50856)%22%20%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%20%20%3ClinearGradient%20id%3D%22paint0_linear_7584_50856%22%20x1%3D%2210.0177%22%20y1%3D%2230.0007%22%20x2%3D%2230.0181%22%0A%20%20%20%20%20%20%20%20%20%20%20%20y2%3D%229.96569%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cstop%20stop-color%3D%22%23F99F1C%22%20%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220.75%22%20stop-color%3D%22%23FFD421%22%20%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23FEDE52%22%20%2F%3E%0A%20%20%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%20%20%20%20%3ClinearGradient%20id%3D%22paint1_linear_7584_50856%22%20x1%3D%2210.0177%22%20y1%3D%2230.0007%22%20x2%3D%2230.0181%22%0A%20%20%20%20%20%20%20%20%20%20%20%20y2%3D%229.96569%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cstop%20stop-color%3D%22%23F99F1C%22%20%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220.75%22%20stop-color%3D%22%23FFD421%22%20%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23FEDE52%22%20%2F%3E%0A%20%20%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%20%20%20%20%3ClinearGradient%20id%3D%22paint2_linear_7584_50856%22%20x1%3D%2210.0177%22%20y1%3D%2230.0007%22%20x2%3D%2230.0181%22%0A%20%20%20%20%20%20%20%20%20%20%20%20y2%3D%229.96569%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cstop%20stop-color%3D%22%23F99F1C%22%20%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220.75%22%20stop-color%3D%22%23FFD421%22%20%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23FEDE52%22%20%2F%3E%0A%20%20%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%20%20%20%20%3ClinearGradient%20id%3D%22paint3_linear_7584_50856%22%20x1%3D%2210.0177%22%20y1%3D%2230.0007%22%20x2%3D%2230.0181%22%0A%20%20%20%20%20%20%20%20%20%20%20%20y2%3D%229.96569%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cstop%20stop-color%3D%22%23F99F1C%22%20%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220.75%22%20stop-color%3D%22%23FFD421%22%20%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23FEDE52%22%20%2F%3E%0A%20%20%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%20%20%20%20%3CclipPath%20id%3D%22clip0_7584_50856%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Crect%20width%3D%22110%22%20height%3D%2240%22%20fill%3D%22white%22%20%2F%3E%0A%20%20%20%20%20%20%20%20%3C%2FclipPath%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%3C%2Fsvg%3E" alt="Dobrá Energie"></div>
+                              <h5 class="mb-0">Dobrá Energie</h5>
+                            </div>
+                          </label>
+
+                        </div>
+                      </div>
+
+                      <div class="col-md-6">
+                        <div class="form-floating">
+                          <input type="text" class="form-control" id="jmeno" name="jmeno" placeholder=" " required>
+                          <label for="jmeno">Jméno / Název firmy</label>
+                        </div>
+                      </div>
+                      <div class="col-md-6">
+                        <div class="form-floating">
+                          <input type="text" class="form-control" id="prijmeni" name="prijmeni" placeholder=" " required>
+                          <label for="prijmeni">Příjmení <span class="text-muted">(u firem není nutné)</span></label>
+                        </div>
+                      </div>
+
+                      <div class="col-md-6">
+                        <div class="form-floating">
+                          <select class="form-select" id="pohlavi" name="pohlavi" required>
+                            <option value="muz">Muž</option>
+                            <option value="zena">Žena</option>
+                            <option value="firma">Firma</option>
+                          </select>
+                          <label for="pohlavi">Pohlaví / Firma</label>
+                        </div>
+                      </div>
+
+                      <div class="col-md-6">
+                        <div class="form-floating">
+                          <select class="form-select" id="komodita" name="komodita" required>
+                            <option value="">Vyberte…</option>
+                            <option value="elektřiny">Elektřina</option>
+                            <option value="plynu">Plyn</option>
+                          </select>
+                          <label for="komodita">Komodita</label>
+                        </div>
+                      </div>
+
+                      <div class="col-12">
+                        <div class="form-floating">
+                          <input type="text" class="form-control" id="osloveni_formalne" name="osloveni_formalne" placeholder=" " readonly required>
+                          <label for="osloveni_formalne">Oslovení (automaticky)</label>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="d-flex justify-content-end">
+                  <button type="button" class="btn btn-brand" onclick="goToStep(2)">Pokračovat dál <i class="bi bi-chevron-right ms-1"></i></button>
+                </div>
+              </div>
+
+              <div class="wizard-step d-none" id="step-2">
+                <div class="section-card mb-3">
+                  <div class="section-head success">
+                    <i class="bi bi-geo-alt-fill"></i> Adresa a identifikace
+                  </div>
+                  <div class="section-body">
+                    <div class="row g-3">
+                      <div class="col-md-8">
+                        <div class="form-floating">
+                          <input type="text" class="form-control" id="ulice_trvala" name="ulice_trvala" placeholder=" " required>
+                          <label for="ulice_trvala">Ulice</label>
+                        </div>
+                      </div>
+                      <div class="col-md-4">
+                        <div class="form-floating">
+                          <input type="text" class="form-control" id="psc_trvala" name="psc_trvala" placeholder=" " inputmode="numeric" required>
+                          <label for="psc_trvala">PSČ</label>
+                        </div>
+                      </div>
+                      <div class="col-md-12">
+                        <div class="form-floating">
+                          <input type="text" class="form-control" id="mesto_trvala" name="mesto_trvala" placeholder=" " required>
+                          <label for="mesto_trvala">Město</label>
+                        </div>
+                      </div>
+                      <div class="col-md-6">
+                        <div class="form-floating">
+                          <input type="date" class="form-control" id="datum" name="datum" placeholder=" " required>
+                          <label for="datum">Datum vytváření dokumentu</label>
+                        </div>
+                      </div>
+                      <div class="col-md-6">
+                        <div class="form-floating">
+                          <input type="text" class="form-control" id="misto_vystaveni" name="misto_vystaveni" placeholder=" ">
+                          <label for="misto_vystaveni">Místo vystavení (nepovinné)</label>
+                        </div>
+                      </div>
+                      <div class="col-md-6">
+                        <div class="form-floating">
+                          <select class="form-select" name="format_souboru" id="format_souboru">
+                            <option value="pdf" selected>PDF dokument</option>
+                            <option value="doc">Word (Docx)</option>
+                          </select>
+                          <label for="format_souboru">Formát ke stažení</label>
+                        </div>
+                      </div>
+                      <div class="col-md-6">
+                        <div class="form-floating">
+                          <input type="text" class="form-control" id="VS" name="VS" placeholder=" " inputmode="numeric" required>
+                          <label for="VS">Variabilní symbol platby</label>
+                        </div>
+                      </div>
+                      <div class="col-md-6">
+                        <div class="form-floating">
+                          <input type="text" class="form-control" id="VS_FA" name="VS_FA" placeholder=" " inputmode="numeric" required>
+                          <label for="VS_FA">VS faktury</label>
+                        </div>
+                      </div>
+                      <div class="col-md-6">
+                        <div class="form-floating">
+                          <input type="text" class="form-control" id="zu" name="zu" placeholder=" " required>
+                          <label for="zu">Smluvní účet</label>
+                        </div>
+                      </div>
+                      <div class="col-md-6">
+                        <div class="form-floating">
+                          <select class="form-select" id="mena" name="mena" required>
+                            <option value="Kč">Kč</option>
+                            <option value="EUR">EUR</option>
+                          </select>
+                          <label for="mena">Měna</label>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="d-flex justify-content-between">
+                  <button type="button" class="btn btn-outline-secondary" onclick="goToStep(1)"><i class="bi bi-chevron-left me-1"></i> Zpět</button>
+                  <button type="button" class="btn btn-brand" onclick="goToStep(3)">Pokračovat ke splátkám <i class="bi bi-chevron-right ms-1"></i></button>
+                </div>
+              </div>
+
+              <div class="wizard-step d-none" id="step-3">
+                <div class="section-card mb-3">
+                  <div class="section-head warn d-flex justify-content-between">
+                    <div><i class="bi bi-cash-coin"></i> Rozpis splátek</div>
+                    <div>
+                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="odebratSplatku()" title="Odebrat splátku">-</button>
+                        <button type="button" class="btn btn-sm btn-outline-success ms-1" onclick="pridatSplatku()" title="Přidat splátku">+</button>
+                    </div>
+                  </div>
+                  <div class="section-body">
+                    
+                    <div id="installments-container"></div>
+
+                    <div class="row g-3 mt-1 border-top pt-2">
+                      <div class="col-12">
+                        <div class="form-floating">
+                          <input type="text" class="form-control fw-bold text-success" id="celkem" name="celkem" placeholder=" " inputmode="decimal" readonly>
+                          <label for="celkem">Celková částka (počítá se automaticky z viditelných)</label>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="mt-3 d-flex flex-wrap gap-2">
+                      <button type="button" class="btn btn-helper btn-sm" onclick="copyFirstAmountToOthers()">
+                        <i class="bi bi-arrow-down-square"></i> 2. a 3. splátka stejně jako 1.
+                      </button>
+                      <button type="button" class="btn btn-helper btn-sm" onclick="setSecondThirdMinusOne()">
+                        <i class="bi bi-dash-square"></i> 2. a 3. splátka s -1 Kč.
+                      </button>
+                      <button type="button" class="btn btn-helper btn-sm" onclick="setThirdMinusOne()">
+                        <i class="bi bi-arrow-down-right-square"></i> 1. a 2. stejně, 3. splátka s -1 Kč
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="d-flex justify-content-between mt-4">
+                  <button type="button" class="btn btn-outline-secondary" onclick="goToStep(2)"><i class="bi bi-chevron-left me-1"></i> Zpět</button>
+                  <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-outline-danger" onclick="location.reload()" title="Zcela vymazat a začít znovu">Reset</button>
+                    <button type="submit" class="btn btn-brand shadow">
+                      <i class="bi bi-file-earmark-arrow-down me-1"></i> Vygenerovat dokument
+                    </button>
+                  </div>
+                </div>
+                
+                <div id="vystup" class="mt-3" aria-live="polite"></div>
+              </div>
+            </form>
+          </div>
+
+          <div class="col-lg-5">
+            <div class="section-card mb-3" id="section-email">
+              <div class="section-head primary">
+                <i class="bi bi-envelope-paper"></i> Náhled e-mailu
+              </div>
+              <div class="section-body">
+                <p class="small text-muted mb-2">
+                  Generuje se automaticky. Tlačítkem zkopírujete do schránky pro vložení do ZIS.
+                </p>
+                <div class="d-flex justify-content-end mb-2 align-items-center gap-2">
+                  <span id="copyStatus" class="small text-muted"></span>
+                  <button type="button" class="btn btn-outline-success btn-sm" onclick="kopirovatEmail()">
+                    <i class="bi bi-clipboard-check me-1"></i> Kopírovat e-mail
+                  </button>
+                </div>
+                <div id="emailPreview" class="border rounded p-3" style="font-family: Arial, sans-serif; font-size: 11pt; background-color: transparent; white-space: normal; min-height: 120px;">
+                  </div>
+              </div>
+            </div>
+          </div>
+          
+        </div> </div> </div>
+  </div>
+
+<script src="./assets/pdf-lib.min.js"></script>
+<script src="./assets/fontkit.min.js"></script>
+<script id="pdf-assets" type="application/json"></script>
+<script>window.__spkPdfParts=[];</script>
+<script src="./assets/pdf-data-01.js"></script>
+<script src="./assets/pdf-data-02.js"></script>
+<script src="./assets/pdf-data-03.js"></script>
+<script src="./assets/pdf-data-04.js"></script>
+<script src="./assets/pdf-data-05.js"></script>
+<script src="./assets/pdf-data-06.js"></script>
+<script src="./assets/pdf-data-07.js"></script>
+<script src="./assets/pdf-data-08.js"></script>
+<script src="./assets/pdf-data-09.js"></script>
+<script>document.getElementById("pdf-assets").textContent=window.__spkPdfParts.join("");delete window.__spkPdfParts;</script>
+  <script src="./app.js?v=20261207"></script>
+</body>
+</html>
