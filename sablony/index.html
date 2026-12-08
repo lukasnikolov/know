@@ -130,17 +130,17 @@
 .letters-link{display:inline-flex;align-items:center;justify-content:center;min-height:37px;padding:0 13px;border:1px solid var(--accent-border);background:var(--accent-light);color:var(--accent-dark);font-size:11px;font-weight:800;border-radius:9px;white-space:nowrap;text-decoration:none}.letters-link:hover{background:#fff;border-color:var(--accent)}
 
 /* Znalostka: viditelné posuvníky a navigace katalogem */
-.sidebar-scroll,.template-scroll,.editor-panel{
+.sidebar-scroll,.template-scroll,.editor-scroll{
   scrollbar-width:auto;
   scrollbar-color:#788999 #e9eef2;
 }
 @supports selector(::-webkit-scrollbar){
-  .sidebar-scroll,.template-scroll,.editor-panel{scrollbar-color:auto}
-  .sidebar-scroll::-webkit-scrollbar,.template-scroll::-webkit-scrollbar,.editor-panel::-webkit-scrollbar{width:14px;height:14px}
-  .sidebar-scroll::-webkit-scrollbar-track,.template-scroll::-webkit-scrollbar-track,.editor-panel::-webkit-scrollbar-track{background:#e9eef2;border-radius:8px}
-  .sidebar-scroll::-webkit-scrollbar-thumb,.template-scroll::-webkit-scrollbar-thumb,.editor-panel::-webkit-scrollbar-thumb{background:#788999;border:2px solid #e9eef2;border-radius:8px;min-height:36px}
-  .sidebar-scroll::-webkit-scrollbar-thumb:hover,.template-scroll::-webkit-scrollbar-thumb:hover,.editor-panel::-webkit-scrollbar-thumb:hover{background:#526576}
-  .sidebar-scroll::-webkit-scrollbar-thumb:active,.template-scroll::-webkit-scrollbar-thumb:active,.editor-panel::-webkit-scrollbar-thumb:active{background:#405364}
+  .sidebar-scroll,.template-scroll,.editor-scroll{scrollbar-color:auto}
+  .sidebar-scroll::-webkit-scrollbar,.template-scroll::-webkit-scrollbar,.editor-scroll::-webkit-scrollbar{width:14px;height:14px}
+  .sidebar-scroll::-webkit-scrollbar-track,.template-scroll::-webkit-scrollbar-track,.editor-scroll::-webkit-scrollbar-track{background:#e9eef2;border-radius:8px}
+  .sidebar-scroll::-webkit-scrollbar-thumb,.template-scroll::-webkit-scrollbar-thumb,.editor-scroll::-webkit-scrollbar-thumb{background:#788999;border:2px solid #e9eef2;border-radius:8px;min-height:36px}
+  .sidebar-scroll::-webkit-scrollbar-thumb:hover,.template-scroll::-webkit-scrollbar-thumb:hover,.editor-scroll::-webkit-scrollbar-thumb:hover{background:#526576}
+  .sidebar-scroll::-webkit-scrollbar-thumb:active,.template-scroll::-webkit-scrollbar-thumb:active,.editor-scroll::-webkit-scrollbar-thumb:active{background:#405364}
 }
 .template-scroll{scrollbar-gutter:stable}
 .template-scroll:focus-visible{outline:2px solid var(--accent-dark);outline-offset:-2px}
@@ -156,6 +156,18 @@
 .sidebar-foot{flex-wrap:wrap;column-gap:7px;row-gap:5px}
 #dataSourceLabel{flex:1;min-width:0;line-height:1.5;font-weight:650;color:#526576}
 .sidebar-foot .sidebar-tip{margin-left:14px}
+/* Pravý panel: samostatný posuvný náhled a stálá spodní lišta. */
+.editor-panel{display:flex;flex-direction:column;overflow:hidden}
+.editor-scroll{flex:1 1 0;min-height:0;min-width:0;overflow-y:scroll;overflow-x:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.editor-scroll:focus-visible{outline:2px solid var(--accent-dark);outline-offset:-2px}
+.editor-footer{flex:0 0 48px;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 17px;border-top:1px solid var(--line);font-size:10px;color:#7a8898;background:#fff}
+.editor-footer-tip{min-width:0;line-height:1.45}
+.editor-footer-shortcut{white-space:nowrap;flex-shrink:0}
+.editor-footer kbd{font-family:inherit;font-size:11px;color:#7a8898;background:#fff;border:1px solid #e0e5e9;border-radius:5px;padding:2px 6px}
+.list-footer{flex-shrink:0}
+@media(min-width:851px){.workspace{grid-template-rows:minmax(0,1fr)}}
+@media(min-width:661px) and (max-width:850px){.editor-panel{height:72vh}.editor-footer{padding:7px 12px;gap:6px;flex-wrap:wrap;flex-basis:auto}}
+@media(max-width:660px){.editor-panel{display:none}.workspace.preview-mobile .editor-panel{display:flex;height:calc(100dvh - 230px);min-height:280px}.editor-footer{flex-basis:auto;padding:9px 12px;gap:6px;flex-wrap:wrap}}
 </style>
 </head>
 <body class="theme-epet preview-compact">
@@ -231,6 +243,7 @@
         <div class="list-footer"><span>Tip: <kbd>/</kbd> vyhledávání</span><span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> kopírování</span></div>
       </section>
       <main class="editor-panel" aria-label="Náhled šablony">
+        <div class="editor-scroll" id="editorScroll" tabindex="0" role="region" aria-label="Posuvný náhled e-mailu">
         <div id="emptyState" class="empty-state">
           <div class="empty-illustration"><svg viewBox="0 0 90 90" width="90" height="90" fill="none"><rect x="9" y="18" width="72" height="54" rx="10" stroke="currentColor" stroke-width="2"/><path d="m10 25 35 26 35-26" stroke="currentColor" stroke-width="2"/><path d="M19 10h52" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
           <h2>Vyber si šablonu</h2>
@@ -294,6 +307,11 @@
             <section class="attachments-panel" id="attachmentsPanel" hidden><h3>Doporučené přílohy</h3><div class="attachments-list" id="attachmentsList"></div></section>
             <p class="editor-note">Obsah šablon je načítán z aktuální databáze. Před odesláním zákazníkovi vždy zkontroluj údaje a výslednou podobu e-mailu.</p>
           </div>
+        </div>
+        </div>
+        <div class="editor-footer">
+          <span class="editor-footer-tip">Tip: kliknutím do e-mailu můžeš text upravit</span>
+          <span class="editor-footer-shortcut"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> kopírování</span>
         </div>
       </main>
     </div>
