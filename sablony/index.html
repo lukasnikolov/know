@@ -331,7 +331,7 @@
 <div class="help-shortcuts"><strong>Užitečné tipy</strong><span><kbd>/</kbd> rychlé vyhledávání &nbsp;·&nbsp; <kbd>Ctrl</kbd> + <kbd>Enter</kbd> kopírování e-mailu &nbsp;·&nbsp; <strong>☆</strong> přidání šablony do oblíbených</span></div>
 <button id="closeInfo" class="primary-btn" type="button">Rozumím</button>
 </dialog>
-  <script src="./app.js"></script>
+  <script src="./app.js?v=20261210-dinhe"></script>
   <script>
 /* Emailové šablony – původní šablonová logika, kompaktní editor. */
 (() => {
@@ -367,6 +367,9 @@
     {id:'other',label:'Ostatní',symbol:'⋯',desc:'Další šablony'}
   ];
   const FIELD_DEFS = [
+    {key:'notarySalutation',label:'Oslovení notáře / notářky',type:'select',group:'Notář',placeholder:'Vyberte oslovení',options:[['Vážený pane magistře','Vážený pane magistře'],['Vážená paní magistro','Vážená paní magistro'],['Vážený pane doktore','Vážený pane doktore'],['Vážená paní doktorko','Vážená paní doktorko'],['Vážený pane notáři','Vážený pane notáři'],['Vážená paní notářko','Vážená paní notářko'],['Vážení','Vážení – notářská kancelář']],pattern:/Vážený\s+pane\s+magistře\s*\/\s*Vážená\s+paní\s+magistro/i},
+    {key:'deceasedGender',label:'Pohlaví zůstavitele / zůstavitelky',type:'select',group:'Zůstavitel',placeholder:'Vyberte pohlaví',options:[['male','Muž – zůstavitel'],['female','Žena – zůstavitelka']],pattern:/(?:pana\/paní|panu\/paní|zemřelém\s*\/\s*zemřelé|zemřelého\s*\/\s*zemřelou|po\s+zákazníkovi|účtu\s+zesnulého|u\s+zákazníka,\s*respektive\s+zůstavitele)/i},
+    {key:'heirGender',label:'Pohlaví osoby uvedené jako dědic',type:'select',group:'Dědic',placeholder:'Vyberte pohlaví',options:[['male','Muž – dědic'],['female','Žena – dědička']],pattern:/oprávněným\s+dědicem\s+je|dědic\/dědička\s+uveden\/a|dědic\s+uvedený\s+v\s+usnesení/i},
     {key:'lname',label:'Příjmení zákazníka',placeholder:'Např. Novák',type:'text',group:'Zákazník',pattern:/(Vážený\s+pane|Vážená\s+paní|Dobrý\s+den,?\s*(?:pane|paní)|(?:pane|paní)\s+(?:X{2,}|XY)|[\[{]\s*PŘÍJMENÍ\s*[\]}])/i},
     {key:'ean',label:'EAN / EIC',placeholder:'18místný EAN nebo 16znakový EIC',type:'textarea',group:'Odběrné místo',pattern:/\[EAN\/EIC\s+KÓD\]/i},
     {key:'adresa',label:'Adresa odběrného místa',placeholder:'Ulice a číslo, obec',type:'text',group:'Odběrné místo',pattern:/\[ADRESA\s+ODBĚRNÉHO\s+MÍSTA\]/i},
@@ -416,7 +419,7 @@
   function current(){return state.data.find(t=>t.id===state.selectedId)||null;}
   function select(id){const t=state.data.find(x=>x.id===id);if(!t)return;state.selectedId=id;state.editedHtml=null;state.variablesOpen=requiredFields(t).length>0;state.recent=[id,...state.recent.filter(x=>x!==id)].slice(0,12);save('smartEngineRecentTemplates',state.recent);render();if(window.matchMedia('(max-width:660px)').matches){$('workspace').classList.add('preview-mobile');$('showPreview').classList.add('active');$('showBrowser').classList.remove('active');window.scrollTo(0,0);}}
   function toggleFavorite(id){if(state.favorites.includes(id))state.favorites=state.favorites.filter(x=>x!==id);else state.favorites=[id,...state.favorites];save('smartEngineFavoriteTemplates',state.favorites);render();notify(state.favorites.includes(id)?'Přidáno do oblíbených':'Odebráno z oblíbených');}
-  function requiredFieldsFallback(t){if(!t)return[];const html=t.body||'';const plain=sourceText(t);const fields=FIELD_DEFS.filter(f=>f.pattern.test(f.key==='lname'?plain:html)).map(f=>({...f}));if(sectionOf(t.category)==='inheritance'){
+  function requiredFieldsFallback(t){if(!t)return[];const html=t.body||'';const plain=sourceText(t);const dinhe=sectionOf(t.category)==='inheritance';const fields=FIELD_DEFS.filter(f=>f.pattern.test(f.key==='lname'?plain:html)&&(!['notarySalutation','deceasedGender','heirGender'].includes(f.key)||dinhe)&&!(dinhe&&f.key==='lname'&&FIELD_DEFS[0].pattern.test(html))).map(f=>({...f}));if(dinhe){
     const normalized = html.replace(/<table\b[^>]*>[\s\S]*?<\/table>/gi,''); const known=['variabilní symbol','smluvní účet','datum splatnosti','částka','celková částka','termín vystavení / odečtový měsíc','hodnota jističe','distribuční sazba','sazba','xxx a','xxxx a','xxxx'].map(clean);
     const extra=[];for(const match of normalized.matchAll(/\{([^{}<>]+)\}/g)){const token=match[1].trim();if(known.includes(clean(token)))continue;if(clean(token)==='jmeno, prijmeni, datum narozeni, trvaly pobyt'){extra.push('jméno','příjmení','datum narození','trvalý pobyt');}else if(clean(token)==='jmeno a prijmeni, datum narozeni, adresa zakaznika'){extra.push('jméno a příjmení','datum narození','adresa zákazníka');}else extra.push(token);}
     [...new Set(extra)].forEach(token=>fields.push({key:'custom:'+token,label:token.charAt(0).toUpperCase()+token.slice(1),placeholder:'Doplňte údaj',type:'text',group:'Další údaje'}));
@@ -427,7 +430,7 @@
     if(!legacyEngine)return;
     legacyEngine.selected=t;
     legacyEngine.brand=state.brand;
-    const keys=['lname','gender','ean','adresa','odecetDatum','jistic','sazba','vs','smluvniUcet','castka','splatnost','dluhyRadky'];
+    const keys=['lname','gender','lnameVocative','notarySalutation','deceasedGender','heirGender','ean','adresa','odecetDatum','jistic','sazba','vs','smluvniUcet','castka','splatnost','dluhyRadky'];
     for(const key of keys)legacyEngine[key]=String(state.fields[key]??(key==='gender'?'male':''));
     legacyEngine.additionalValues={};
     for(const [key,value] of Object.entries(state.fields))if(key.startsWith('custom:'))legacyEngine.additionalValues[key.slice(7)]=value;
@@ -437,7 +440,7 @@
     if(!legacyEngine)return requiredFieldsFallback(t);
     syncLegacy(t);
     const required=new Set(legacyEngine.requiredVariableKeys);
-    const fields=FIELD_DEFS.filter(f=>required.has(f.key)).map(f=>({...f}));
+    const fields=FIELD_DEFS.filter(f=>required.has(f.key)).map(f=>({...f,...(f.key==='lname'&&sectionOf(t.category)==='inheritance'?{label:'Příjmení adresáta (nikoli zemřelého)'}:{})}));
     for(const label of legacyEngine.additionalPlaceholderFields){
       const id='custom:'+label;
       if(!fields.some(f=>f.key===id))fields.push({key:id,label:label.charAt(0).toUpperCase()+label.slice(1),placeholder:'Doplňte údaj',type:'text',group:'Další údaje'});
@@ -455,8 +458,8 @@
   }
   function progress(t){const fields=requiredFields(t);const filled=fields.filter(f=>String(state.fields[f.key]||'').trim()).length;return{total:fields.length,filled};}
   function renderVariables(t){const fields=requiredFields(t);const {total,filled}=progress(t);$('variablesCaption').textContent=total?`${filled} z ${total} potřebných údajů vyplněno`:'Tato šablona nevyžaduje doplnění';$('progressInfo').textContent=`${filled} / ${total}`;$('progressFill').style.width=(total?filled/total*100:100)+'%';$('variablesToggle').setAttribute('aria-expanded',String(state.variablesOpen));$('chevron').classList.toggle('open',state.variablesOpen);$('variablesBody').hidden=!state.variablesOpen;if(!total){$('fieldsForm').innerHTML='<p style="font-size:12px;color:#7d8b99">Šablona je připravena bez dalších údajů.</p>';return;}
-    const groups=[...new Set(fields.map(x=>x.group))];$('fieldsForm').innerHTML=groups.map(group=>{const inputs=fields.filter(f=>f.group===group).map(f=>{const value=escapeHtml(state.fields[f.key]||'');const id='form-'+f.key.replace(/[^a-z0-9]/gi,'-');const field=f.type==='textarea'?`<textarea id="${id}" data-field="${escapeHtml(f.key)}" placeholder="${escapeHtml(f.placeholder)}">${value}</textarea>`:`<input id="${id}" data-field="${escapeHtml(f.key)}" type="${f.type}" value="${value}" placeholder="${escapeHtml(f.placeholder)}" autocomplete="off">`;return `<div class="field-item ${f.type==='textarea'?'wide':''}"><label for="${id}">${escapeHtml(f.label)}</label>${field}${f.key==='dluhyRadky'?'<small class="debt-hint">Jedna pohledávka na řádek: <b>druh dokladu; variabilní symbol; smluvní účet; splatnost; částka</b>. Součet se vypočítá automaticky.</small>':''}</div>`;}).join('');return `<div class="field-group"><div class="field-group-title">${group}</div><div class="fields-grid">${group==='Zákazník'?`<div class="field-item"><label for="genderInput">Oslovení</label><select id="genderInput"><option value="male" ${state.fields.gender==='female'?'':'selected'}>Muž (pane)</option><option value="female" ${state.fields.gender==='female'?'selected':''}>Žena (paní)</option></select></div>`:''}${inputs}</div></div>`;}).join('');
-    $('fieldsForm').querySelectorAll('[data-field]').forEach(el=>el.addEventListener('input',()=>{state.fields[el.dataset.field]=el.value;state.editedHtml=null;updateProgress();renderEmailBody();}));$('genderInput')?.addEventListener('change',e=>{state.fields.gender=e.target.value;state.editedHtml=null;renderEmailBody();});}
+    const groups=[...new Set(fields.map(x=>x.group))];$('fieldsForm').innerHTML=groups.map(group=>{const inputs=fields.filter(f=>f.group===group).map(f=>{const value=escapeHtml(state.fields[f.key]||'');const id='form-'+f.key.replace(/[^a-z0-9]/gi,'-');const field=f.type==='select'?`<select id="${id}" data-field="${escapeHtml(f.key)}"><option value="">${escapeHtml(f.placeholder||'Vyberte')}</option>${f.options.map(([v,label])=>`<option value="${escapeHtml(v)}" ${String(state.fields[f.key]||'')===v?'selected':''}>${escapeHtml(label)}</option>`).join('')}</select>`:f.type==='textarea'?`<textarea id="${id}" data-field="${escapeHtml(f.key)}" placeholder="${escapeHtml(f.placeholder)}">${value}</textarea>`:`<input id="${id}" data-field="${escapeHtml(f.key)}" type="${f.type}" value="${value}" placeholder="${escapeHtml(f.placeholder)}" autocomplete="off">`;return `<div class="field-item ${f.type==='textarea'?'wide':''}"><label for="${id}">${escapeHtml(f.label)}</label>${field}${f.key==='dluhyRadky'?'<small class="debt-hint">Jedna pohledávka na řádek: <b>druh dokladu; variabilní symbol; smluvní účet; splatnost; částka</b>. Součet se vypočítá automaticky.</small>':''}</div>`;}).join('');return `<div class="field-group"><div class="field-group-title">${group}</div><div class="fields-grid">${group==='Zákazník'?`<div class="field-item"><label for="genderInput">Oslovení</label><select id="genderInput"><option value="male" ${state.fields.gender==='female'?'':'selected'}>Muž (pane)</option><option value="female" ${state.fields.gender==='female'?'selected':''}>Žena (paní)</option></select></div>`:''}${inputs}${group==='Zákazník'&&sectionOf(t.category)==='inheritance'?`<div class="field-item"><label for="form-lnameVocative">Příjmení v 5. pádě (volitelná oprava)</label><input id="form-lnameVocative" data-field="lnameVocative" type="text" autocomplete="off" value="${escapeHtml(state.fields.lnameVocative||'')}" placeholder="Např. Nováku, Vojto"><small class="debt-hint">U neobvyklých příjmení zde upravte automatický tvar. Uvádějte pouze příjmení bez oslovení.</small></div>`:''}</div></div>`;}).join('');
+    $('fieldsForm').querySelectorAll('[data-field]').forEach(el=>el.addEventListener('input',()=>{state.fields[el.dataset.field]=el.value;if(el.dataset.field==='lname'){delete state.fields.lnameVocative;const voc=$('form-lnameVocative');if(voc)voc.value='';}state.editedHtml=null;updateProgress();renderEmailBody();}));$('genderInput')?.addEventListener('change',e=>{state.fields.gender=e.target.value;delete state.fields.lnameVocative;const voc=$('form-lnameVocative');if(voc)voc.value='';state.editedHtml=null;renderEmailBody();});}
   function updateProgress(){const t=current();if(!t)return;const{filled,total}=progress(t);$('progressInfo').textContent=`${filled} / ${total}`;$('variablesCaption').textContent=total?`${filled} z ${total} potřebných údajů vyplněno`:'Tato šablona nevyžaduje doplnění';$('progressFill').style.width=(total?filled/total*100:100)+'%';}
   // Převzato z původní logiky Smart Engine v2.9: tabulky pohledávek jsou
   // generované dynamicky, nejde jen o obarvení tabulky z databáze.
@@ -597,6 +600,7 @@
   }
   async function copyEmail(plain=false){
     if(!current())return false;
+    if(sectionOf(current().category)==='inheritance'&&state.editedHtml===null){const missing=requiredFields(current()).filter(f=>['notarySalutation','deceasedGender','heirGender'].includes(f.key)&&!String(state.fields[f.key]||'').trim());if(missing.length){state.variablesOpen=true;renderVariables(current());notify('Doplňte: '+missing.map(f=>f.label).join(', ')+'.','error',true);return false;}if(!legacyEngine){notify('Logiku oslovování DINHE se nepodařilo načíst. Obnovte stránku.','error',true);return false;}}
     const el=$('emailBody');if(plain)return copyText(el.innerText||el.textContent||'','Prostý text e-mailu');
     hideManualCopy();
     const html=sanitizeForCopy(el.innerHTML),text=el.innerText||el.textContent||'';
