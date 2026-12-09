@@ -310,6 +310,16 @@
       "size": 45190,
       "original_name": "MINIMANUÁLY/Časy spínání HDO.html",
       "display_title": "Časy spínání HDO"
+    },
+    {
+      "title": "Oprava chybné identifikace zákazníka, chybného zasmluvnění nebo nastavení PDP",
+      "group": "minimanualy",
+      "group_label": "Minimanuály",
+      "path": "minimanualy/oprava-chybne-identifikace-zakaznika.html",
+      "icon": "clipboard",
+      "size": 38102,
+      "original_name": "Pokyn pro operátory.pdf",
+      "display_title": "Oprava chybné identifikace zákazníka, chybného zasmluvnění nebo nastavení PDP"
     }
   ],
   "groups": [
