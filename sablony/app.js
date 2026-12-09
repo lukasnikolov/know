@@ -1,8 +1,74 @@
+/* DINHE: nezávislé oslovení adresáta, zůstavitele a dědice. */
+function dinheRoleKeys(html) {
+  const h=String(html||''), keys=[];
+  if(/Vážený\s+pane\s+magistře\s*\/\s*Vážená\s+paní\s+magistro/i.test(h)) keys.push('notarySalutation');
+  if(/(?:pana\/paní|panu\/paní|zemřelém\s*\/\s*zemřelé|zemřelého\s*\/\s*zemřelou|po\s+zákazníkovi|účtu\s+zesnulého|u\s+zákazníka,\s*respektive\s+zůstavitele)/i.test(h)) keys.push('deceasedGender');
+  if(/oprávněným\s+dědicem\s+je|dědic\/dědička\s+uveden\/a|dědic\s+uvedený\s+v\s+usnesení/i.test(h)) keys.push('heirGender');
+  return keys;
+}
+function dinheVocative(raw,gender) {
+  const p=String(raw||'').trim();
+  if(!p||gender==='female'||/[\s-]/.test(p))return p;
+  const exceptions={'král':'Králi','švec':'Ševče','havel':'Havle','pavel':'Pavle','jaroš':'Jaroši','přikryl':'Přikryle','mráz':'Mrázi','kříž':'Kříži'};
+  const e=exceptions[p.toLocaleLowerCase('cs-CZ')];if(e)return e;
+  if(/[ýí]$/i.test(p))return p;
+  if(/a$/i.test(p))return p.slice(0,-1)+'o';
+  if(/ek$/i.test(p))return p.slice(0,-2)+'ku';
+  if(/ec$/i.test(p))return p.slice(0,-2)+'če';
+  if(/el$/i.test(p))return p.slice(0,-2)+'le';
+  if(/(ch|k|g|q)$/i.test(p))return p+'u';
+  if(/(sch|[cčjřšžszx])$/i.test(p))return p+'i';
+  if(/[bdďfhlmnňprtťvw]$/i.test(p))return p+'e';
+  return p;
+}
+function dinheApplyAddressing(html,values,mark) {
+  let out=String(html||'');
+  const keys=dinheRoleKeys(out), gender=values.gender==='female'?'female':'male';
+  if(keys.includes('notarySalutation')){
+    const greeting=String(values.notarySalutation||'').trim().replace(/,+$/,'');
+    out=out.replace(/(<p\b[^>]*>\s*)Vážený\s+pane\s+magistře\s*\/\s*Vážená\s+paní\s+magistro\s*,/i,(_m,p)=>p+(greeting?mark(greeting):'[OSLOVENÍ NOTÁŘE]')+',');
+  }else{
+    const voc=String(values.lnameVocative||'').trim()||dinheVocative(values.lname,gender);
+    out=out.replace(/(<p\b[^>]*>\s*Dobrý\s+den,\s*)(?:pane|paní)\s+(?:X{2,}|XY)\s*,/i,(_m,p)=>p+(gender==='female'?'paní':'pane')+' '+(voc?mark(voc):'XXX')+',');
+    out=out.replace(/(<p\b[^>]*>\s*)Vážen[ýá]\s+(?:pane|paní)\s+(?:X{2,}|XY)\s*,/i,(_m,p)=>p+(gender==='female'?'Vážená paní ':'Vážený pane ')+(voc?mark(voc):'XXX')+',');
+    out=out.replace(/(doručil|kontaktoval|přesměrován)\/a\b/gi,(_m,stem)=>stem+(gender==='female'?'a':''));
+    out=out.replace(/jakožto\s+na\s+potenciálního\s+dědice/gi,gender==='female'?'jakožto na potenciální dědičku':'jakožto na potenciálního dědice');
+    out=out.replace(/Váš\s+status\s+jednoho\s+z\s+dědiců/gi,gender==='female'?'Vaše postavení jedné z osob uvedených jako dědici':'Váš status jednoho z dědiců');
+  }
+  const dg=values.deceasedGender;
+  if(keys.includes('deceasedGender')&&(dg==='male'||dg==='female')){
+    const f=dg==='female';
+    out=out.replace(/zemřelém\s+zákazníkovi\s*\/\s*zemřelé\s+zákaznici/gi,f?'zemřelé zákaznici':'zemřelém zákazníkovi')
+      .replace(/zemřelém\s*\/\s*zemřelé/gi,f?'zemřelé':'zemřelém')
+      .replace(/zemřelého\s*\/\s*zemřelou/gi,f?'zemřelou':'zemřelého')
+      .replace(/pana\s*\/\s*paní/gi,f?'paní':'pana').replace(/panu\s*\/\s*paní/gi,f?'paní':'panu');
+    if(f)out=out.replace(/zákaznickém\s+účtu\s+zesnulého/gi,'zákaznickém účtu zesnulé')
+      .replace(/pro\s+doložení\s+úmrtí\s+zákazníka/gi,'pro doložení úmrtí zákaznice')
+      .replace(/po\s+zákazníkovi(?=\s|<)/gi,'po zákaznici')
+      .replace(/u\s+zákazníka,\s*respektive\s+zůstavitele/gi,'u zákaznice, respektive zůstavitelky')
+      .replace(/Na\s+výše\s+uvedeného\s+zůstavitele/gi,'Na výše uvedenou zůstavitelku')
+      .replace(/Zůstavitelem/g,'Zůstavitelkou').replace(/Zůstavitele/g,'Zůstavitelky').replace(/Zůstavitel(?![\p{L}])/gu,'Zůstavitelka');
+  }
+  const hg=values.heirGender;
+  if(keys.includes('heirGender')&&(hg==='male'||hg==='female')){
+    const f=hg==='female';
+    out=out.replace(/oprávněným\s+dědicem\s+je/gi,f?'oprávněnou dědičkou je':'oprávněným dědicem je')
+      .replace(/dědic\/dědička\s+uveden\/a/gi,f?'dědička uvedena':'dědic uveden')
+      .replace(/dědic\s+uvedený\s+v\s+usnesení/gi,f?'dědička uvedená v usnesení':'dědic uvedený v usnesení')
+      .replace(/souhlas\s+dědice\s+s\s+vyplacením/gi,f?'souhlas dědičky s vyplacením':'souhlas dědice s vyplacením');
+  }
+  return out;
+}
+
     function catalog() {
       return {
         brand: 'epet', // Výchozí značka
         lname: '',
         gender: 'male',
+        lnameVocative: '',
+        notarySalutation: '',
+        deceasedGender: '',
+        heirGender: '',
         ean: '',
         adresa: '',
         odecetDatum: '',
@@ -320,7 +386,9 @@
           const keys = [];
           const add = (key, condition) => { if (condition && !keys.includes(key)) keys.push(key); };
 
-          add('lname', /(Vážený\s+pane|Vážená\s+pan[íi]|Dobrý\s+den,?\s*(?:pane|pan[íi])|(?:pane|pan[íi])\s+(?:X{2,}|XY)|[\[{]\s*PŘÍJMENÍ\s*[\]}])/i.test(text));
+          const roleKeys = this.getCategorySection(this.selected.category) === 'inheritance' ? dinheRoleKeys(html) : [];
+          add('lname', !roleKeys.includes('notarySalutation') && /(Vážený\s+pane|Vážená\s+pan[íi]|Dobrý\s+den,?\s*(?:pane|pan[íi])|(?:pane|pan[íi])\s+(?:X{2,}|XY)|[\[{]\s*PŘÍJMENÍ\s*[\]}])/i.test(text));
+          for (const key of roleKeys) add(key, true);
           add('ean', /\[EAN\/EIC\s+KÓD\]/i.test(html));
           add('adresa', /\[ADRESA\s+ODBĚRNÉHO\s+MÍSTA\]/i.test(html));
           add('odecetDatum', /[\[{]\s*termín\s+vystavení\s*\/\s*odečtový\s+měsíc\s*[\]}]/i.test(html));
@@ -949,6 +1017,9 @@
           const markVar = (value) => `<span class="var-filled">${String(value).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[ch]))}</span>`;
 
           // 1. OSLOVENÍ A POHLAVÍ
+          if (this.selected && this.getCategorySection(this.selected.category) === 'inheritance') {
+            out = dinheApplyAddressing(out, this, markVar);
+          } else {
           if (this.gender === "female") {
             out = out.replace(/(<p>\s*Dobrý den,\s*)pane(\s+)/giu, "$1paní$2")
               .replace(/(<p>\s*)Vážený(\s+pane\b)/giu, "$1Vážená$2")
@@ -983,6 +1054,7 @@
           }
           ];
           for (const r of rules) out = out.replace(r.re, r.repl);
+          }
 
           // 2. EAN/EIC A ADRESA
           const eanEntries = this.eanEntries;
