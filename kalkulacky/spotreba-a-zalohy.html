@@ -1544,6 +1544,26 @@ body.crm-body{background:#fff;color:#1e293b;font:13px/1.5 system-ui,-apple-syste
                 &lt;select id=&quot;distributor&quot; class=&quot;form-select form-select-sm required-field&quot;&gt;&lt;/select&gt;
               &lt;/div&gt;
 
+              &lt;div class=&quot;col-12&quot; id=&quot;gasNetBandWrap&quot; hidden&gt;
+                &lt;label class=&quot;form-label mb-1&quot; for=&quot;gasNetBand&quot;&gt;Odběrné pásmo GasNet dle distributora&lt;/label&gt;
+                &lt;select id=&quot;gasNetBand&quot; class=&quot;form-select form-select-sm&quot; aria-describedby=&quot;gasNetBandHelp&quot;&gt;
+                  &lt;option value=&quot;&quot;&gt;Orientačně podle zadané spotřeby za 12 měsíců&lt;/option&gt;
+                  &lt;option value=&quot;do 1,89 MWh&quot;&gt;Do 1,89 MWh/rok&lt;/option&gt;
+                  &lt;option value=&quot;nad 1,89 - 7,56 MWh&quot;&gt;Nad 1,89 až 7,56 MWh/rok&lt;/option&gt;
+                  &lt;option value=&quot;nad 7,56 - 15 MWh&quot;&gt;Nad 7,56 až 15 MWh/rok&lt;/option&gt;
+                  &lt;option value=&quot;nad 15 - 25 MWh&quot;&gt;Nad 15 až 25 MWh/rok&lt;/option&gt;
+                  &lt;option value=&quot;nad 25 - 45 MWh&quot;&gt;Nad 25 až 45 MWh/rok&lt;/option&gt;
+                  &lt;option value=&quot;nad 45 - 63 MWh&quot;&gt;Nad 45 až 63 MWh/rok&lt;/option&gt;
+                  &lt;option value=&quot;nad 63 MWh&quot;&gt;Nad 63 MWh/rok – tarif dle bodu 13.1.1&lt;/option&gt;
+                &lt;/select&gt;
+                &lt;div id=&quot;gasNetBandHelp&quot; class=&quot;form-text&quot;&gt;Přednost má pásmo evidované distributorem. Při jiném období než 12 měsíců ho vyber ručně. Pro odběr mimo tarif s ročními odečty (bod 13.1.1) použij ZIS.&lt;/div&gt;
+              &lt;/div&gt;
+              &lt;div class=&quot;col-12&quot; id=&quot;gasNetCapacityWrap&quot; hidden&gt;
+                &lt;label class=&quot;form-label mb-1&quot; for=&quot;gasNetCapacity&quot;&gt;Denní přidělená kapacita (m³/den)&lt;/label&gt;
+                &lt;input id=&quot;gasNetCapacity&quot; class=&quot;form-control form-control-sm&quot; type=&quot;number&quot; step=&quot;any&quot; min=&quot;0&quot; aria-describedby=&quot;gasNetCapacityHelp&quot;&gt;
+                &lt;div id=&quot;gasNetCapacityHelp&quot; class=&quot;form-text&quot;&gt;Zadej ověřenou kapacitu pro toto odběrné místo, nikoli spotřebu z faktury. Pokud ji neznáš nebo nejde o tarif dle bodu 13.1.1, použij ZIS.&lt;/div&gt;
+              &lt;/div&gt;
+
               &lt;div class=&quot;col-6&quot; id=&quot;tariffWrap&quot;&gt;
                 &lt;label class=&quot;form-label mb-1&quot;&gt;Sazba &lt;span class=&quot;jsTip&quot; data-tip=&quot;Vyber distribuční sazbu (např. D02d, D57d…). Ovlivňuje VT/NT a jističové platby.&quot; data-tip-title=&quot;Sazba&quot;&gt;&lt;i class=&quot;bi bi-info-circle&quot;&gt;&lt;/i&gt;&lt;/span&gt;&lt;/label&gt;
                 &lt;select id=&quot;tariff&quot; class=&quot;form-select form-select-sm required-field&quot;&gt;&lt;/select&gt;
@@ -1641,6 +1661,7 @@ body.crm-body{background:#fff;color:#1e293b;font:13px/1.5 system-ui,-apple-syste
     &lt;!-- ZÁLOHA (větší) --&gt;
     &lt;div class=&quot;alert border mb-2 small&quot; id=&quot;tariffCaution&quot; style=&quot;display:none;color:#92400e;background:#fffbeb;border-color:#f5ca7e!important;font-weight:700&quot;&gt;Pozor: Je zadána spotřeba NT, ale distribuční sazba je jednotarifní. Zvol správnou dvoutarifní sazbu; jinak by byl odhad zálohy podhodnocený.&lt;/div&gt;
      &lt;div class=&quot;alert border mb-2 small&quot; id=&quot;priceCaution&quot; style=&quot;display:none;color:#92400e;background:#fffbeb;border-color:#f5ca7e!important;font-weight:700&quot;&gt;Pozor: Pro orientační výpočet je potřeba doplnit obchodní cenu VT/NT nebo plynu v Kč/MWh. Nulová cena není v tomto formuláři považována za ověřený ceník.&lt;/div&gt;
+     &lt;div class=&quot;alert border mb-2 small&quot; id=&quot;gasNetCaution&quot; role=&quot;status&quot; hidden&gt;&lt;/div&gt;
 &lt;div class=&quot;kpi kpi-result theme-electricity crm-result crm-result-big&quot; id=&quot;kpiBox&quot;&gt;
       &lt;div class=&quot;label&quot;&gt;Záloha / měsíc&lt;/div&gt;
       &lt;div class=&quot;value mono kpi-main&quot; id=&quot;finalAdvance&quot;&gt;0 Kč &lt;small&gt;/ měsíc&lt;/small&gt;&lt;/div&gt;
@@ -1968,6 +1989,7 @@ body.crm-body{background:#fff;color:#1e293b;font:13px/1.5 system-ui,-apple-syste
 
     const el = (id)=&gt;document.getElementById(id);
     let latestRecommendedAdvance = null;
+    let gasCalcIssue = &#x27;&#x27;;
     let advanceNoteDirty = false;
     let advanceNoteAuto = &#x27;&#x27;;
     function talkToShell(type, data) {
@@ -1995,8 +2017,15 @@ body.crm-body{background:#fff;color:#1e293b;font:13px/1.5 system-ui,-apple-syste
         (el(&#x27;commodity&#x27;).value===&#x27;electricity&#x27; &amp;&amp; isTwoTariff(el(&#x27;tariff&#x27;).value) &amp;&amp; usageNT&gt;0 &amp;&amp; n(el(&#x27;priceNT&#x27;).value)&lt;=0));
       const priceCaution=el(&#x27;priceCaution&#x27;);
       if(priceCaution)priceCaution.style.display=priceIssue?&#x27;block&#x27;:&#x27;none&#x27;;
-      if(el(&#x27;btnPDF&#x27;)) el(&#x27;btnPDF&#x27;).disabled=tariffIssue||priceIssue;
-      if(el(&#x27;btnPrintPDF&#x27;)) el(&#x27;btnPrintPDF&#x27;).disabled=tariffIssue||priceIssue;
+      if(el(&#x27;btnPDF&#x27;)) el(&#x27;btnPDF&#x27;).disabled=tariffIssue||priceIssue||Boolean(gasCalcIssue);
+      if(el(&#x27;btnPrintPDF&#x27;)) el(&#x27;btnPrintPDF&#x27;).disabled=tariffIssue||priceIssue||Boolean(gasCalcIssue);
+      if(gasCalcIssue){
+        if(!advanceNoteDirty) note.value = &#x27;&#x27;;
+        copy.disabled = true;
+        if(status) status.textContent = gasCalcIssue;
+        talkToShell(&#x27;advanceInvalid&#x27;,{reason:gasCalcIssue,gasNet:true});
+        return;
+      }
       if(tariffIssue){
         el(&#x27;finalAdvance&#x27;).textContent=&#x27;Přepočet nelze potvrdit – ověř sazbu&#x27;;
         el(&#x27;finalAdvanceAlt&#x27;).textContent=&#x27;Spotřeba NT není v jednotarifní sazbě započítána.&#x27;;
@@ -3948,9 +3977,9 @@ PRICEBOOK.gas[&#x27;GasNet, s.r.o.&#x27;] = {
       &#x27;nad 1,89 - 7,56 MWh&#x27;: { dist: 407.27, capacity_month: 165.09, ote: 4.36 },
       &#x27;nad 7,56 - 15 MWh&#x27;:   { dist: 369.11, capacity_month: 188.65, ote: 4.36 },
       &#x27;nad 15 - 25 MWh&#x27;:     { dist: 341.52, capacity_month: 222.19, ote: 4.36 },
-      &#x27;nad 25 - 45 MWh&#x27;:     { dist: 284.49, capacity_month: 469.41, ote: 4.36 },
+      &#x27;nad 25 - 45 MWh&#x27;:     { dist: 284.49, capacity_month: 339.41, ote: 4.36 },
       &#x27;nad 45 - 63 MWh&#x27;:     { dist: 230.17, capacity_month: 540.26, ote: 4.36 },
-      &#x27;nad 63 MWh&#x27;:          { dist: 168.37, capacity_month: 201.56, ote: 4.36 }
+      &#x27;nad 63 MWh&#x27;:          { dist: 168.37, capacity_year_per_thousand_m3: 201558.80, ote: 4.36 }
     }
   },
   business: {
@@ -3959,9 +3988,9 @@ PRICEBOOK.gas[&#x27;GasNet, s.r.o.&#x27;] = {
       &#x27;nad 1,89 - 7,56 MWh&#x27;: { dist: 407.27, capacity_month: 165.09, ote: 4.36 },
       &#x27;nad 7,56 - 15 MWh&#x27;:   { dist: 369.11, capacity_month: 188.65, ote: 4.36 },
       &#x27;nad 15 - 25 MWh&#x27;:     { dist: 341.52, capacity_month: 222.19, ote: 4.36 },
-      &#x27;nad 25 - 45 MWh&#x27;:     { dist: 284.49, capacity_month: 469.41, ote: 4.36 },
+      &#x27;nad 25 - 45 MWh&#x27;:     { dist: 284.49, capacity_month: 339.41, ote: 4.36 },
       &#x27;nad 45 - 63 MWh&#x27;:     { dist: 230.17, capacity_month: 540.26, ote: 4.36 },
-      &#x27;nad 63 MWh&#x27;:          { dist: 168.37, capacity_month: 201.56, ote: 4.36 }
+      &#x27;nad 63 MWh&#x27;:          { dist: 168.37, capacity_year_per_thousand_m3: 201558.80, ote: 4.36 }
     }
   }
 };
@@ -5714,6 +5743,51 @@ PRICEBOOK.gas[&#x27;QUANTUM, a.s.&#x27;] = {
       return { ...FALLBACK.electricity };
     }
 
+function priceGasNet2026(segment, months, consMWh, selectedBand, dailyCapacityM3) {
+  const highBand = &#x27;nad 63 MWh&#x27;;
+  const band = selectedBand || gasBandLabel(consMWh);
+  if (!(months &gt; 0) || consMWh &lt; 0) return { error: &#x27;Zadej kladný počet měsíců a nezápornou spotřebu.&#x27; };
+  if (!selectedBand &amp;&amp; (months !== 12 || band === highBand)) {
+    return { error: &#x27;Vyber skutečné odběrné pásmo podle distributora. Krátké období ani odhad spotřeby nepotvrdí pásmo nad 63 MWh.&#x27; };
+  }
+  const segKey = segment === &#x27;business&#x27; ? &#x27;business&#x27; : &#x27;household&#x27;;
+  const bands = PRICEBOOK.gas[&#x27;GasNet, s.r.o.&#x27;][segKey].bands;
+  const src = Object.hasOwn(bands, band) ? bands[band] : null;
+  if (!src) return { error: &#x27;Ověř odběrné pásmo GasNet v ZIS.&#x27; };
+  if (band !== highBand) return { band, ...src };
+  if (!Number.isFinite(dailyCapacityM3) || dailyCapacityM3 &lt;= 0) {
+    return { error: &#x27;Doplň kladnou ověřenou denní kapacitu v m³/den pro tarif dle bodu 13.1.1, nebo použij ZIS.&#x27; };
+  }
+  // Platba je roční. Pro orientační zálohu používáme její nezakrouhlený měsíční průměr.
+  return { band, ...src, capacity_month: src.capacity_year_per_thousand_m3 * (dailyCapacityM3 / 1000) / 12, capacityFromDaily: true };
+}
+
+function resetGasNetInputs() {
+  el(&#x27;gasNetBand&#x27;).value = &#x27;&#x27;;
+  el(&#x27;gasNetCapacity&#x27;).value = &#x27;&#x27;;
+}
+
+function syncGasNetUI() {
+  const active = el(&#x27;commodity&#x27;).value === &#x27;gas&#x27; &amp;&amp; el(&#x27;distributor&#x27;).value === &#x27;GasNet, s.r.o.&#x27; &amp;&amp; el(&#x27;priceYear&#x27;).value === &#x27;2026&#x27;;
+  el(&#x27;gasNetBandWrap&#x27;).hidden = !active;
+  el(&#x27;gasNetCapacityWrap&#x27;).hidden = !active || el(&#x27;gasNetBand&#x27;).value !== &#x27;nad 63 MWh&#x27;;
+  el(&#x27;gasNetCaution&#x27;).hidden = true;
+  return active;
+}
+
+function blockGasNetResult(reason) {
+  gasCalcIssue = reason;
+  latestRecommendedAdvance = null;
+  const alert = el(&#x27;gasNetCaution&#x27;);
+  alert.textContent = reason;
+  alert.hidden = false;
+  el(&#x27;finalAdvance&#x27;).textContent = &#x27;Zálohu zatím nelze vypočítat&#x27;;
+  el(&#x27;finalAdvanceAlt&#x27;).textContent = &#x27;&#x27;;
+  for (const id of [&#x27;tblCommercial&#x27;, &#x27;tblRegulated&#x27;, &#x27;tblAdvance&#x27;]) el(id).querySelector(&#x27;tbody&#x27;).innerHTML = &#x27;&#x27;;
+  for (const id of [&#x27;kpiNoVat&#x27;,&#x27;kpiVat&#x27;,&#x27;kpiWithVat&#x27;,&#x27;sumCommercial&#x27;,&#x27;sumRegulated&#x27;,&#x27;sumAdvanceYear&#x27;,&#x27;sumAdvanceMonth&#x27;,&#x27;sumAdvanceMonthMinus30&#x27;]) el(id).textContent = &#x27;—&#x27;;
+  updateTaskNote();
+}
+
     function lookupRegulatedPricesGas(distributor, segment, consMWh){
       const segKey = segment === &#x27;business&#x27; ? &#x27;business&#x27; : &#x27;household&#x27;;
       const band = gasBandLabel(consMWh);
@@ -6054,7 +6128,7 @@ if (useAutoBreaker) {
     // -----------------------------
     // 8) Výpočty – Plyn
     // -----------------------------
-    function calcGas(){
+    function calcGas(gasNetActive){
       const months = n(el(&#x27;months&#x27;).value);
       const cons = n(el(&#x27;consVT&#x27;).value); // u plynu = spotřeba
       const supplierFee = n(el(&#x27;supplierMonthlyFee&#x27;).value);
@@ -6063,7 +6137,11 @@ if (useAutoBreaker) {
       const distributor = el(&#x27;distributor&#x27;).value;
       const segment = el(&#x27;segment&#x27;).value;
 
-      const reg = lookupRegulatedPricesGas(distributor, segment, cons);
+      const reg = gasNetActive
+        ? priceGasNet2026(segment, months, cons, el(&#x27;gasNetBand&#x27;).value, Number(el(&#x27;gasNetCapacity&#x27;).value))
+        : lookupRegulatedPricesGas(distributor, segment, cons);
+      if (reg.error) { blockGasNetResult(reg.error); return; }
+      const capacityLabel = reg.capacityFromDaily ? &#x27;Platba za kapacitu (měsíční průměr)&#x27; : &#x27;Stálý měsíční plat za kapacitu&#x27;;
       const gasTax = (segment === &#x27;business&#x27;) ? (FALLBACK.gas.tax_business ?? 30.60) : (FALLBACK.gas.tax_household ?? 0);
 
       // Obchodní část (bez DPH)
@@ -6076,7 +6154,7 @@ if (useAutoBreaker) {
       // Regulované platby (bez DPH)
       const regulatedRows = [
         { name:`Distribuce plynu (${reg.band})`, qty: cons, unit:&#x27;MWh&#x27;, unitPrice: reg.dist, key:&#x27;gas_dist&#x27; },
-        { name:&#x27;Stálý měsíční plat za kapacitu&#x27;, qty: months, unit:&#x27;měsíc&#x27;, unitPrice: reg.capacity_month, key:&#x27;gas_capacity_month&#x27; },
+        { name:capacityLabel, qty: months, unit:&#x27;měsíc&#x27;, unitPrice: reg.capacity_month, key:&#x27;gas_capacity_month&#x27;, fixed:reg.capacityFromDaily },
         { name:&#x27;Cena za činnost zúčtování OTE&#x27;, qty: cons, unit:&#x27;MWh&#x27;, unitPrice: reg.ote, key:&#x27;gas_ote&#x27; }
       ];
 
@@ -6105,7 +6183,7 @@ if (useAutoBreaker) {
 
       let sumR = 0;
       for(const r of regulatedRows){
-        const unitCell = renderEditableUnitPriceCell(r.unitPrice, r.key);
+        const unitCell = r.fixed ? CZ.format(r.unitPrice) : renderEditableUnitPriceCell(r.unitPrice, r.key);
         const line = r.qty * r.unitPrice;
         sumR += line;
         regBody.insertAdjacentHTML(&#x27;beforeend&#x27;, `
@@ -6164,7 +6242,7 @@ if (useAutoBreaker) {
           &lt;tr&gt;&lt;td&gt;Měsíční poplatek dodavatele&lt;/td&gt;&lt;td class=&quot;text-end mono&quot;&gt;${CZ.format(12)}&lt;/td&gt;&lt;td class=&quot;text-end mono&quot;&gt;${CZ.format(12 * supplierFee)}&lt;/td&gt;&lt;/tr&gt;
           &lt;tr&gt;&lt;td&gt;Daň z plynu&lt;/td&gt;&lt;td class=&quot;text-end mono&quot;&gt;${CZ.format(kCons)}&lt;/td&gt;&lt;td class=&quot;text-end mono&quot;&gt;${CZ.format(kCons * gasTax)}&lt;/td&gt;&lt;/tr&gt;
           &lt;tr&gt;&lt;td&gt;Distribuce plynu&lt;/td&gt;&lt;td class=&quot;text-end mono&quot;&gt;${CZ.format(kCons)}&lt;/td&gt;&lt;td class=&quot;text-end mono&quot;&gt;${CZ.format(kCons * (overrides.gas_dist ?? reg.dist))}&lt;/td&gt;&lt;/tr&gt;
-          &lt;tr&gt;&lt;td&gt;Stálý měsíční plat za kapacitu&lt;/td&gt;&lt;td class=&quot;text-end mono&quot;&gt;${CZ.format(12)}&lt;/td&gt;&lt;td class=&quot;text-end mono&quot;&gt;${CZ.format(12 * (overrides.gas_capacity_month ?? reg.capacity_month))}&lt;/td&gt;&lt;/tr&gt;
+          &lt;tr&gt;&lt;td&gt;${capacityLabel}&lt;/td&gt;&lt;td class=&quot;text-end mono&quot;&gt;${CZ.format(12)}&lt;/td&gt;&lt;td class=&quot;text-end mono&quot;&gt;${CZ.format(12 * (overrides.gas_capacity_month ?? reg.capacity_month))}&lt;/td&gt;&lt;/tr&gt;
           &lt;tr&gt;&lt;td&gt;Cena za činnost zúčtování OTE&lt;/td&gt;&lt;td class=&quot;text-end mono&quot;&gt;${CZ.format(kCons)}&lt;/td&gt;&lt;td class=&quot;text-end mono&quot;&gt;${CZ.format(kCons * (overrides.gas_ote ?? reg.ote))}&lt;/td&gt;&lt;/tr&gt;
         `;
 
@@ -6194,12 +6272,14 @@ if (useAutoBreaker) {
     // -----------------------------
 function calculate(){
   syncPriceYear();
+  gasCalcIssue = &#x27;&#x27;;
+  const gasNetActive = syncGasNetUI();
   if(year2027() &amp;&amp; el(&#x27;tariff&#x27;).value===&#x27;C35d&#x27;)el(&#x27;priceYearHint&#x27;).textContent=&#x27;C35d je od 1. 1. 2027 nahrazena C45d. Pro výpočet jsou automaticky použity regulované ceny C45d.&#x27;;
   if(el(&#x27;commodity&#x27;).value === &#x27;electricity&#x27;){
     updateBreakerHelper();
     calcElectricity();
   } else {
-    calcGas();
+    calcGas(gasNetActive);
   }
 
   updateInputSummary();
@@ -6207,6 +6287,7 @@ function calculate(){
 }
 
     function resetDemo(){
+      resetGasNetInputs();
       advanceNoteDirty=false;
       [&#x27;omIdentifier&#x27;, &#x27;omAddress&#x27;, &#x27;omAccount&#x27;].forEach(id =&gt; el(id).value = &#x27;&#x27;);
       latestRecommendedAdvance = null;
@@ -6240,14 +6321,15 @@ function calculate(){
       if([...el(&#x27;tariff&#x27;).options].some(o=&gt;o.value===tariff))el(&#x27;tariff&#x27;).value=tariff;
       syncPriceYear();calculate();
     });
-    el(&#x27;commodity&#x27;).addEventListener(&#x27;change&#x27;, ()=&gt;{ toggleCommodityUI(); calculate(); });
+    el(&#x27;commodity&#x27;).addEventListener(&#x27;change&#x27;, ()=&gt;{ resetGasNetInputs(); toggleCommodityUI(); calculate(); });
     el(&#x27;segment&#x27;).addEventListener(&#x27;change&#x27;, ()=&gt;{ if(year2027())fillDistributors(); fillTariffs(); syncPriceYear(); calculate(); });
-    el(&#x27;distributor&#x27;).addEventListener(&#x27;change&#x27;, ()=&gt;{ if(year2027()){const old=el(&#x27;tariff&#x27;).value;fillTariffs();if([...el(&#x27;tariff&#x27;).options].some(o=&gt;o.value===old))el(&#x27;tariff&#x27;).value=old;} calculate(); });
+    el(&#x27;distributor&#x27;).addEventListener(&#x27;change&#x27;, ()=&gt;{ resetGasNetInputs(); if(year2027()){const old=el(&#x27;tariff&#x27;).value;fillTariffs();if([...el(&#x27;tariff&#x27;).options].some(o=&gt;o.value===old))el(&#x27;tariff&#x27;).value=old;} calculate(); });
     el(&#x27;tariff&#x27;).addEventListener(&#x27;change&#x27;, calculate);
     el(&#x27;breakerPhase&#x27;).addEventListener(&#x27;change&#x27;, ()=&gt;{ updateBreakerHelper(); calculate(); });
     el(&#x27;breakerA&#x27;).addEventListener(&#x27;input&#x27;, ()=&gt;{ updateBreakerHelper(); calculate(); });
 
-    [&#x27;months&#x27;,&#x27;consVT&#x27;,&#x27;consNT&#x27;,&#x27;supplierMonthlyFee&#x27;,&#x27;priceVT&#x27;,&#x27;priceNT&#x27;].forEach(id=&gt;{
+    el(&#x27;gasNetBand&#x27;).addEventListener(&#x27;change&#x27;, () =&gt; { el(&#x27;gasNetCapacity&#x27;).value = &#x27;&#x27;; calculate(); });
+    [&#x27;months&#x27;,&#x27;consVT&#x27;,&#x27;consNT&#x27;,&#x27;supplierMonthlyFee&#x27;,&#x27;priceVT&#x27;,&#x27;priceNT&#x27;,&#x27;gasNetCapacity&#x27;].forEach(id=&gt;{
       const node = el(id);
       if(node) node.addEventListener(&#x27;input&#x27;, calculate);
     });
@@ -6280,6 +6362,7 @@ function calculate(){
         const data=event.data.payload;
         if (!data || ![&#x27;gas&#x27;,&#x27;electricity&#x27;].includes(data.commodity) ||
             !Number.isFinite(data.vt) || !Number.isFinite(data.nt) || data.vt&lt;0 || data.nt&lt;0) return;
+        resetGasNetInputs();
         posledniPrenosProPdf = data;
         posledniOdecetProPdf = Array.isArray(data.readings) &amp;&amp; data.readings.length ? {
           startDate: data.startDate,
@@ -6297,7 +6380,7 @@ function calculate(){
         el(&#x27;consVT&#x27;).value=(Math.round(data.vt*1000)/1000).toFixed(3);
         el(&#x27;consNT&#x27;).value=data.commodity===&#x27;electricity&#x27;?(Math.round(data.nt*1000)/1000).toFixed(3):&#x27;0&#x27;;
         calculate();
-        talkToShell(&#x27;transferDone&#x27;,{payload:data,vt:Number(el(&#x27;consVT&#x27;).value),nt:Number(el(&#x27;consNT&#x27;).value),tariffConflict:data.commodity===&#x27;electricity&#x27; &amp;&amp; Number(el(&#x27;consNT&#x27;).value)&gt;0 &amp;&amp; !isTwoTariff(el(&#x27;tariff&#x27;).value)});
+        if(!gasCalcIssue) talkToShell(&#x27;transferDone&#x27;,{payload:data,vt:Number(el(&#x27;consVT&#x27;).value),nt:Number(el(&#x27;consNT&#x27;).value),tariffConflict:data.commodity===&#x27;electricity&#x27; &amp;&amp; Number(el(&#x27;consNT&#x27;).value)&gt;0 &amp;&amp; !isTwoTariff(el(&#x27;tariff&#x27;).value)});
       }
     });
 
@@ -6316,6 +6399,7 @@ function calculate(){
 // 10) Export do PDF (Apps Script)
 // -----------------------------
 document.getElementById(&#x27;btnPDF&#x27;).addEventListener(&#x27;click&#x27;, async function () {
+    if(gasCalcIssue) return;
     const btn = this;
     const originalText = btn.innerHTML;
     btn.innerHTML = &#x27;&lt;span class=&quot;spinner-border spinner-border-sm&quot;&gt;&lt;/span&gt; Generuji...&#x27;;
@@ -6424,7 +6508,7 @@ document.getElementById(&#x27;btnPDF&#x27;).addEventListener(&#x27;click&#x27;, 
         alert(&#x27;Generování se nepodařilo: &#x27; + err.message);
     } finally {
         btn.innerHTML = originalText;
-        btn.disabled = false;
+        btn.disabled = Boolean(gasCalcIssue);
     }
 });
 &lt;/script&gt;
@@ -6531,6 +6615,7 @@ const annual=$('annualFrame'),advance=$('advanceFrame');
 const stored={electricity:{generated:'',text:'',dirty:false},gas:{generated:'',text:'',dirty:false},advance:{generated:'',text:'',dirty:false},both:{generated:'',text:'',dirty:false}};
 const current={electricity:null,gas:null};
 let latestKind='electricity';
+let gasNetAdvanceBlocked=false;
 const TASK_WARNING='POZOR!! Proaktivně zákazníkovi NEZASÍLAT!! Podrobný propočet lze zaslat pouze v případě, že zákazník rozporuje námi navrženou výši zálohy nebo požaduje vysvětlení, jak jsme k výpočtu dospěli. Jinak NEZASÍLAT!';
 const formatter=new Intl.NumberFormat('cs-CZ',{minimumFractionDigits:3,maximumFractionDigits:3});
 function setStatus(title,help,badge){$('workflowTitle').textContent=title;$('workflowHelp').textContent=help;$('workflowBadge').textContent=badge}
@@ -6573,7 +6658,10 @@ function updateCombinedAuto(){
 }
 function renderEditor(){
  const state=stored[mode()], box=$('noteEditor');
+ const blocked=gasNetAdvanceBlocked && ['advance','both'].includes(mode());
+ $('btnCopyNote').disabled=blocked;
  box.value=state.text;
+ if(blocked){$('noteStatus').textContent='Zápis se zálohou nelze kopírovat, dokud neověříš pásmo nebo kapacitu GasNet.';return;}
  $('noteStatus').textContent=state.dirty?'Ručně upravený zápis zachován. „Obnovit z výpočtu“ jej nahradí aktuálním návrhem.':'Zobrazen aktuální automatický návrh; text můžeš volně upravovat.';
 }
 function sendToChild(kind,text,refresh=false){
@@ -6593,6 +6681,7 @@ $('btnRegenerateNote').addEventListener('click',()=>{
  if(kind!=='both')updateCombinedAuto();renderEditor();
 });
 $('btnCopyNote').addEventListener('click',async()=>{
+ if(gasNetAdvanceBlocked && ['advance','both'].includes(mode()))return;
  const field=$('noteEditor');field.focus();field.select();
  let success=false;try{success=doc.execCommand('copy')}catch(_){}
  if(!success && navigator.clipboard?.writeText){try{await navigator.clipboard.writeText(field.value);success=true}catch(_){}}
@@ -6639,13 +6728,20 @@ window.addEventListener('message',event=>{
  }
  if(fromAdvance){
   if(data.type==='advanceCalculated'){
+   gasNetAdvanceBlocked=false;
    if(data.generated)updateStore('advance',data.generated,data.note,data.isEdited);
    if(data.amount!=null&&Number.isFinite(data.amount)){
      const amount=new Intl.NumberFormat('cs-CZ',{maximumFractionDigits:0}).format(data.amount);
      setStatus('Předpokládaná záloha vypočtena.',`Výsledek: ${amount} Kč / měsíc. Ověř cenové vstupy a uprav zápis pro úkol.`, 'Přepočteno');
    }
   }
-  if(data.type==='advanceInvalid'){ setStatus('Nelze potvrdit vypočtenou zálohu.',String(data.reason||'Ověř vstupní údaje.'),'Nutná kontrola');}
+  if(data.type==='advanceInvalid'){
+   if(data.gasNet){
+     gasNetAdvanceBlocked=true;
+     updateStore('advance','','',false);
+   }
+   setStatus('Nelze potvrdit vypočtenou zálohu.',String(data.reason||'Ověř vstupní údaje.'),'Nutná kontrola');
+  }
   if(data.type==='transferDone'){
    if(data.payload.commodity==='electricity' && data.nt>0 && data.tariffConflict){
     setStatus('Zkontroluj distribuční sazbu.', 'Byl přenesen také NT; jednotarifní sazba jej však nezapočte. Vyber správnou dvoutarifní sazbu.', 'Nutné doplnění');
