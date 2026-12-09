@@ -18,6 +18,8 @@
     /* ====== Generování HTML pro 12 splátek ====== */
     let visibleSplatky = 3;
     const maxSplatky = 12;
+    const manualDates = new Set();
+    let salutationIdentity = null;
 
     /* ====== Automatické načtení pokynů ze splátkového kalendáře PDF ====== */
     function normalizePdfLine(value) {
@@ -495,6 +497,8 @@
       setPdfField('mena', data.currency);
       setPdfField('komodita', data.commodity);
 
+      manualDates.clear();
+      salutationIdentity = null;
       for (let i = 1; i <= maxSplatky; i++) {
         document.getElementById('splatnost_' + i).value = '';
         document.getElementById('castka_' + i).value = '';
@@ -529,6 +533,7 @@
       usableInstallments.forEach(function(item) {
         const order = Number(item.order);
         document.getElementById('splatnost_' + order).value = item.date;
+        manualDates.add(order);
         document.getElementById('castka_' + order).value = formatAmount(String(item.amount));
       });
 
@@ -660,7 +665,7 @@
             dateEl.addEventListener('change', autofillNextInstallmentsFromFirst);
             dateEl.addEventListener('blur', autofillNextInstallmentsFromFirst);
         } else {
-            dateEl.addEventListener('change', renderEmailPreview);
+            dateEl.addEventListener('change', function() { manualDates.add(i); renderEmailPreview(); });
         }
 
         castkaEl.addEventListener('input', spocitejCelkove);
@@ -682,28 +687,30 @@
             document.getElementById(`row_splatka_${visibleSplatky}`).classList.add('d-none');
             document.getElementById(`castka_${visibleSplatky}`).value = ""; 
             document.getElementById(`splatnost_${visibleSplatky}`).value = "";
+            manualDates.delete(visibleSplatky);
             visibleSplatky--;
             spocitejCelkove();
         }
     }
 
     /* ====== Auto posun měsíců ====== */
+    function installmentDate(year, month) {
+      const d = new Date(year, month, 15);
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-15`;
+    }
+    function initializeInstallmentDates() {
+      const now = new Date();
+      document.getElementById('splatnost_1').value = installmentDate(now.getFullYear(), now.getMonth() + (now.getDate() > 15 ? 1 : 0));
+      autofillNextInstallmentsFromFirst();
+    }
     function autofillNextInstallmentsFromFirst() {
       const firstRaw = document.getElementById('splatnost_1').value;
-      if (!firstRaw) return;
-      
-      let baseDate = new Date(firstRaw);
-      if (isNaN(baseDate.getTime())) return;
-
-      for (let i = 2; i <= maxSplatky; i++) {
-        let nextDate = new Date(firstRaw);
-        nextDate.setMonth(nextDate.getMonth() + (i - 1));
-        
-        const y = nextDate.getFullYear();
-        const m = String(nextDate.getMonth() + 1).padStart(2, '0');
-        const d = String(nextDate.getDate()).padStart(2, '0');
-        
-        document.getElementById(`splatnost_${i}`).value = `${y}-${m}-${d}`;
+      if (!firstRaw) { renderEmailPreview(); return; }
+      const [year, month] = firstRaw.split('-').map(Number);
+      for (let i = 2; i <= visibleSplatky; i++) {
+        if (!manualDates.has(i)) {
+          document.getElementById(`splatnost_${i}`).value = installmentDate(year, month - 1 + i - 1);
+        }
       }
       renderEmailPreview();
     }
@@ -739,10 +746,10 @@
       } else {
         if (prijmeni.match(/ová$/i)) return 'paní ' + prijmeni;
         if (prijmeni.match(/á$/i))   return 'paní ' + prijmeni;
-        if (prijmeni.match(/a$/i))   return 'paní ' + prijmeni.replace(/a$/i, "o");
+        if (prijmeni.match(/a$/i))   return 'paní ' + prijmeni;
         if (prijmeni.match(/e$/i))   return 'paní ' + prijmeni;
         
-        return 'paní ' + prijmeni + 'ová';
+        return 'paní ' + prijmeni;
       }
     }
 
@@ -751,6 +758,9 @@
       const prijmeniInput = document.getElementById('prijmeni');
       const osloveniField = document.getElementById('osloveni_formalne');
 
+      const identity = JSON.stringify([pohlavi, (prijmeniInput.value || '').trim()]);
+      if (identity === salutationIdentity) { renderEmailPreview(); return; }
+      salutationIdentity = identity;
       if (pohlavi === 'firma') {
         prijmeniInput.required = false;
         osloveniField.value = 'Vážený obchodní partnere';
@@ -937,6 +947,7 @@
         installments.push({ date: formatDateInputToCZ(date), cents: cents });
       }
       aktualizujOsloveni();
+      if (!value('osloveni_formalne')) pdfValidationError('Vyplňte oslovení.', 'osloveni_formalne');
       document.getElementById('celkem').value = centsToAmount(totalCents);
       return {
         company, currency, installments, totalCents,
@@ -1357,6 +1368,7 @@ Zákaznický portál – ${portalLink}
     window.addEventListener('load', function() {
       initInstallments(); 
       setToday();
+      initializeInstallmentDates();
       aktualizujOsloveni();
       renderEmailPreview();
       setupPdfImport();
