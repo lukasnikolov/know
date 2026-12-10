@@ -32,3 +32,8 @@ form[data-rekap] .zr-launch{margin:6px 0 0}form[data-rekap] .zr-launch .zr-btn{b
 @media(min-width:1350px){.layout-shell{grid-template-columns:minmax(0,39fr) minmax(0,61fr)}}
 @media(max-width:991px){.layout-shell{grid-template-columns:minmax(0,1fr)}body>.container-fluid{padding-inline:14px!important}}
 @media(max-width:580px){.rekap-topbar{padding:10px}.app-card .card-body{padding:13px}.form-control,.form-select{font-size:14px;min-height:40px}.wizard-actions{flex-wrap:wrap}.company-card{flex-wrap:wrap}.company-card .rekap-company-logo{max-width:80px}.preview-head{padding:9px 10px}}
+
+/* Samostatné firemní značky pro světlé karty, nikoli hlavičkové papíry. */
+.company-card .rekap-company-logo{flex:0 0 auto;max-width:92px;height:26px;min-width:0}
+.company-card .rekap-company-logo img{display:block;width:auto;height:25px;max-width:92px;object-fit:contain;filter:none;background:transparent}
+@media(max-width:580px){.company-card .rekap-company-logo img{max-width:80px}}
