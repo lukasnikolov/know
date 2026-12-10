@@ -77,15 +77,6 @@
 <div class="app-shell">
  <aside class="left side">
   <section class="panel">
-   <h2 class="side-title">Vyhledávání a filtry</h2>
-   <label class="field-label" for="q">Hledat v celém katalogu</label>
-   <div class="search-row"><span class="search-icon" aria-hidden="true">⌕</span><input class="control" type="search" id="q" placeholder="Název, kód, řešitel, text…" autocomplete="off" aria-label="Vyhledávání v šablonách"><button type="button" class="clear-search" id="clearSearch" title="Vymazat hledání" aria-label="Vymazat hledání">×</button></div>
-   <p class="help">Vyhledávání funguje i bez diakritiky a napříč názvem, popisem, stavem a úrovněmi úkolu.</p>
-   <div class="segmented" aria-label="Zobrazit"><button type="button" id="f-all" class="active" aria-pressed="true">Všechny</button><button type="button" id="f-templ" aria-pressed="false">Jen šablony</button></div>
-   <hr class="divider"><h3 class="side-title">Kategorie</h3><nav id="catList" class="catlist" aria-label="Kategorie úkolů"></nav>
-   <button type="button" class="reset-btn" id="resetFilters">↺ Zrušit filtry</button>
-  </section>
-  <section class="panel" style="margin-top:16px">
    <h2 class="side-title">SLA kalkulačka</h2>
    <p class="help">Datum přijetí se promítne do termínu „DO“ u všech zobrazených úkolů.</p>
    <label class="field-label" for="calc_start_date">Datum přijetí (D)</label><input id="calc_start_date" class="control small" type="date">
@@ -94,6 +85,15 @@
    <div class="date-result"><div class="label">Vypočítaný termín DO</div><strong id="calc_result">—</strong><small id="calc_dayname">—</small><button type="button" class="button xs full" id="copyCalcDate" style="margin-top:12px">Kopírovat datum</button></div>
    <p class="tiny" style="margin:10px 0 0">Pracovní dny a české svátky; vypočtené termíny vždy ověřte proti interním pravidlům.</p>
    <details class="notice" id="infoBox"><summary>Termíny zpracování a urgence</summary><ul><li>Nový – začít řešit do 2 pracovních dnů.</li><li>Při předání úkolu: stav Nový, termín D+2.</li><li>Každý úkol musí mít nastavený termín „DO“.</li><li>U úkolu zakládaného ze šablony vždy ověřit termín D+2.</li></ul></details>
+  </section>
+  <section class="panel" style="margin-top:16px">
+   <h2 class="side-title">Vyhledávání a filtry</h2>
+   <label class="field-label" for="q">Hledat v celém katalogu</label>
+   <div class="search-row"><span class="search-icon" aria-hidden="true">⌕</span><input class="control" type="search" id="q" placeholder="Název, kód, řešitel, text…" autocomplete="off" aria-label="Vyhledávání v šablonách"><button type="button" class="clear-search" id="clearSearch" title="Vymazat hledání" aria-label="Vymazat hledání">×</button></div>
+   <p class="help">Vyhledávání funguje i bez diakritiky a napříč názvem, popisem, stavem a úrovněmi úkolu.</p>
+   <div class="segmented" aria-label="Zobrazit"><button type="button" id="f-all" class="active" aria-pressed="true">Všechny</button><button type="button" id="f-templ" aria-pressed="false">Jen šablony</button></div>
+   <hr class="divider"><h3 class="side-title">Kategorie</h3><nav id="catList" class="catlist" aria-label="Kategorie úkolů"></nav>
+   <button type="button" class="reset-btn" id="resetFilters">↺ Zrušit filtry</button>
   </section>
  </aside>
  <main class="results" id="results">
