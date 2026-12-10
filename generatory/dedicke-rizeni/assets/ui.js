@@ -32,8 +32,8 @@
   // Load the common preview layer for every generator. The original pilot already links it.
   if(document.querySelector('.preview-box')){
     const existingCss=document.querySelector('link[href*="letter-preview.css"]');
-    if(!existingCss){const link=document.createElement('link');link.rel='stylesheet';link.href='../assets/letter-preview.css?v=3';document.head.append(link);}
-    if(!document.querySelector('script[src*="letter-preview.js"]')){const script=document.createElement('script');script.src='../assets/letter-preview.js?v=3';document.head.append(script);}
+    if(!existingCss){const link=document.createElement('link');link.rel='stylesheet';link.href='../assets/letter-preview.css?v=20261211';document.head.append(link);}
+    if(!document.querySelector('script[src*="letter-preview.js"]')){const script=document.createElement('script');script.src='../assets/letter-preview.js?v=20261211';document.head.append(script);}
   }
 
   document.body.dataset.dnBrand=$('spol_de')?.checked?'de':'epet';
@@ -141,8 +141,7 @@
   }
   const box=document.querySelector('.card-custom[style*="#f8fbff"],.card-custom[style*="f8fbff"]');
   if(box)box.classList.add('dn-databox');
-  const info=document.createElement('p');info.className='dn-security-note';info.textContent='Údaje z formuláře se zpracovávají v prohlížeči. Vygenerování dokumentu následně používá původní navázanou službu.';
-  const left=form.querySelector('.col-lg-5');if(left)left.append(info);
+
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();

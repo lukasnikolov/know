@@ -194,9 +194,11 @@
   </style>
   <!-- Jednotne stylovani a UX vrstva Znalostky -->
   <link rel="stylesheet" href="../assets/theme.css">
+  <link rel="stylesheet" href="../assets/letter-preview.css?v=20261211">
+  <link rel="stylesheet" href="../assets/workspace.css?v=20261211">
 </head>
 
-<body>
+<body class="dn-ac">
   <div id="loader" aria-hidden="true">
     <div class="spinner-border" role="status" aria-label="Načítání"></div>
     <div class="mt-3 fw-medium text-muted fs-5">Generuji dokument...</div>
@@ -220,18 +222,16 @@
   <div class="container">
     <div class="d-flex align-items-center justify-content-between mb-2">
       <h1 class="h4 mb-0 fw-semibold">Informace pro notáře – Není náš zákazník</h1>
-      <span class="badge bg-light text-dark border">
-        <i class="bi bi-magic me-1"></i>Generátor + E-mail
-      </span>
+      
     </div>
     <p class="text-muted mb-4">
     Energetická společnost tímto dopisem reaguje na žádost notáře ohledně majetkových poměrů zesnulého zákazníka v rámci dědického řízení. V dopise oficiálně potvrzuje, že k datu úmrtí neeviduje na jméno zesnulé osoby žádnou aktivní smlouvu o dodávkách energií ani jiné produkty. Z tohoto důvodu v pozůstalosti nevznikají žádné pohledávky ani přeplatky, které by měly být předmětem dalšího vypořádání. Pro případné doplňující dotazy jsou v závěru uvedeny kontaktní údaje na zákaznickou linku a e-mailovou adresu společnosti.
     </p>
 
     <form id="informaceNotariForm" novalidate>
-      <div class="row g-4">
+      <div class="row g-4 ac-workspace">
         
-        <div class="col-lg-5">
+        <div class="col-lg-5 ac-form-column">
           
 
           <div class="card-custom pdf-upload-card mb-3" aria-label="Načtení údajů z notářské písemnosti">
@@ -406,13 +406,9 @@
           
         </div>
 
-        <div class="col-lg-7">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <h5 class="mb-0 fw-semibold"><i class="bi bi-eye me-2"></i>Náhled dopisu</h5>
-            <span class="badge bg-light text-dark border">Výsledek</span>
-          </div>
-
-          <div class="preview-box mb-4">
+        <div class="col-lg-7 ac-preview-column">
+          <div class="ac-preview-heading"><span class="ac-preview-icon"><i class="bi bi-file-earmark-text" aria-hidden="true"></i></span><div><h2>Náhled dokumentu</h2><p>Živý náhled podle vyplněných údajů</p></div><span class="ac-paper-label">A4</span></div>
+<div class="preview-box mb-4">
             <div class="mb-5">
               <div class="fw-bold">
                 <span id="prev_jmeno_notar" class="highlight-var">...</span>
@@ -1286,6 +1282,6 @@ return p;
   document.getElementById('informaceNotariForm').addEventListener('change',e=>e.target.classList?.remove('pdf-autofilled'));
   document.getElementById('data-box-input').addEventListener('input',e=>e.target.classList?.remove('pdf-autofilled'));
   </script>
-  <script src="../assets/ui.js" defer></script>
+  <script src="../assets/ui.js?v=20261211" defer></script>
 </body>
 </html>

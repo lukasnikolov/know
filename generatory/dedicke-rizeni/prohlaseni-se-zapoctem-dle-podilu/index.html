@@ -169,9 +169,11 @@
     </style>
   <!-- Jednotne stylovani a UX vrstva Znalostky -->
   <link rel="stylesheet" href="../assets/theme.css">
+  <link rel="stylesheet" href="../assets/letter-preview.css?v=20261211">
+  <link rel="stylesheet" href="../assets/workspace.css?v=20261211">
 </head>
 
-<body>
+<body class="dn-ac">
     <div id="loader" aria-hidden="true">
         <div class="spinner-border" role="status"></div>
         <div class="mt-3 fw-medium text-muted fs-5">Generuji dokument...</div>
@@ -185,7 +187,7 @@
                     <i class="bi bi-journal-text" style="color:var(--brand-purple)"></i>
                     <span>Návrh – zápočet podle podílu</span>
                 </div>
-                <div class="small text-muted"><i class="bi bi-shield-check me-1"></i>Master šablona</div>
+                
             </div>
         </div>
     </header>
@@ -193,14 +195,14 @@
     <div class="container">
         <div class="d-flex align-items-center justify-content-between mb-2">
             <h1 class="h4 mb-0 fw-semibold">Generátor dopisu – Prohlášení se zápočtem (dle podílu)</h1>
-            <span class="badge bg-light text-dark border"><i class="bi bi-magic me-1"></i>PDF / Word</span>
+            
         </div>
         <p class="text-muted mb-4 small">Toto čestné prohlášení slouží jako oficiální souhlas dědice se vzájemným započtením pohledávek a závazků na zákaznickém účtu zesnulého. Dokument obsahuje přesné vyčíslení přeplatku i nedoplatku a stanovuje výsledný finanční rozdíl, který je následně rozdělen mezi jednotlivé dědice podle jejich procentuálních podílů z dědického usnesení. Pokud po zápočtu zůstane dlužná částka, dědic se podepsáním dokumentu zavazuje k její úhradě, zatímco v případě kladného zůstatku mu vzniká nárok na výplatu poměrné části přeplatku.</p>
 
         <form id="zapoctForm" novalidate>
-            <div class="row g-4">
+            <div class="row g-4 ac-workspace">
                 
-                <div class="col-lg-5">
+                <div class="col-lg-5 ac-form-column">
                     <div class="progress-container">
                         <div class="d-flex justify-content-between small text-muted mb-1">
                             <span id="step-indicator">Krok 1 ze 3</span>
@@ -365,13 +367,9 @@
                     </div>
                 </div>
 
-                <div class="col-lg-7">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <h5 class="mb-0 fw-semibold"><i class="bi bi-eye me-2"></i>Náhled dopisu</h5>
-                        <span class="badge bg-light text-dark border">Zápočet dle podílu – 6. pád</span>
-                    </div>
-
-                    <div id="previewA4" class="preview-box">
+                <div class="col-lg-7 ac-preview-column">
+                    <div class="ac-preview-heading"><span class="ac-preview-icon"><i class="bi bi-file-earmark-text" aria-hidden="true"></i></span><div><h2>Náhled dokumentu</h2><p>Živý náhled podle vyplněných údajů</p></div><span class="ac-paper-label">A4</span></div>
+<div id="previewA4" class="preview-box">
 <span class="highlight-var" id="p_jmeno">...</span> <span class="highlight-var" id="p_prijmeni">...</span>
 <span class="highlight-var" id="p_ulice">...</span>
 <span class="highlight-var" id="p_mesto">...</span>
@@ -747,6 +745,6 @@ Pokud je výsledná hodnota <span class="highlight-var" id="p_vysledek_2">...</s
 
         })();
     </script>
-  <script src="../assets/ui.js" defer></script>
+  <script src="../assets/ui.js?v=20261211" defer></script>
 </body>
 </html>

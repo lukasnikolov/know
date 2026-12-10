@@ -274,8 +274,10 @@ input[type=date]{color-scheme:light}
 </style>
   <!-- Jednotne stylovani a UX vrstva Znalostky -->
   <link rel="stylesheet" href="../assets/theme.css">
+  <link rel="stylesheet" href="../assets/letter-preview.css?v=20261211">
+  <link rel="stylesheet" href="../assets/workspace.css?v=20261211">
 </head>
-<body>
+<body class="dn-ac">
 
 <div id="loader">
     <div class="spinner-border text-success" role="status"></div>
@@ -309,8 +311,8 @@ input[type=date]{color-scheme:light}
     </section>
 
     <form id="notarForm">
-        <div class="row g-4">
-            <div class="col-lg-5 wizard-column">
+        <div class="row g-4 ac-workspace">
+            <div class="col-lg-5 wizard-column ac-form-column">
           <details class="pdf-import-disclosure mb-3" id="pdfImportPanel">
             <summary class="pdf-import-toggle" aria-label="Zobrazit načtení údajů z PDF">
               <span class="pdf-import-glyph"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i></span>
@@ -494,12 +496,9 @@ input[type=date]{color-scheme:light}
                 </div>
             </div>
 
-            <div class="col-lg-7 result-column">
-                <div class="preview-heading">
-                  <div><span class="preview-eyebrow">VÝSTUP GENERÁTORU</span><h2>Živý náhled dopisu</h2></div>
-                  <span class="live-indicator"><span aria-hidden="true"></span> Automaticky se aktualizuje</span>
-                </div>
-                <div class="preview-box mb-4" id="preview">
+            <div class="col-lg-7 result-column ac-preview-column">
+                <div class="ac-preview-heading"><span class="ac-preview-icon"><i class="bi bi-file-earmark-text" aria-hidden="true"></i></span><div><h2>Náhled dokumentu</h2><p>Živý náhled podle vyplněných údajů</p></div><span class="ac-paper-label">A4</span></div>
+<div class="preview-box mb-4" id="preview">
                     
                     <div id="p_notar_jmeno_prijmeni" class="fw-bold">...</div>
                     <div id="p_ulice_sidlo">...</div>
@@ -1224,6 +1223,6 @@ return p;
     document.getElementById('datum_dopisu_input').value = new Date().toISOString().split('T')[0];
     window.onload = () => { addNewContract(); updateStepUI(); };
 </script>
-  <script src="../assets/ui.js" defer></script>
+  <script src="../assets/ui.js?v=20261211" defer></script>
 </body>
 </html>

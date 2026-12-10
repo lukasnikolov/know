@@ -5,7 +5,7 @@
 <script src="../assets/grammar.js?v=20261210" data-cases="2" data-sync="1"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>DINHE · OM ukončeno – přeplatek | Prototyp A+C</title>
+  <title>DINHE · OM ukončeno – přeplatek</title>
   
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Serif:wght@400;700&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -67,10 +67,10 @@
   </style>
   <!-- Jednotne stylovani a UX vrstva Znalostky -->
   <link rel="stylesheet" href="../assets/theme.css">
-  <link rel="stylesheet" href="../assets/letter-preview.css?v=3">
-  <link rel="stylesheet" href="./prototype.css?v=1">
+  <link rel="stylesheet" href="../assets/letter-preview.css?v=20261211">
+  <link rel="stylesheet" href="../assets/workspace.css?v=20261211">
 </head>
-<body class="dn-ac-prototype">
+<body class="dn-ac">
 
 <div id="loader">
     <div class="spinner-border text-success" role="status"></div>
@@ -80,20 +80,18 @@
   <header>
     <div class="container">
       <div class="brand-logo"><i class="bi bi-file-earmark-text-fill"></i><span>Informace pro notáře – Smlouva ukončena - evidujeme přeplatek</span></div>
-      <span class="ac-prototype-label"><i class="bi bi-brush" aria-hidden="true"></i> Prototyp A+C</span>
+      
     </div>
   </header>
  <div class="container">
     <div class="d-flex align-items-center justify-content-between mb-2">
       <h1 class="h4 mb-0 fw-semibold">Generátor dopisu - Informace pro notáře – Smlouva ukončena - evidujeme přeplatek</h1>
-      <span class="badge bg-light text-dark border">
-        <i class="bi bi-magic me-1"></i>Generátor + E-mail
-      </span>
+      
     </div>
     <p class="text-muted mb-4">
       Tento dopis slouží jako oficiální oznámení přeplatku zjištěného v rámci dědického řízení po konkrétním zákazníkovi. Notáře v něm informujeme o přesné výši dlužné částky, kterou mu prokazujeme přiloženou kopií faktury. Hlavním cílem je zajistit, aby byl tento nárok zahrnut do pozůstalosti a aby nám notář následně sdělil jméno dědice. To nám umožní s nástupcem dořešit buď vyplacení peněz, nebo plynulý přepis odběrného místa na nového majitele.
     </p>
-    <p class="ac-test-note"><i class="bi bi-info-circle" aria-hidden="true"></i> Testovací kopie vzhledu. Export používá původní Apps Script a vytváří skutečný soubor; pro zkoušku používejte smyšlené údaje.</p>
+    
 
 <div class="container">
     <form id="dopisForm">
@@ -941,7 +939,7 @@ return p;
         updateSubject(); 
     };
 </script>
-  <script src="./letter-preview.js?v=1" defer></script>
-  <script src="../assets/ui.js" defer></script>
+  <script src="../assets/letter-preview.js?v=20261211" defer></script>
+  <script src="../assets/ui.js?v=20261211" defer></script>
 </body>
 </html>

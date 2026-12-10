@@ -12,7 +12,10 @@ decoration.innerHTML='<div class="dn-letter-url"></div><div class="dn-letter-sym
 const dots=decoration.querySelector('.dn-letter-dots');for(let i=0;i<40;i++){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',String(756-(i%3)*20));c.setAttribute('cy',String(128+Math.floor(i/3)*58+(i%3)*18));c.setAttribute('r',i===17?8:i%7===0?3:1.8);dots.append(c);}
 const head=document.createElement('div');head.className='dn-letter-head';const contact=document.createElement('div');contact.className='dn-letter-contact';const body=document.createElement('div');body.className='dn-letter-body';
 const bottom=document.createElement('div');bottom.className='dn-letter-footer';const legal=document.createElement('div');const mark=document.createElement('div');mark.className='dn-letter-wordmark';bottom.append(legal,mark);const page=document.createElement('div');page.className='dn-letter-page';page.textContent='-1-';
-const config=Object.freeze({epet:Object.freeze({name:'epet energie, a.s.',url:'www.epet.cz',email:'info@epet.cz',tel:'255 707 097',address:'Klimentská 46, 110 00 Praha 1',ds:'E5KGTT5',mark:'epet.'}),de:Object.freeze({name:'Dobrá Energie, s. r. o.',url:'www.dobra-energie.eu',email:'info@dobra-energie.eu',tel:'226 284 283',address:'Klimentská 46, 110 00 Praha 1',ds:'P5JH5H6',mark:'Dobrá Energie'})});
+const config=Object.freeze({
+ epet:Object.freeze({...window.DinheContacts.epet,tel:window.DinheContacts.epet.phone,ds:window.DinheContacts.epet.databox,url:'www.epet.cz',mark:'epet.'}),
+ de:Object.freeze({...window.DinheContacts.de,tel:window.DinheContacts.de.phone,ds:window.DinheContacts.de.databox,url:'www.dobra-energie.eu',mark:'Dobrá Energie'})
+});
 function selected(){const field=document.querySelector('[name="spolecnost"]:checked')||document.querySelector('select[name="spolecnost"]');return String(field?.value||'').toLowerCase()==='de'||document.getElementById('spol_de')?.checked?'de':'epet';}
 if(pilot){
  const [addr,date,refs,subject,salute,intro,contractIntro,contract,fact,closing,footer]=nodes;
@@ -36,20 +39,7 @@ if(pilot){
 }
 function brand(){const key=selected(),c=config[key];p.dataset.brand=key;decoration.querySelector('.dn-letter-url').textContent=c.url;contact.innerHTML='<span>Vyřizuje:</span><span>Oddělení péče o zákazníky</span><span>Telefon:</span><span>'+c.tel+'</span><span>E-mail:</span><span>'+c.email+'</span>';legal.innerHTML='<strong>'+c.name+'</strong> · '+c.address+'<br>'+c.url+' · '+c.tel+' · '+c.email;mark.textContent=c.mark;}
 
-// Update company wording only inside the visible document, including subsequent live updates.
-function normalizePreview(){
- const walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);
- let n;while((n=walker.nextNode())){
-   const old=n.nodeValue;const next=old
-    .replace(/EP\s+ENERGY\s+TRADING(?:\s*,?\s*a\.\s*s\.)?/gi,config.epet.name)
-    .replace(/255\s*70\s*70\s*99\b/g,config.epet.tel)
-    .replace(/info@dobra-energie\.cz\b/gi,config.de.email)
-    .replace(/Klimentská\s+1216\s*\/\s*46\b/gi,'Klimentská 46');
-   if(next!==old)n.nodeValue=next;
- }
-}
-normalizePreview();
-new MutationObserver(normalizePreview).observe(p,{subtree:true,childList:true,characterData:true});
+// Contact text is supplied by the central configuration; preserve live content.
 let zoom='75';function fit(){const available=frame.clientWidth;if(!available)return;const height=p.offsetHeight;const maxWidth=available/794;const target=zoom==='fit'?Math.min(maxWidth,Math.max(360,window.innerHeight-120)/height,1):Number(zoom)/100;const scale=Math.min(target,maxWidth);p.style.transform='scale('+scale+')';stage.style.width=(794*scale)+'px';stage.style.height=(height*scale)+'px';tools.querySelector('.dn-letter-scale').textContent='('+Math.round(scale*100)+' % skutečně)';}
 tools.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{zoom=b.dataset.zoom;tools.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));fit();}));document.addEventListener('change',e=>{if(e.target.name==='spolecnost'){brand();fit();}});new MutationObserver(()=>{brand();fit();}).observe(document.body,{attributes:true,attributeFilter:['data-dn-brand']});if(typeof ResizeObserver==='function')new ResizeObserver(fit).observe(p);if(typeof ResizeObserver==='function')new ResizeObserver(fit).observe(frame);window.addEventListener('resize',fit);brand();fit();
 };if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
