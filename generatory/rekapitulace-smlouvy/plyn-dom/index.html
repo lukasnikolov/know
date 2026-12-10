@@ -256,13 +256,12 @@
     }
   </style>
   <meta name="robots" content="noindex,nofollow">
-  <link rel="stylesheet" href="../assets/theme.css?v=20261211">
+  <link rel="stylesheet" href="../assets/theme.css?v=20261211b">
 </head>
 
 <body data-rekap-commodity="plyn">
   <div class="container-fluid px-4 py-4" style="max-width: 1400px;">
-    <a class="rekap-back" href="../"><i class="bi bi-arrow-left"></i> Přehled rekapitulací</a>
-    <header class="rekap-hero"><div class="rekap-hero-icon"><i class="bi bi-fire"></i></div><div><div class="rekap-kicker">Rekapitulace smlouvy · Domácnost</div><h1>Rekapitulace smlouvy – PLYN (Domácnost)</h1><p>Údaje o smlouvě, zákazníkovi a odběrném místě</p></div></header>
+    <header class="rekap-topbar"><div class="rekap-app-brand"><span class="rekap-app-icon"><i class="bi bi-fire"></i></span><div><span class="rekap-app-kicker">Generátory smluv</span><h1>Rekapitulace smlouvy – PLYN (Domácnost)</h1></div></div><a class="rekap-back" href="../"><i class="bi bi-arrow-left"></i> Přehled rekapitulací</a></header>
 
     <div class="wizard-info alert alert-success d-flex align-items-start gap-3 p-3 mb-4"
          style="border-left: 6px solid var(--gas-purple); background: #f7f0ff;">
@@ -579,10 +578,10 @@
         <div class="preview-head">
           <div class="d-flex align-items-center gap-2 flex-wrap">
             <div class="preview-title">
-              <i class="bi bi-eye"></i>
-              Náhled dokumentu
+              <i class="bi bi-file-earmark-text"></i>
+              <span>Náhled dokumentu<small class="rekap-preview-subtitle">Živý náhled podle vyplněných údajů</small></span>
             </div>
-            <span class="preview-badge" id="previewState">živě</span>
+            <span class="preview-badge" id="previewState">živě</span><span class="rekap-paper-label">A4</span>
           </div>
 
           <div class="d-flex align-items-center gap-2">
@@ -1216,60 +1215,6 @@
         previewFrame.srcdoc = html;
       }
 
-      /* Automatické zmenšení náhledu A4 tak, aby byly vidět všechny jeho okraje.
-         Do obsahu dokumentu ani do PDF exportu nijak nezasahujeme. */
-      const previewBody = document.querySelector('.preview-body');
-      const previewBaseWidth = 850;
-      let previewDocumentHeight = 1190;
-      let previewResizeTimer = 0;
-
-      function fitFullPagePreview(){
-        if (!previewBody || !previewFrame) return;
-        const availableWidth = Math.max(1, previewBody.clientWidth - 24);
-        const availableHeight = Math.max(1, previewBody.clientHeight - 24);
-        // Jediné měřítko pro obě osy; nikdy proto nevzniká horizontální ani vertikální posuvník.
-        const scale = Math.min(1, availableWidth / previewBaseWidth, availableHeight / previewDocumentHeight);
-        const scaledWidth = previewBaseWidth * scale;
-        const scaledHeight = previewDocumentHeight * scale;
-        const left = Math.max(0, (previewBody.clientWidth - scaledWidth) / 2);
-        const top = Math.max(0, (previewBody.clientHeight - scaledHeight) / 2);
-        previewFrame.style.width = previewBaseWidth + 'px';
-        previewFrame.style.height = previewDocumentHeight + 'px';
-        previewFrame.style.transform = 'translate(' + left.toFixed(2) + 'px, ' + top.toFixed(2) + 'px) scale(' + scale.toFixed(5) + ')';
-        previewState.textContent = 'živě · ' + Math.round(scale * 100) + ' %';
-      }
-
-      previewFrame.addEventListener('load', () => {
-        try {
-          // Šířka se drží na standardní hodnotě, aby se text v A4 dynamicky nepřelamoval.
-          // Výšku odvozujeme z reálného obsahu i při pozdějším vyplnění dlouhých údajů.
-          const doc = previewFrame.contentDocument;
-          if (doc && doc.documentElement) {
-            previewFrame.style.width = previewBaseWidth + 'px';
-            previewFrame.style.height = '1px';
-            doc.documentElement.style.overflow = 'hidden';
-            doc.body.style.overflow = 'hidden';
-            const measured = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight);
-            previewDocumentHeight = Math.max(1, Math.ceil(measured + 2));
-          }
-        } catch (err) {
-          // Fallback pro prohlížeče s omezeným přístupem k iframe.
-          previewDocumentHeight = 1190;
-        }
-        fitFullPagePreview();
-      });
-
-      if (window.ResizeObserver) {
-        new ResizeObserver(() => fitFullPagePreview()).observe(previewBody);
-      } else {
-        window.addEventListener('resize', fitFullPagePreview);
-      }
-      window.addEventListener('orientationchange', () => {
-        clearTimeout(previewResizeTimer);
-        previewResizeTimer = setTimeout(fitFullPagePreview, 100);
-      });
-      fitFullPagePreview();
-
       form.addEventListener('input', () => debouncePreview(updatePreview, 120));
       form.addEventListener('change', () => debouncePreview(updatePreview, 0));
       btnRefreshPreview.addEventListener('click', updatePreview);
@@ -1341,6 +1286,7 @@
 
     })();
   </script>
+  <script defer src="../assets/preview.js?v=20261211b"></script>
   <script defer src="../../../assets/js/ruian.js?v=20261211"></script>
 </body>
 </html>

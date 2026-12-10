@@ -254,13 +254,12 @@
     }
   </style>
   <meta name="robots" content="noindex,nofollow">
-  <link rel="stylesheet" href="../assets/theme.css?v=20261211">
+  <link rel="stylesheet" href="../assets/theme.css?v=20261211b">
 </head>
 
 <body data-rekap-commodity="plyn">
   <div class="container-fluid px-4 py-4" style="max-width: 1400px;">
-    <a class="rekap-back" href="../"><i class="bi bi-arrow-left"></i> Přehled rekapitulací</a>
-    <header class="rekap-hero"><div class="rekap-hero-icon"><i class="bi bi-fire"></i></div><div><div class="rekap-kicker">Rekapitulace smlouvy · Firma</div><h1>Rekapitulace smlouvy – PLYN (Firma)</h1><p>Údaje o smlouvě, zákazníkovi a odběrném místě</p></div></header>
+    <header class="rekap-topbar"><div class="rekap-app-brand"><span class="rekap-app-icon"><i class="bi bi-fire"></i></span><div><span class="rekap-app-kicker">Generátory smluv</span><h1>Rekapitulace smlouvy – PLYN (Firma)</h1></div></div><a class="rekap-back" href="../"><i class="bi bi-arrow-left"></i> Přehled rekapitulací</a></header>
 
     <div class="wizard-info alert alert-success d-flex align-items-start gap-3 p-3 mb-4"
          style="border-left: 6px solid var(--gas-purple); background: #f7f0ff;">
@@ -564,10 +563,10 @@
         <div class="preview-head">
           <div class="d-flex align-items-center gap-2 flex-wrap">
             <div class="preview-title">
-              <i class="bi bi-eye"></i>
-              Náhled dokumentu
+              <i class="bi bi-file-earmark-text"></i>
+              <span>Náhled dokumentu<small class="rekap-preview-subtitle">Živý náhled podle vyplněných údajů</small></span>
             </div>
-            <span class="preview-badge" id="previewState">živě</span><span class="preview-badge" id="previewScale">A4</span>
+            <span class="preview-badge" id="previewState">živě</span><span class="rekap-paper-label">A4</span>
           </div>
 
           <div class="d-flex align-items-center gap-2">
@@ -979,30 +978,6 @@ html,body{margin:0;height:100%;width:100%;overflow:hidden;background:#f2f4f7;fon
   form.addEventListener('change', () => debouncePreview(updatePreview, 0));
   btnRefreshPreview.addEventListener('click', updatePreview);
 
-  // Celou A4 vložíme bez vnitřního posouvání do dostupného náhledu.
-  // Tato změna neovlivňuje vytváření PDF přes původní Google Apps Script.
-  function fitPreviewToPanel(){
-    const doc = previewFrame.contentDocument;
-    if (!doc) return;
-    const sheet = doc.getElementById('a4-sheet');
-    const holder = doc.getElementById('fit-holder');
-    if (!sheet || !holder) return;
-    const w = Math.max(100, previewFrame.clientWidth - 14);
-    const h = Math.max(100, previewFrame.clientHeight - 14);
-    const scale = Math.max(.09, Math.min(1, w / 794, h / 1123));
-    sheet.style.transform = 'scale(' + scale + ')';
-    holder.style.width = (794 * scale) + 'px';
-    holder.style.height = (1123 * scale) + 'px';
-    const label = document.getElementById('previewScale');
-    if (label) label.textContent = 'A4 · ' + Math.round(scale * 100) + ' %';
-  }
-  previewFrame.addEventListener('load', fitPreviewToPanel);
-  window.addEventListener('resize', fitPreviewToPanel);
-  if (window.ResizeObserver){
-    new ResizeObserver(fitPreviewToPanel).observe(document.querySelector('.preview-body'));
-  }
-
-
   /* =========================================================
      INIT wizard
      ========================================================= */
@@ -1070,6 +1045,7 @@ html,body{margin:0;height:100%;width:100%;overflow:hidden;background:#f2f4f7;fon
 })();
 </script>
 
+  <script defer src="../assets/preview.js?v=20261211b"></script>
   <script defer src="../../../assets/js/ruian.js?v=20261211"></script>
 </body>
 </html>
