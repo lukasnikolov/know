@@ -1,0 +1,1390 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rekapitulace smlouvy – ELE (Domácnost)</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet"/>
+
+  <style>
+    :root{
+      --ele-green: #94C11F;
+      --ele-green-600: #7EAA19;
+      --ele-green-700: #6E9516;
+      --ele-green-100: #F2F8E1;
+
+      --card-border: #e6e6e6;
+      --muted: #6c757d;
+      --ring: rgba(148,193,31,.25);
+      --ink: #2a2a2a;
+    }
+
+    body { background:#ffffff; color:var(--ink); }
+    h1{ font-weight:800; letter-spacing:.2px; color:#4b4b4b; }
+    .text-muted{ color: var(--muted) !important; }
+
+    /* --- IKONY U POLÍ --- */
+    .has-icon{ position:relative; }
+    .has-icon .form-icon{
+      position:absolute; left:.75rem; top:50%; transform:translateY(-50%);
+      font-size:1rem; color:#8b8b8b; pointer-events:none; opacity:.95;
+    }
+    .has-icon .form-control,
+    .has-icon .form-select{ padding-left:2.25rem; }
+    .has-icon.align-start .form-icon{ top:.9rem; transform:none; }
+
+    /* ====== KARTY PRO VÝBĚR SPOLEČNOSTI ====== */
+    .company-select-wrapper { display: flex; gap: 1rem; margin-bottom: 1.5rem; }
+    .company-card-label { flex: 1; cursor: pointer; margin: 0; }
+    .company-card-label input[type="radio"] { display: none; }
+    .company-card {
+      border: 2px solid var(--card-border); border-radius: .75rem;
+      padding: 1.25rem 1rem; text-align: center; transition: all 0.2s ease;
+      background: #fff; position: relative; height: 100%;
+    }
+    .company-card:hover { border-color: #d1d5db; }
+    .company-card .check-icon {
+      position: absolute; top: 12px; right: 14px;
+      font-size: 1.2rem; opacity: 0; transition: opacity 0.2s;
+    }
+    
+    /* EPET (Zelená) */
+    #spol_epet:checked + .company-card { border-color: #94C11F; background: #f7fceb; }
+    #spol_epet:checked + .company-card .check-icon { opacity: 1; color: #94C11F; }
+    #spol_epet:checked + .company-card h5 { color: #4e6b0b; font-weight: 700; }
+
+    /* Dobrá Energie (Oranžová) */
+    #spol_de:checked + .company-card { border-color: #F99F1C; background: #fffaf4; }
+    #spol_de:checked + .company-card .check-icon { opacity: 1; color: #F99F1C; }
+    #spol_de:checked + .company-card h5 { color: #a1640c; font-weight: 700; }
+
+    /* Karta aplikace */
+    .app-card{
+      border:1px solid var(--card-border);
+      border-radius:16px;
+      box-shadow:0 6px 18px rgba(18,38,63,.04);
+      overflow:hidden;
+      position:relative;
+      background:#fff;
+    }
+    .app-card::before{
+      content:""; position:absolute; left:0; top:0; bottom:0; width:4px;
+      background: linear-gradient(180deg, var(--ele-green) 0%, var(--ele-green-600) 100%);
+      opacity:.28;
+    }
+    .app-card .card-header{
+      background: linear-gradient(180deg,#fff 0%, #fafcf5 100%);
+      font-weight:700; color:#1f2d3d; position:relative;
+      padding-left:3.25rem; min-height:56px; display:flex; align-items:center;
+    }
+    .app-card .card-header .hdr-icon{
+      position:absolute; left:1rem; top:50%; transform:translateY(-50%);
+      width:28px; height:28px; border-radius:8px; background: var(--ele-green-100);
+      display:grid; place-items:center; color:var(--ele-green-700);
+      box-shadow: inset 0 0 0 1px rgba(148,193,31,.35); font-size:1rem;
+    }
+    .app-card .card-body{ padding-top:1.25rem; padding-bottom:1.25rem; }
+
+    .form-hint { font-size: .8125rem; color: var(--muted); margin-top: 0.25rem; }
+    .required::after { content: ' *'; color: #dc3545; }
+
+    .form-control, .form-select{ border-color:#dfe3e8; border-radius:10px; }
+    .form-control:focus, .form-select:focus{
+      border-color: var(--ele-green);
+      box-shadow: 0 0 0 .25rem var(--ring);
+    }
+    ::placeholder{ color:#9aa3ad; }
+
+    /* Tlačítko v barvě elektřiny */
+    .btn-primary{
+      --bs-btn-bg: var(--ele-green);
+      --bs-btn-border-color: var(--ele-green);
+      --bs-btn-hover-bg: var(--ele-green-600);
+      --bs-btn-hover-border-color: var(--ele-green-600);
+      --bs-btn-active-bg: var(--ele-green-700);
+      --bs-btn-active-border-color: var(--ele-green-700);
+      --bs-btn-disabled-bg: #cfe39d;
+      --bs-btn-disabled-border-color: #cfe39d;
+      font-weight:700; border-radius:12px;
+    }
+
+    /* Wizard – jen jeden krok viditelný */
+    .wizard-step{ display:none; }
+    .wizard-step.active{ display:block; }
+
+    /* Stepper header */
+    .stepper{
+      display:flex;
+      flex-wrap:wrap;
+      gap:.5rem;
+      margin-bottom: .75rem;
+    }
+    .step-chip{
+      border:1px solid #ececf1;
+      border-radius: 999px;
+      padding:.35rem .7rem;
+      font-size:.85rem;
+      font-weight:700;
+      color:#334155;
+      background:#fff;
+      display:flex;
+      align-items:center;
+      gap:.5rem;
+      cursor:pointer;
+      user-select:none;
+    }
+    .step-chip .dot{
+      width:10px; height:10px; border-radius:50%;
+      background:#cbd5e1;
+    }
+    .step-chip.active{
+      border-color: rgba(148,193,31,.35);
+      box-shadow: 0 0 0 .2rem rgba(148,193,31,.12);
+    }
+    .step-chip.active .dot{ background: var(--ele-green-700); }
+    .step-chip.done .dot{ background: #16a34a; }
+    .step-chip.locked{ opacity:.55; cursor:not-allowed; }
+
+    /* ACTION BAR uvnitř levého sloupce */
+    .wizard-actions{
+      position: sticky;
+      bottom: 12px;
+      z-index: 5;
+      background: #fff;
+      border:1px solid #ececf1;
+      border-radius:16px;
+      box-shadow: 0 -6px 24px rgba(18,38,63,.06);
+      padding: .9rem 1rem;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap: .75rem;
+    }
+    .wizard-actions .left-note{
+      font-size:.85rem;
+      color: var(--muted);
+    }
+
+    /* Full-page loader */
+    #pageLoader { position: fixed; inset: 0; z-index: 2000; display: none; }
+    #pageLoader.show { display: block; }
+    #pageLoader .backdrop { position: absolute; inset: 0; background: rgba(255,255,255,.85); backdrop-filter: blur(2px); }
+    #pageLoader .content { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); text-align: center; }
+    .spinner-border{ color: var(--ele-green); }
+
+    .was-validated .form-control:invalid, .form-control.is-invalid,
+    .was-validated .form-select:invalid, .form-select.is-invalid{ border-color:#e67a86; box-shadow:none; }
+
+    /* === LAYOUT: FORM vlevo, PREVIEW vpravo === */
+    .layout-shell{
+      display: grid;
+      /* OPRAVA ROZLOŽENÍ: Místo .7fr 1.3fr dáváme symetričtější 1fr 1fr pro více prostoru ve formuláři */
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    @media (max-width: 992px){
+      .layout-shell{ grid-template-columns: 1fr; }
+    }
+
+    /* === PREVIEW PANEL === */
+    .preview-card{
+      border:1px solid var(--card-border);
+      border-radius:16px;
+      box-shadow:0 6px 18px rgba(18,38,63,.04);
+      overflow:hidden;
+      position: sticky;
+      top: 16px;
+      background:#fff;
+    }
+    .preview-head{
+      padding: .85rem 1rem;
+      background: linear-gradient(180deg,#fff 0%, #fafcf5 100%);
+      border-bottom: 1px solid #ececf1;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:.75rem;
+    }
+    .preview-title{
+      display:flex;
+      align-items:center;
+      gap:.5rem;
+      font-weight:800;
+      color:#1f2d3d;
+    }
+    .preview-title i{
+      width:28px; height:28px; border-radius:8px;
+      background: var(--ele-green-100);
+      display:grid; place-items:center;
+      color:var(--ele-green-700);
+      box-shadow: inset 0 0 0 1px rgba(148,193,31,.35);
+      font-size:1rem;
+    }
+    /* Náhled celé A4 – zmenšování podle šířky i výšky panelu.
+       Samotná šablona a její export PDF zůstávají v původním rozměru. */
+    .preview-body{
+      position:relative;
+      height:clamp(480px, calc(100dvh - 170px), 940px);
+      min-height:0;
+      overflow:hidden;
+      background:#edf2f5;
+      isolation:isolate;
+    }
+    .preview-iframe{
+      position:absolute;
+      top:0;
+      left:0;
+      width:850px;
+      height:1px;
+      border:0;
+      display:block;
+      background:#fff;
+      transform-origin:top left;
+      box-shadow:0 4px 24px rgba(18,38,63,.12);
+    }
+    .preview-badge{
+      font-size:.75rem;
+      padding:.25rem .5rem;
+      border-radius:999px;
+      background: rgba(148,193,31,.12);
+      color: var(--ele-green-700);
+      border: 1px solid rgba(148,193,31,.25);
+      font-weight:700;
+    }
+
+    @media (max-width: 576px){
+      .app-card .card-header{ padding-left:3rem; }
+      .preview-body{ height:clamp(410px, calc(100dvh - 150px), 740px); }
+      .wizard-actions{ padding:.75rem 1rem; }
+      .wizard-actions .left-note{ display:none; }
+    }
+  </style>
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="stylesheet" href="../assets/theme.css?v=20261211">
+</head>
+
+<body data-rekap-commodity="ele">
+  <div class="container-fluid px-4 py-4" style="max-width: 1400px;">
+    <a class="rekap-back" href="../"><i class="bi bi-arrow-left"></i> Přehled rekapitulací</a>
+    <header class="rekap-hero"><div class="rekap-hero-icon"><i class="bi bi-lightning-charge"></i></div><div><div class="rekap-kicker">Rekapitulace smlouvy · Domácnost</div><h1>Rekapitulace smlouvy – ELE (Domácnost)</h1><p>Údaje o smlouvě, zákazníkovi a odběrném místě</p></div></header>
+
+    <div class="wizard-info alert alert-success d-flex align-items-start gap-3 p-3 mb-4"
+         style="border-left: 6px solid var(--ele-green); background: #f5faeb;">
+      <i class="bi bi-lightbulb" style="font-size: 1.7rem; color: var(--ele-green-700);"></i>
+      <div>
+        <div class="fw-bold" style="font-size:1.05rem;">
+          Jak tento formulář funguje?
+        </div>
+        <div class="small mt-1" style="color:#3e4a3f;">
+          Vyplňte formulář po jednotlivých krocích – další sekce se zpřístupní po kliknutí na <strong>Pokračovat</strong>. Napravo okamžitě vidíte aktuální podobu dokumentu.
+          Stav smlouvy <strong>(Aktivní / Ukončeno)</strong> se určí automaticky podle zadaného data prolongace.
+        </div>
+      </div>
+    </div>
+
+    <div class="layout-shell">
+
+      <div>
+        <div class="stepper" id="stepper"></div>
+
+        <form data-rekap id="rekapEleForm" class="needs-validation" novalidate>
+
+          <div class="wizard-step active" data-step="0" data-title="Smlouva">
+            <div class="card app-card">
+              <div class="card-header">
+                <span class="hdr-icon"><i class="bi bi-file-text"></i></span>
+                Základní údaje a Smlouva
+              </div>
+              <div class="card-body row g-3">
+                
+                <div class="col-12">
+                  <label class="form-label fw-bold mb-2">Společnost</label>
+                  <div class="company-select-wrapper mb-2">
+                    <label class="company-card-label">
+                      <input type="radio" name="spolecnost" id="spol_epet" value="epet" checked class="input-sync">
+                      <div class="company-card shadow-sm">
+                        <i class="bi bi-check-circle-fill check-icon"></i>
+                        <div class="rekap-company-logo"><img src="../../korespondence/assets/epet.png" alt=""></div>
+                        <h5 class="mb-0">EPET</h5>
+                      </div>
+                    </label>
+                    <label class="company-card-label">
+                      <input type="radio" name="spolecnost" id="spol_de" value="de" class="input-sync">
+                      <div class="company-card shadow-sm">
+                        <i class="bi bi-check-circle-fill check-icon"></i>
+                        <div class="rekap-company-logo"><img src="../../korespondence/assets/de.png" alt=""></div>
+                        <h5 class="mb-0">Dobrá Energie</h5>
+                      </div>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label required">Číslo smlouvy</label>
+                  <div class="has-icon">
+                    <i class="bi bi-file-earmark-text form-icon"></i>
+                    <input class="form-control" name="cislo_smlouvy" placeholder="např. 2025/012345" required>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label required">Číslo obchodního partnera</label>
+                  <div class="has-icon">
+                    <i class="bi bi-people form-icon"></i>
+                    <input class="form-control" name="cislo_partnera" placeholder="např. 11062828" required>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="wizard-step" data-step="1" data-title="Zákazník">
+            <div class="card app-card">
+              <div class="card-header">
+                <span class="hdr-icon"><i class="bi bi-person-vcard"></i></span>
+                Zákazník
+              </div>
+              <div class="card-body row g-3">
+                <div class="col-md-2">
+                  <label class="form-label">Titul</label>
+                  <input class="form-control" name="titul" placeholder="Ing.">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label required">Jméno</label>
+                  <div class="has-icon">
+                    <i class="bi bi-person form-icon"></i>
+                    <input class="form-control" name="jmeno" autocomplete="given-name" required>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label required">Příjmení</label>
+                  <div class="has-icon">
+                    <i class="bi bi-person-lines-fill form-icon"></i>
+                    <input class="form-control" name="prijmeni" autocomplete="family-name" required>
+                  </div>
+                </div>
+                <div class="col-md-2">
+                  <label class="form-label">Titul za</label>
+                  <input class="form-control" name="titul2" placeholder="Ph.D.">
+                </div>
+
+                <div class="col-md-5">
+                  <label class="form-label required">Datum narození</label>
+                  <div class="has-icon">
+                    <i class="bi bi-calendar-date form-icon"></i>
+                    <input class="form-control" type="date" name="datum_narozeni" required>
+                  </div>
+                </div>
+                <div class="col-md-7"></div>
+
+                <div class="col-md-6">
+                  <label class="form-label required">Ulice</label>
+                  <div class="has-icon">
+                    <i class="bi bi-house form-icon"></i>
+                    <input class="form-control" name="ulice_trvala" autocomplete="address-line1" required>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label required">č. p.</label>
+                  <input class="form-control" name="cp" required>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label">č. o.</label>
+                  <input class="form-control" name="co">
+                </div>
+                
+                <div class="col-md-6">
+                  <label class="form-label required">Město</label>
+                  <div class="has-icon">
+                    <i class="bi bi-geo-alt form-icon"></i>
+                    <input class="form-control" name="mesto_trvala" autocomplete="address-level2" required>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label required">PSČ</label>
+                  <div class="has-icon">
+                    <i class="bi bi-mailbox form-icon"></i>
+                    <input class="form-control" name="psc_trvala" inputmode="numeric" pattern="\d{3}\s\d{2}" maxlength="6" placeholder="541 01" required>
+                  </div>
+                  <div class="form-hint">Formát: 123 45</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="wizard-step" data-step="2" data-title="Kontakt">
+            <div class="card app-card">
+              <div class="card-header">
+                <span class="hdr-icon"><i class="bi bi-envelope-paper"></i></span>
+                Kontakt
+              </div>
+              <div class="card-body row g-3">
+                <div class="col-12">
+                  <label class="form-label required">E-mail</label>
+                  <div class="has-icon">
+                    <i class="bi bi-envelope form-icon"></i>
+                    <input class="form-control" type="email" name="email" autocomplete="email" required>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <label class="form-label required">Telefon</label>
+                  <div class="has-icon">
+                    <i class="bi bi-telephone form-icon"></i>
+                    <input class="form-control" type="tel" name="telefon" autocomplete="tel" required>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="wizard-step" data-step="3" data-title="Platby">
+            <div class="card app-card">
+              <div class="card-header">
+                <span class="hdr-icon"><i class="bi bi-cash-coin"></i></span>
+                Platební podmínky
+              </div>
+              <div class="card-body row g-3">
+                <div class="col-12">
+                  <label class="form-label required" for="zpusob_odesilani">Způsob odesílání faktur a předpisu záloh</label>
+                  <div class="has-icon">
+                    <i class="bi bi-send form-icon"></i>
+                    <select class="form-select" id="zpusob_odesilani" name="zpusob_odesilani" required>
+                      <option value="" selected disabled>Vyberte…</option>
+                      <option value="Poštou">Poštou</option>
+                      <option value="Elektronicky">Elektronicky</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label required" for="platby_faktury">Provádění plateb – Faktury</label>
+                  <div class="has-icon">
+                    <i class="bi bi-cash-stack form-icon"></i>
+                    <select class="form-select" id="platby_faktury" name="platby_faktury" required>
+                      <option value="" selected disabled>Vyberte…</option>
+                      <option>SIPO</option>
+                      <option>Převodem</option>
+                      <option>Složenkou</option>
+                      <option>Inkaso</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label required" for="platby_zalohy">Provádění plateb – Zálohy</label>
+                  <div class="has-icon">
+                    <i class="bi bi-wallet2 form-icon"></i>
+                    <select class="form-select" id="platby_zalohy" name="platby_zalohy" required>
+                      <option value="" selected disabled>Vyberte…</option>
+                      <option>SIPO</option>
+                      <option>Převodem</option>
+                      <option>Složenkou</option>
+                      <option>Inkaso</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <label class="form-label required">Číslo účtu zákazníka</label>
+                  <div class="has-icon">
+                    <i class="bi bi-bank form-icon"></i>
+                    <input class="form-control" name="cislo_uctu" autocomplete="off" placeholder="např. 123456789/0100 nebo CZ65 0800 …" required>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="wizard-step" data-step="4" data-title="Termíny">
+            <div class="card app-card">
+              <div class="card-header">
+                <span class="hdr-icon"><i class="bi bi-calendar2-event"></i></span>
+                Termíny
+              </div>
+              <div class="card-body row g-3">
+                <div class="col-md-6">
+                  <label class="form-label required">Termín zahájení dodávek</label>
+                  <div class="has-icon">
+                    <i class="bi bi-calendar-plus form-icon"></i>
+                    <input class="form-control" type="date" name="zahajeni_dodavek" required>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label required">Datum prolongace smlouvy</label>
+                  <div class="has-icon">
+                    <i class="bi bi-calendar-check form-icon"></i>
+                    <input class="form-control" type="date" name="prolongace" required>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="wizard-step" data-step="5" data-title="OM">
+            <div class="card app-card">
+              <div class="card-header">
+                <span class="hdr-icon"><i class="bi bi-geo-alt"></i></span>
+                Odběrné místo
+              </div>
+              <div class="card-body row g-3">
+                <div class="col-12">
+                  <label class="form-label required">EAN</label>
+                  <div class="has-icon">
+                    <i class="bi bi-upc-scan form-icon"></i>
+                    <input class="form-control" name="ean" inputmode="numeric" pattern="\d{18}" placeholder="18 číslic" required>
+                  </div>
+                  <div class="form-hint">Standardně 18 číslic (např. 8591824…)</div>
+                </div>
+                <div class="col-12">
+                  <label class="form-label required">Ulice OM (včetně č. p.)</label>
+                  <div class="has-icon">
+                    <i class="bi bi-geo form-icon"></i>
+                    <input class="form-control" name="ulice_odber" autocomplete="address-line1" required>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label required">Město</label>
+                  <div class="has-icon">
+                    <i class="bi bi-geo-alt form-icon"></i>
+                    <input class="form-control" name="mesto_odber" autocomplete="address-level2" required>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label required">PSČ</label>
+                  <div class="has-icon">
+                    <i class="bi bi-mailbox form-icon"></i>
+                    <input class="form-control" name="psc_odber" inputmode="numeric" pattern="\d{3}\s\d{2}" maxlength="6" placeholder="541 01" required>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="wizard-step" data-step="6" data-title="Technika">
+            <div class="card app-card">
+              <div class="card-header">
+                <span class="hdr-icon"><i class="bi bi-lightning-charge"></i></span>
+                Technické parametry
+              </div>
+              <div class="card-body row g-3 align-items-end">
+                <div class="col-md-4">
+                  <label class="form-label required" for="sazba">Distribuční sazba</label>
+                  <div class="has-icon">
+                    <i class="bi bi-lightning form-icon"></i>
+                    <select class="form-select" id="sazba" name="sazba" required>
+                      <option value="" selected disabled>Vyberte…</option>
+                      <option>D01d</option><option>D02d</option><option>D25d</option><option>D26d</option>
+                      <option>D27d</option><option>D35d</option><option>D45d</option><option>D55d</option>
+                      <option>D56d</option><option>D57d</option><option>D61d</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="col-md-2">
+                  <label class="form-label required" for="faze">Fáze</label>
+                  <div class="has-icon">
+                    <i class="bi bi-diagram-3 form-icon"></i>
+                    <select class="form-select" id="faze" name="faze" required>
+                      <option value="" selected disabled>–</option>
+                      <option value="1">1</option>
+                      <option value="3">3</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="col-md-3">
+                  <label class="form-label required" for="ampere">Jmenovitý proud (A)</label>
+                  <div class="has-icon">
+                    <i class="bi bi-speedometer2 form-icon"></i>
+                    <input class="form-control" id="ampere" name="ampere" type="number" inputmode="numeric" min="1" max="999" step="1" placeholder="např. 25" required>
+                  </div>
+                </div>
+
+                <div class="col-md-3">
+                  <label class="form-label">Výsledný jistič</label>
+                  <div class="has-icon">
+                    <i class="bi bi-lightning-charge-fill form-icon"></i>
+                    <input id="jisticPreview" class="form-control" placeholder="např. 3x25A" readonly>
+                  </div>
+                </div>
+
+                <input type="hidden" name="jistic" id="jisticHidden">
+              </div>
+            </div>
+          </div>
+
+          <div class="wizard-actions mt-3">
+            <div class="left-note" id="stepHint">Krok 1 z 7</div>
+
+            <div class="d-flex align-items-center gap-2">
+              <button type="button" class="btn btn-outline-secondary" id="btnPrev">
+                <i class="bi bi-chevron-left me-1"></i>Zpět
+              </button>
+
+              <button type="button" class="btn btn-primary" id="btnNext">
+                Pokračovat <i class="bi bi-chevron-right ms-1"></i>
+              </button>
+
+              <button id="submitBtn" class="btn btn-success d-none" type="submit">
+                <span class="spinner-border spinner-border-sm me-2 d-none" id="btnSpinner" aria-hidden="true"></span>
+                Vytvořit PDF
+              </button>
+            </div>
+          </div>
+
+        </form>
+
+        <div id="vysledek" class="mt-3"></div>
+      </div>
+
+      <aside class="preview-card">
+        <div class="preview-head">
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <div class="preview-title">
+              <i class="bi bi-eye"></i>
+              Náhled dokumentu
+            </div>
+            <span class="preview-badge" id="previewState">živě</span>
+          </div>
+
+          <div class="d-flex align-items-center gap-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="btnRefreshPreview">
+              <i class="bi bi-arrow-clockwise me-1"></i>Obnovit
+            </button>
+          </div>
+        </div>
+
+        <div class="preview-body">
+          <iframe class="preview-iframe" id="previewFrame" title="Náhled šablony – celá stránka" scrolling="no"></iframe>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+
+  <div id="pageLoader" aria-hidden="true">
+    <div class="backdrop"></div>
+    <div class="content">
+      <div class="spinner-border" role="status" aria-label="Načítání"></div>
+      <div class="mt-3 fw-semibold">Vytvářím PDF…</div>
+      <div class="small text-muted">Chvilinku strpení.</div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      
+      const form = document.getElementById('rekapEleForm');
+      const result = document.getElementById('vysledek');
+      const loader = document.getElementById('pageLoader');
+      const btnSubmit = document.getElementById('submitBtn');
+      const btnSpinner = document.getElementById('btnSpinner');
+
+      // PREVIEW elements
+      const previewFrame = document.getElementById('previewFrame');
+      const previewState = document.getElementById('previewState');
+      const btnRefreshPreview = document.getElementById('btnRefreshPreview');
+
+      // Wizard elements
+      const steps = Array.from(document.querySelectorAll('.wizard-step'));
+      const stepperEl = document.getElementById('stepper');
+      const btnPrev = document.getElementById('btnPrev');
+      const btnNext = document.getElementById('btnNext');
+      const stepHint = document.getElementById('stepHint');
+
+      // Technické parametry
+      const fazeSel = document.getElementById('faze');
+      const ampEl = document.getElementById('ampere');
+      const jisticHidden = document.getElementById('jisticHidden');
+      const jisticPreview = document.getElementById('jisticPreview');
+
+      let currentStep = 0;
+
+      function sectionIsValid(stepEl) {
+        const requiredFields = stepEl.querySelectorAll('input[required], select[required], textarea[required]');
+        if (!requiredFields.length) return true;
+
+        return Array.from(requiredFields).every(field => {
+          if (!field.value || field.value.toString().trim() === '') return false;
+          return field.checkValidity();
+        });
+      }
+
+      function markTouched(stepEl){
+        form.classList.add('was-validated');
+        const fields = stepEl.querySelectorAll('input,select,textarea');
+        fields.forEach(f => f.dispatchEvent(new Event('input', { bubbles:true })));
+      }
+
+      function gotoStep(idx, force=false){
+        idx = Math.max(0, Math.min(idx, steps.length - 1));
+
+        if (!force && idx > currentStep) {
+          const curEl = steps[currentStep];
+          if (!sectionIsValid(curEl)) {
+            markTouched(curEl);
+            return;
+          }
+        }
+
+        steps.forEach(s => s.classList.remove('active'));
+        steps[idx].classList.add('active');
+        currentStep = idx;
+
+        steps[idx].scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        refreshStepperUI();
+        refreshNavButtons();
+      }
+
+      function refreshNavButtons(){
+        btnPrev.disabled = currentStep === 0;
+
+        const last = currentStep === steps.length - 1;
+        btnNext.classList.toggle('d-none', last);
+        btnSubmit.classList.toggle('d-none', !last);
+
+        if (last){
+          btnSubmit.disabled = !sectionIsValid(steps[currentStep]);
+        } else {
+          btnNext.disabled = !sectionIsValid(steps[currentStep]);
+        }
+
+        stepHint.textContent = `Krok ${currentStep+1} z ${steps.length}`;
+      }
+
+      function buildStepper(){
+        stepperEl.innerHTML = '';
+        steps.forEach((stepEl, i) => {
+          const title = stepEl.getAttribute('data-title') || `Krok ${i+1}`;
+          const chip = document.createElement('div');
+          chip.className = 'step-chip locked';
+          chip.dataset.step = String(i);
+          chip.innerHTML = `<span class="dot"></span><span>${title}</span>`;
+
+          chip.addEventListener('click', () => {
+            const target = i;
+
+            if (target <= currentStep) return gotoStep(target, true);
+
+            for (let k=0; k<target; k++){
+              if (!sectionIsValid(steps[k])) {
+                gotoStep(k, true);
+                markTouched(steps[k]);
+                return;
+              }
+            }
+            gotoStep(target, true);
+          });
+
+          stepperEl.appendChild(chip);
+        });
+
+        refreshStepperUI();
+      }
+
+      function refreshStepperUI(){
+        const chips = Array.from(stepperEl.querySelectorAll('.step-chip'));
+
+        chips.forEach((chip, i) => {
+          chip.classList.remove('active','done','locked');
+
+          if (i === currentStep) chip.classList.add('active');
+
+          const valid = sectionIsValid(steps[i]);
+          if (valid && i < currentStep) chip.classList.add('done');
+
+          let unlocked = (i <= currentStep);
+          if (!unlocked) {
+            unlocked = true;
+            for (let k=0; k<i; k++){
+              if (!sectionIsValid(steps[k])) { unlocked = false; break; }
+            }
+          }
+          if (!unlocked) chip.classList.add('locked');
+        });
+      }
+
+      btnPrev.addEventListener('click', () => gotoStep(currentStep - 1, true));
+      btnNext.addEventListener('click', () => gotoStep(currentStep + 1, false));
+
+      // Validace tlačítek při psaní v aktuálním kroku a live sync
+      document.querySelectorAll('.input-sync').forEach(input => {
+        input.addEventListener('input', () => {
+           refreshStepperUI(); refreshNavButtons(); debouncePreview(updatePreview, 120);
+        });
+        input.addEventListener('change', () => {
+           refreshStepperUI(); refreshNavButtons(); debouncePreview(updatePreview, 0);
+        });
+      });
+
+      form.addEventListener('input', () => {
+        refreshStepperUI();
+        refreshNavButtons();
+      });
+      form.addEventListener('change', () => {
+        refreshStepperUI();
+        refreshNavButtons();
+      });
+
+      // PSČ autoformát (XXX XX)
+      const pscInputs = document.querySelectorAll('input[name="psc_trvala"], input[name="psc_odber"]');
+      function formatPsc(el){
+        const raw = (el.value || '').replace(/\D/g, '').slice(0,5);
+        el.value = raw.length > 3 ? raw.slice(0,3) + ' ' + raw.slice(3) : raw;
+      }
+      pscInputs.forEach(el => {
+        el.addEventListener('input', () => formatPsc(el));
+        el.addEventListener('blur', () => formatPsc(el));
+        formatPsc(el);
+      });
+
+      function updateJistic() {
+        const f = parseInt(fazeSel.value || '0', 10);
+        const a = parseInt(ampEl.value || '0', 10);
+        const val = (f && a) ? `${f}x${a}A` : '';
+        jisticHidden.value = val;
+        jisticPreview.value = val;
+      }
+
+      fazeSel.addEventListener('change', () => {
+        updateJistic();
+        debouncePreview(updatePreview, 0);
+      });
+
+      ampEl.addEventListener('input', () => {
+        let v = parseInt(ampEl.value, 10);
+        if (Number.isNaN(v) || v < 1) { updateJistic(); debouncePreview(updatePreview, 120); return; }
+        if (v > 999) ampEl.value = 999;
+        updateJistic();
+        debouncePreview(updatePreview, 120);
+      });
+
+      function toggleLoader(show) {
+        loader.classList.toggle('show', !!show);
+        btnSubmit.disabled = !!show;
+        btnSpinner.classList.toggle('d-none', !show);
+        btnSubmit.innerHTML = show
+          ? '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Vytvářím PDF…'
+          : 'Vytvořit PDF';
+      }
+
+      // CZ formát pro datum
+      function fmtCz(iso){
+        if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
+        const [y,m,d] = iso.split('-');
+        return `${d}.${m}.${y}`;
+      }
+
+      function todayIso(){
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth()+1).padStart(2,'0');
+        const day = String(d.getDate()).padStart(2,'0');
+        return `${y}-${m}-${day}`;
+      }
+
+      /* =========================================================
+         LIVE PREVIEW (iframe srcdoc) — DYNAMICKÝ TEMPLATE
+         ========================================================= */
+
+      const TEMPLATE_HTML = `<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rekapitulace smlouvy – ELE (Domácnost)</title>
+  <style>
+    :root{
+      --brand: {{hlavni_barva}};
+      --soft: {{sekundarni_podklad}};
+      --line: {{sekundarni_okraj}};
+      --ink:#24323f;
+      --muted:#6b7280;
+      --paper:#ffffff;
+      --bg:#f5f7fa;
+    }
+    *{box-sizing:border-box;}
+    body{
+      margin:0;
+      padding:24px;
+      background:var(--bg);
+      color:var(--ink);
+      font-family: "Trebuchet MS", Arial, sans-serif;
+    }
+    .page{
+      width: 794px;
+      min-height: 1123px;
+      margin:0 auto;
+      background:var(--paper);
+      border:1px solid #e8edf3;
+      box-shadow:0 12px 40px rgba(15,23,42,.08);
+      padding:34px 38px 28px;
+    }
+    .doc-title{ text-align:center; margin-bottom:22px; }
+    .doc-title h1{
+      margin:0;
+      font-size:23px;
+      line-height:1.15;
+      font-weight:800;
+      letter-spacing:.4px;
+      text-transform:uppercase;
+      color:#2b2f33;
+    }
+    .doc-title p{
+      margin:10px 0 0;
+      font-size:13px;
+      color:#5f6b76;
+    }
+    .section{ margin-bottom:14px; }
+    .section-bar{
+      background:var(--brand);
+      color:#fff;
+      border-radius:8px 8px 0 0;
+      padding:10px 14px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      font-weight:700;
+      font-size:15px;
+    }
+    .section-body{
+      border:1px solid var(--line);
+      border-top:none;
+      background:var(--soft);
+      border-radius:0 0 8px 8px;
+      padding:14px;
+    }
+    .supplier-info{
+      font-size:13px;
+      line-height:1.55;
+      color:#334155;
+    }
+    .plain-heading{
+      margin:16px 0 8px;
+      font-size:13px;
+      font-weight:800;
+      text-transform:uppercase;
+      letter-spacing:.45px;
+      color:#3f4a54;
+    }
+    .grid{ display:grid; gap:10px; }
+    .grid-4{ grid-template-columns:repeat(4, 1fr); }
+    .grid-5{ grid-template-columns:2fr .7fr .7fr 1.4fr .9fr; }
+    .grid-2{ grid-template-columns:repeat(2,1fr); }
+    .field{
+      min-height:58px;
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:8px;
+      padding:10px 12px;
+    }
+    .label{
+      display:block;
+      font-size:10px;
+      line-height:1.2;
+      text-transform:uppercase;
+      letter-spacing:.35px;
+      color:var(--muted);
+      margin-bottom:6px;
+      font-weight:700;
+    }
+    .value{
+      font-size:13px;
+      line-height:1.45;
+      font-weight:700;
+      color:#18212b;
+      word-break:break-word;
+    }
+    .footer-note{
+      margin-top:18px;
+      padding-top:12px;
+      border-top:1px solid #e5e7eb;
+      font-size:12px;
+      color:#475569;
+      line-height:1.55;
+    }
+    .footer-note a{ color:var(--brand); text-decoration:none; font-weight:700; }
+    .footer-brand{
+      margin-top:14px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:18px;
+      padding:12px 14px;
+      background:var(--brand);
+      color:#fff;
+      border-radius:8px;
+    }
+    .footer-brand .contacts{ font-size:11px; line-height:1.55; }
+    .logo-box svg{ display:block; max-height:36px; width:auto; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="doc-title">
+      <h1>REKAPITULACE SMLOUVY O SDRUŽENÝCH<br>SLUŽBÁCH DODÁVKY ELEKTŘINY</h1>
+      <p>Přehled smluvních, kontaktních a platebních údajů pro zákazníka v kategorii domácnost.</p>
+    </div>
+
+    <div class="section">
+      <div class="section-bar">
+        <span>Dodavatel</span>
+        <span class="logo-box">{{logo_svg}}</span>
+      </div>
+      <div class="section-body">
+        <div class="supplier-info">{{dodavatel_blok}}</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-bar"><span>Zákazník</span></div>
+      <div class="section-body">
+        <div class="grid grid-4">
+          <div class="field"><span class="label">Titul před jménem</span><div class="value">{{titul}}</div></div>
+          <div class="field"><span class="label">Jméno</span><div class="value">{{jmeno_jen}}</div></div>
+          <div class="field"><span class="label">Příjmení</span><div class="value">{{prijmeni_jen}}</div></div>
+          <div class="field"><span class="label">Titul za jménem</span><div class="value">{{titul2}}</div></div>
+          <div class="field"><span class="label">Telefon</span><div class="value">{{telefon}}</div></div>
+          <div class="field"><span class="label">E-mail</span><div class="value">{{email}}</div></div>
+          <div class="field"><span class="label">Datum narození</span><div class="value">{{datum_narozeni}}</div></div>
+          <div class="field"><span class="label">Zákaznický portál</span><div class="value">{{portal_text}}</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="plain-heading">Trvalá adresa</div>
+    <div class="grid grid-5 section" style="margin-bottom:16px;">
+      <div class="field"><span class="label">Ulice</span><div class="value">{{ulice_trvala_samostatne}}</div></div>
+      <div class="field"><span class="label">Č.p.</span><div class="value">{{cp}}</div></div>
+      <div class="field"><span class="label">Č.o.</span><div class="value">{{co}}</div></div>
+      <div class="field"><span class="label">Obec</span><div class="value">{{mesto_trvala}}</div></div>
+      <div class="field"><span class="label">PSČ</span><div class="value">{{psc_trvala}}</div></div>
+    </div>
+
+    <div class="section">
+      <div class="section-bar"><span>Informace o smlouvě</span></div>
+      <div class="section-body">
+        <div class="grid grid-2">
+          <div class="field"><span class="label">Číslo smlouvy</span><div class="value">{{cislo_smlouvy}}</div></div>
+          <div class="field"><span class="label">Číslo obchodního partnera</span><div class="value">{{cislo_partnera}}</div></div>
+          <div class="field"><span class="label">Termín zahájení dodávek</span><div class="value">{{zahajeni_dodavek}}</div></div>
+          <div class="field"><span class="label">Datum prolongace smlouvy</span><div class="value">{{prolongace}}</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-bar"><span>Platební podmínky a způsob provádění plateb</span></div>
+      <div class="section-body">
+        <div class="grid grid-2">
+          <div class="field"><span class="label">Způsob odesílání faktur a předpisu záloh</span><div class="value">{{zpusob_odesilani}}</div></div>
+          <div class="field"><span class="label">Faktury</span><div class="value">{{platby_faktury}}</div></div>
+          <div class="field"><span class="label">Zálohy</span><div class="value">{{platby_zalohy}}</div></div>
+          <div class="field"><span class="label">Číslo účtu zákazníka</span><div class="value">{{cislo_uctu}}</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-bar"><span>Údaje o odběrném místě</span></div>
+      <div class="section-body">
+        <div class="grid grid-2">
+          <div class="field"><span class="label">EAN</span><div class="value">{{ean}}</div></div>
+          <div class="field"><span class="label">Distribuční sazba</span><div class="value">{{sazba}}</div></div>
+          <div class="field"><span class="label">Ulice</span><div class="value">{{ulice_odber}}</div></div>
+          <div class="field"><span class="label">Hlavní jistič</span><div class="value">{{jistic}}</div></div>
+          <div class="field"><span class="label">Město</span><div class="value">{{mesto_odber}}</div></div>
+          <div class="field"><span class="label">PSČ</span><div class="value">{{psc_odber}}</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      Přehled slouží jako informativní rekapitulace smluvních údajů. V případě potřeby pomoci využijte <a href="{{portal_url}}" target="_blank">zákaznický portál</a>, e-mail <strong>{{kontakt_email}}</strong> nebo zákaznickou linku <strong>{{kontakt_linka}}</strong>.
+    </div>
+
+    <div class="footer-brand">
+      <div class="contacts">{{legal_text}}</div>
+      <div class="logo-box">{{logo_svg_small}}</div>
+    </div>
+  </div>
+</body>
+</html>`;
+
+      let previewTimer = null;
+      function debouncePreview(fn, delay = 120){
+        clearTimeout(previewTimer);
+        previewTimer = setTimeout(fn, delay);
+      }
+
+      function collectFormValues(){
+        const fd = new FormData(form);
+        const obj = {};
+        for (const [k,v] of fd.entries()) obj[k] = (v ?? '').toString();
+        return obj;
+      }
+
+      function escapeHtml(str){
+        return str
+          .replaceAll('&','&amp;')
+          .replaceAll('<','&lt;')
+          .replaceAll('>','&gt;')
+          .replaceAll('"','&quot;')
+          .replaceAll("'","&#039;");
+      }
+
+      function applyTemplate(template, data){
+        return template.replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (_, key) => {
+          const val = (data[key] ?? '').toString();
+          // Výjimky, které se nesmí escapovat (obsahují HTML tagy a SVG)
+          if (['ikona_id_mista', 'legal_text', 'logo_svg', 'logo_svg_small'].includes(key)) return val || '';
+          return val.trim() ? escapeHtml(val.trim()) : '—';
+        });
+      }
+
+      function completionRatio(){
+        const required = Array.from(form.querySelectorAll('[required]'));
+        const filled = required.filter(el => (el.value || '').toString().trim() !== '' && el.checkValidity()).length;
+        const total = required.length || 1;
+        return filled / total;
+      }
+
+      function computeStatus(data){
+        const ratio = completionRatio();
+        if (ratio < 0.45) return { text:'Rozpracováno', bg:'#FFF4E5', color:'#8A4B00' };
+
+        const iso = (data.prolongace_iso || '').trim();
+        if (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+          const active = iso >= todayIso();
+          if (active) return { text:'Aktivní', bg:'#E9F8EC', color:'#127A2A' };
+          return { text:'Ukončeno', bg:'#FEE2E2', color:'#991B1B' };
+        }
+
+        return { text:'Rozpracováno', bg:'#FFF4E5', color:'#8A4B00' };
+      }
+
+      function updatePreview(){
+        updateJistic();
+
+        const data = collectFormValues();
+
+        // Datumy pro formátování a výpočet statusu
+        data.datum_narozeni_iso = (data.datum_narozeni || '').trim();
+        data.zahajeni_dodavek_iso = (data.zahajeni_dodavek || '').trim();
+        data.prolongace_iso = (data.prolongace || '').trim();
+
+        data.datum_narozeni = fmtCz(data.datum_narozeni_iso);
+
+        data.jmeno_jen = (data.jmeno || '').trim();
+        data.prijmeni_jen = (data.prijmeni || '').trim();
+        data.ulice_trvala_samostatne = (data.ulice_trvala || '').trim();
+        data.zahajeni_dodavek = fmtCz(data.zahajeni_dodavek_iso);
+        data.prolongace = fmtCz(data.prolongace_iso);
+
+        // Sloučení jména a adresy do formátu, jaký potřebuje šablona
+        data.jmeno = [data.titul, data.jmeno, data.prijmeni, data.titul2].filter(v => v && v.trim() !== '').join(' ');
+        data.prijmeni = '';
+        
+        let adresa_trvala = data.ulice_trvala || '';
+        if (data.cp) {
+          adresa_trvala += ' ' + data.cp;
+          if (data.co) {
+            adresa_trvala += '/' + data.co;
+          }
+        }
+        data.ulice_trvala = adresa_trvala.trim();
+        data.nazev_dokumentu = 'REKAPITULACE SMLOUVY O SDRUŽENÝCH SLUŽBÁCH DODÁVKY ELEKTŘINY';
+
+        // --- SPECIFICKÁ DATA DLE SPOLEČNOSTI ---
+        const spolecnost = document.querySelector('input[name="spolecnost"]:checked').value;
+        
+        if (spolecnost === 'de') {
+          data.hlavni_barva = '#F99F1C';
+          data.sekundarni_podklad = '#FFF7ED';
+          data.sekundarni_okraj = '#F2D2A7';
+          data.kontakt_linka = '226 284 283';
+          data.kontakt_email = 'info@dobra-energie.eu';
+          data.portal_url = 'https://zakaznici.dobra-energie.eu/';
+          data.portal_text = 'zakaznici.dobra-energie.eu';
+          data.web_url = 'https://www.dobra-energie.eu';
+          data.web_text = 'www.dobra-energie.eu';
+          data.dodavatel_blok = '<strong>Dobrá Energie s.r.o.</strong><br>Klimentská 1216/46, 110 00 Praha 1<br>IČ 24240834 &nbsp;|&nbsp; DIČ CZ24240834<br>Městský soud v Praze, oddíl B, složka 10233<br>www.dobra-energie.eu &nbsp;•&nbsp; info@dobra-energie.eu &nbsp;•&nbsp; zákaznická linka 226 284 283';
+          data.legal_text = '<strong>Dobrá Energie s.r.o.</strong><br>Klimentská 1216/46, 110 00 Praha 1 &nbsp;|&nbsp; IČ 24240834 &nbsp;|&nbsp; DIČ CZ24240834<br>Městský soud v Praze, oddíl B, složka 10233 &nbsp;•&nbsp; <a href="https://www.dobra-energie.eu" target="_blank" style="color:#fff;text-decoration:none;">www.dobra-energie.eu</a>';
+          data.logo_svg = `<svg width="170" height="28" viewBox="0 0 170 28" fill="none" xmlns="http://www.w3.org/2000/svg"><text x="0" y="20" fill="#ffffff" font-size="19" font-weight="700" font-family="Trebuchet MS, Arial, sans-serif">Dobrá Energie</text></svg>`;
+          data.logo_svg_small = `<svg width="110" height="20" viewBox="0 0 110 20" fill="none" xmlns="http://www.w3.org/2000/svg"><text x="0" y="15" fill="#ffffff" font-size="13" font-weight="700" font-family="Trebuchet MS, Arial, sans-serif">Dobrá Energie</text></svg>`;
+        } else {
+          data.hlavni_barva = '#94C11F';
+          data.sekundarni_podklad = '#F8FAF5';
+          data.sekundarni_okraj = '#DCE5D4';
+          data.kontakt_linka = '255 707 099';
+          data.kontakt_email = 'info@epet.cz';
+          data.portal_url = 'https://zakaznici.epet.cz/';
+          data.portal_text = 'zakaznici.epet.cz';
+          data.web_url = 'https://www.epet.cz';
+          data.web_text = 'www.epet.cz';
+          data.dodavatel_blok = '<strong>epet energie, a.s.</strong><br>Klimentská 46, 110 00 Praha 1<br>IČ 27386643 &nbsp;|&nbsp; DIČ CZ27386643<br>Městský soud v Praze, oddíl B, vložka 10233<br>www.epet.cz &nbsp;•&nbsp; info@epet.cz &nbsp;•&nbsp; zákaznická linka 255 707 099';
+          data.legal_text = '<strong>epet energie, a.s.</strong><br>Klimentská 46, 110 00 Praha 1 &nbsp;|&nbsp; IČ 27386643 &nbsp;|&nbsp; DIČ CZ27386643<br>Městský soud v Praze, oddíl B, vložka 10233 &nbsp;•&nbsp; <a href="https://www.epet.cz" target="_blank" style="color:#fff;text-decoration:none;">www.epet.cz</a>';
+          data.logo_svg = `<svg width="110" height="40" viewBox="0 0 110 40" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M93.1529 27.8915L93.5183 27.894C93.5687 27.894 93.609 27.9346 93.6094 27.9841V33.5129C93.6094 33.5368 93.6003 33.5592 93.5822 33.5775C93.5652 33.5942 93.5423 33.6044 93.5176 33.6044L93.1474 33.6016C86.5767 33.5698 81.0754 28.9562 79.7665 22.8596H73.961C73.9558 22.8596 73.951 22.8596 73.9451 22.8582H66.4487C66.3979 22.8582 66.3569 22.8179 66.3569 22.7678V17.2701C66.3569 17.2206 66.3979 17.1797 66.4487 17.1797H74.1734C72.9703 14.178 70.0846 12.2458 66.7855 12.2458C62.4032 12.2458 58.8386 15.7547 58.8386 20.0681C58.8386 24.3757 62.398 27.886 66.773 27.893L67.1398 27.8937C67.1909 27.8937 67.2322 27.9333 67.2322 27.9837V33.5133C67.2322 33.5372 67.2228 33.5596 67.2055 33.5778C67.1881 33.5946 67.1644 33.6048 67.1398 33.6048L66.7723 33.6041C60.4481 33.5967 55.1119 29.361 53.5222 23.6236C51.9321 29.3669 46.59 33.6044 40.2589 33.6044C37.4205 33.6044 34.5959 32.7132 32.2838 31.0923V39.9099C32.2838 39.9594 32.2424 40 32.1913 40H26.6076C26.5579 40 26.5158 39.9594 26.5158 39.9099L26.5145 22.8596L13.3071 22.8582C13.2564 22.8582 13.2153 22.8179 13.2153 22.7678V17.2701C13.2153 17.2206 13.2564 17.1797 13.3071 17.1797H21.1358C19.9327 14.178 17.0473 12.2458 13.7483 12.2458C9.36563 12.2458 5.80133 15.7547 5.80133 20.0681C5.80133 24.3652 9.35242 27.8754 13.7166 27.8922L14.0837 27.894C14.1345 27.894 14.1748 27.9333 14.1748 27.9837V33.5133C14.1748 33.5375 14.1651 33.5599 14.1477 33.5775C14.1307 33.5949 14.1074 33.6044 14.0823 33.6044L13.7138 33.6027C6.15209 33.5845 0 27.513 0 20.0681C0 12.6044 6.16774 6.53437 13.7483 6.53437C20.0693 6.53437 25.4041 10.7563 27.0039 16.4854C28.6037 10.7563 33.9378 6.53437 40.2589 6.53437C46.5897 6.53437 51.9314 10.7694 53.5222 16.512C55.1126 10.7694 60.4547 6.53437 66.7855 6.53437C72.5291 6.53437 77.4586 10.0204 79.5117 14.956L79.5107 0.0904391C79.5107 0.077947 79.5131 0.0657972 79.518 0.054503C79.5225 0.0442356 79.5288 0.0346526 79.5371 0.0262675C79.5548 0.00983964 79.5781 0 79.6025 0H85.1862C85.2369 0 85.2779 0.0402997 85.2779 0.0904391V5.66455H90.966C90.9899 5.66455 91.0118 5.6737 91.0282 5.68851C91.0462 5.70502 91.0577 5.72855 91.0577 5.75456V11.2526C91.0577 11.3021 91.0167 11.3427 90.966 11.3427H85.2776V19.8264C85.2734 19.9094 85.27 19.9882 85.27 20.0681C85.27 24.348 88.8061 27.8569 93.1529 27.8915ZM32.312 20.0681C32.312 24.382 35.877 27.8937 40.2589 27.8937C44.6415 27.8937 48.2058 24.382 48.2058 20.0681C48.2058 15.7547 44.6415 12.2458 40.2589 12.2458C35.877 12.2458 32.312 15.7547 32.312 20.0681Z" fill="#ffffff" /><path d="M98.5319 28.1361C98.5319 25.0188 101.099 22.492 104.266 22.492C107.432 22.492 110 25.0188 110 28.1361C110 31.2545 107.432 33.7828 104.266 33.7828C101.099 33.7828 98.5319 31.2545 98.5319 28.1361Z" fill="#ffffff" /></svg>`;
+          data.logo_svg_small = data.logo_svg;
+        }
+
+        // status
+        const st = computeStatus(data);
+        data.status_text = st.text;
+        data.status_bg = st.bg;
+        data.status_color = st.color;
+
+        // id místa
+        data.typ_id_mista = 'EAN';
+        data.id_mista = (data.ean || '').trim();
+        data.ikona_id_mista = `
+          <path d="M1 3h1v10H1V3zm2 0h2v10H3V3zm3 0h1v10H6V3zm2 0h2v10H8V3zm3 0h1v10h-1V3zm2 0h2v10h-2V3z"/>
+        `.trim();
+
+        // technika
+        data.jistic = (jisticHidden.value || '').trim();
+        data.sazba = (data.sazba || '').trim();
+
+        previewState.textContent = 'živě';
+        const html = applyTemplate(TEMPLATE_HTML, data);
+        previewFrame.srcdoc = html;
+      }
+
+      /* Automatické zmenšení náhledu A4 tak, aby byly vidět všechny jeho okraje.
+         Do obsahu dokumentu ani do PDF exportu nijak nezasahujeme. */
+      const previewBody = document.querySelector('.preview-body');
+      const previewBaseWidth = 850;
+      let previewDocumentHeight = 1190;
+      let previewResizeTimer = 0;
+
+      function fitFullPagePreview(){
+        if (!previewBody || !previewFrame) return;
+        const availableWidth = Math.max(1, previewBody.clientWidth - 24);
+        const availableHeight = Math.max(1, previewBody.clientHeight - 24);
+        // Jediné měřítko pro obě osy; nikdy proto nevzniká horizontální ani vertikální posuvník.
+        const scale = Math.min(1, availableWidth / previewBaseWidth, availableHeight / previewDocumentHeight);
+        const scaledWidth = previewBaseWidth * scale;
+        const scaledHeight = previewDocumentHeight * scale;
+        const left = Math.max(0, (previewBody.clientWidth - scaledWidth) / 2);
+        const top = Math.max(0, (previewBody.clientHeight - scaledHeight) / 2);
+        previewFrame.style.width = previewBaseWidth + 'px';
+        previewFrame.style.height = previewDocumentHeight + 'px';
+        previewFrame.style.transform = 'translate(' + left.toFixed(2) + 'px, ' + top.toFixed(2) + 'px) scale(' + scale.toFixed(5) + ')';
+        previewState.textContent = 'živě · ' + Math.round(scale * 100) + ' %';
+      }
+
+      previewFrame.addEventListener('load', () => {
+        try {
+          // Šířka se drží na standardní hodnotě, aby se text v A4 dynamicky nepřelamoval.
+          // Výšku odvozujeme z reálného obsahu i při pozdějším vyplnění dlouhých údajů.
+          const doc = previewFrame.contentDocument;
+          if (doc && doc.documentElement) {
+            previewFrame.style.width = previewBaseWidth + 'px';
+            previewFrame.style.height = '1px';
+            doc.documentElement.style.overflow = 'hidden';
+            doc.body.style.overflow = 'hidden';
+            const measured = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight);
+            previewDocumentHeight = Math.max(1, Math.ceil(measured + 2));
+          }
+        } catch (err) {
+          // Fallback pro prohlížeče s omezeným přístupem k iframe.
+          previewDocumentHeight = 1190;
+        }
+        fitFullPagePreview();
+      });
+
+      if (window.ResizeObserver) {
+        new ResizeObserver(() => fitFullPagePreview()).observe(previewBody);
+      } else {
+        window.addEventListener('resize', fitFullPagePreview);
+      }
+      window.addEventListener('orientationchange', () => {
+        clearTimeout(previewResizeTimer);
+        previewResizeTimer = setTimeout(fitFullPagePreview, 100);
+      });
+      fitFullPagePreview();
+
+      form.addEventListener('input', () => debouncePreview(updatePreview, 120));
+      form.addEventListener('change', () => debouncePreview(updatePreview, 0));
+      btnRefreshPreview.addEventListener('click', updatePreview);
+
+      /* =========================================================
+         INIT wizard
+         ========================================================= */
+      buildStepper();
+      gotoStep(0, true);
+      updatePreview();
+
+      /* =========================================================
+         SUBMIT
+         ========================================================= */
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        if (!form.checkValidity()) {
+          form.classList.add('was-validated');
+          result.innerHTML = '<div class="alert alert-warning">Zkontrolujte prosím zvýrazněná pole.</div>';
+          return;
+        }
+
+        // jistič musí být dopočítaný
+        updateJistic();
+        if (!jisticHidden.value) {
+          result.innerHTML = '<div class="alert alert-warning">Vyberte prosím počet fází a hodnotu A pro hlavní jistič.</div>';
+          gotoStep(6, true);
+          return;
+        }
+
+        toggleLoader(true);
+        result.innerHTML = '<p class="text-muted">Zpracovávám…</p>';
+
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 45000);
+
+        try {
+          pscInputs.forEach(el => formatPsc(el));
+
+          const formData = new FormData(form);
+          formData.set('jistic', jisticHidden.value);
+
+          ['datum_narozeni', 'zahajeni_dodavek', 'prolongace'].forEach((key) => {
+            const iso = formData.get(key) || '';
+            formData.set(`${key}_iso`, iso);
+            formData.set(key, fmtCz(iso));
+          });
+
+          // Určení správného URL endpointu na základě vybrané společnosti
+          const spolecnost = document.querySelector('input[name="spolecnost"]:checked').value;
+          const ENDPOINT = spolecnost === 'de' 
+            ? 'https://script.google.com/macros/s/AKfycbzc3j_BBYCx4zGnA0zlc1JZt0OCAfuhmZlsUYGYlqjs21oKxi9t_aP0WaFWCndwo8MZ/exec'
+            : 'https://script.google.com/macros/s/AKfycbzbo7LD3GRU_PstnUufThX0kshq-IlmBSz-vwp22RMvZXRMoxV0-Y3P2GQZDTT_klnwIQ/exec';
+
+          const res = await fetch(ENDPOINT, { method: 'POST', body: formData, signal: controller.signal });
+          clearTimeout(timeout);
+
+          if (!res.ok) throw new Error(`Server vrátil ${res.status}`);
+          const data = await res.json();
+
+          if (!data || data.status !== 'success' || !data.url) {
+            throw new Error(data && data.message ? data.message : 'Neznámá chyba při generování.');
+          }
+
+          const url = new URL(data.url, window.location.origin);
+          result.innerHTML = `
+            <div class="alert alert-success mb-3"><strong>Dokument byl úspěšně vygenerován.</strong></div>
+            <a href="${url.href}" target="_blank" rel="noopener" class="btn btn-success">Stáhnout PDF</a>
+          `;
+        } catch (err) {
+          const msg = err.name === 'AbortError' ? 'Vypršel časový limit požadavku.' : (err.message || String(err));
+          result.innerHTML = `<div class="alert alert-danger"><strong>Chyba:</strong> ${msg}</div>`;
+        } finally {
+          toggleLoader(false);
+        }
+      });
+
+    })();
+  </script>
+  <script defer src="../../../assets/js/ruian.js?v=20261211"></script>
+</body>
+</html>

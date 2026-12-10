@@ -1,0 +1,1075 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rekapitulace smlouvy – PLYN (firma)</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet"/>
+
+  <style>
+    :root{
+      --gas-purple: #BD86F3;
+      --gas-purple-600: #A66DE6;
+      --gas-purple-700: #8E57D6;
+      --gas-purple-100: #F6EEFF;
+      --card-border: #e6e6e6;
+      --muted: #6c757d;
+      --ring: rgba(189,134,243,.25);
+      --ink: #2a2a2a;
+    }
+
+    body { background:#ffffff; color:var(--ink); }
+    h1{ font-weight:800; letter-spacing:.2px; color:#4b4b4b; }
+    .text-muted{ color: var(--muted) !important; }
+
+    /* --- IKONY U POLÍ --- */
+    .has-icon{ position:relative; }
+    .has-icon .form-icon{
+      position:absolute; left:.75rem; top:50%; transform:translateY(-50%);
+      font-size:1rem; color:#8b8b8b; pointer-events:none; opacity:.95;
+    }
+    .has-icon .form-control,
+    .has-icon .form-select{ padding-left:2.25rem; }
+    .has-icon.align-start .form-icon{ top:.9rem; transform:none; }
+
+    /* ====== KARTY PRO VÝBĚR SPOLEČNOSTI ====== */
+    .company-select-wrapper { display: flex; gap: 1rem; margin-bottom: 1.5rem; }
+    .company-card-label { flex: 1; cursor: pointer; margin: 0; }
+    .company-card-label input[type="radio"] { display: none; }
+    .company-card {
+      border: 2px solid var(--card-border); border-radius: .75rem;
+      padding: 1.25rem 1rem; text-align: center; transition: all 0.2s ease;
+      background: #fff; position: relative; height: 100%;
+    }
+    .company-card:hover { border-color: #d1d5db; }
+    .company-card .check-icon {
+      position: absolute; top: 12px; right: 14px;
+      font-size: 1.2rem; opacity: 0; transition: opacity 0.2s;
+    }
+    
+    /* EPET (Fialová pro Plyn) */
+    #spol_epet:checked + .company-card { border-color: #BD86F3; background: #faf5ff; }
+    #spol_epet:checked + .company-card .check-icon { opacity: 1; color: #BD86F3; }
+    #spol_epet:checked + .company-card h5 { color: #8E57D6; font-weight: 700; }
+
+    /* Dobrá Energie (Oranžová) */
+    #spol_de:checked + .company-card { border-color: #F99F1C; background: #fffaf4; }
+    #spol_de:checked + .company-card .check-icon { opacity: 1; color: #F99F1C; }
+    #spol_de:checked + .company-card h5 { color: #a1640c; font-weight: 700; }
+
+    /* Karta aplikace */
+    .app-card{
+      border:1px solid var(--card-border);
+      border-radius:16px;
+      box-shadow:0 6px 18px rgba(18,38,63,.04);
+      overflow:hidden;
+      position:relative;
+      background:#fff;
+    }
+    .app-card::before{
+      content:""; position:absolute; left:0; top:0; bottom:0; width:4px;
+      background: linear-gradient(180deg, var(--gas-purple) 0%, var(--gas-purple-600) 100%);
+      opacity:.28;
+    }
+    .app-card .card-header{
+      background: linear-gradient(180deg,#fff 0%, #fbf8ff 100%);
+      font-weight:700; color:#1f2d3d; position:relative;
+      padding-left:3.25rem; min-height:56px; display:flex; align-items:center;
+    }
+    .app-card .card-header .hdr-icon{
+      position:absolute; left:1rem; top:50%; transform:translateY(-50%);
+      width:28px; height:28px; border-radius:8px; background: var(--gas-purple-100);
+      display:grid; place-items:center; color:var(--gas-purple-700);
+      box-shadow: inset 0 0 0 1px rgba(189,134,243,.35); font-size:1rem;
+    }
+    .app-card .card-body{ padding-top:1.25rem; padding-bottom:1.25rem; }
+
+    .form-hint { font-size: .8125rem; color: var(--muted); margin-top: 0.25rem;}
+    .required::after { content: ' *'; color: #dc3545; }
+
+    .form-control, .form-select{ border-color:#dfe3e8; border-radius:10px; }
+    .form-control:focus, .form-select:focus{
+      border-color: var(--gas-purple);
+      box-shadow: 0 0 0 .25rem var(--ring);
+    }
+    ::placeholder{ color:#9aa3ad; }
+
+    /* Tlačítko v barvě plynu */
+    .btn-primary{
+      --bs-btn-bg: var(--gas-purple);
+      --bs-btn-border-color: var(--gas-purple);
+      --bs-btn-hover-bg: var(--gas-purple-600);
+      --bs-btn-hover-border-color: var(--gas-purple-600);
+      --bs-btn-active-bg: var(--gas-purple-700);
+      --bs-btn-active-border-color: var(--gas-purple-700);
+      --bs-btn-disabled-bg: #e6d4fd;
+      --bs-btn-disabled-border-color: #e6d4fd;
+      font-weight:700; border-radius:12px;
+    }
+
+    /* Wizard – jen jeden krok viditelný */
+    .wizard-step{ display:none; }
+    .wizard-step.active{ display:block; }
+
+    /* Stepper header */
+    .stepper{
+      display:flex;
+      flex-wrap:wrap;
+      gap:.5rem;
+      margin-bottom: .75rem;
+    }
+    .step-chip{
+      border:1px solid #ececf1;
+      border-radius: 999px;
+      padding:.35rem .7rem;
+      font-size:.85rem;
+      font-weight:700;
+      color:#334155;
+      background:#fff;
+      display:flex;
+      align-items:center;
+      gap:.5rem;
+      cursor:pointer;
+      user-select:none;
+    }
+    .step-chip .dot{
+      width:10px; height:10px; border-radius:50%;
+      background:#cbd5e1;
+    }
+    .step-chip.active{
+      border-color: rgba(189,134,243,.35);
+      box-shadow: 0 0 0 .2rem rgba(189,134,243,.12);
+    }
+    .step-chip.active .dot{ background: var(--gas-purple-700); }
+    .step-chip.done .dot{ background: #16a34a; }
+    .step-chip.locked{ opacity:.55; cursor:not-allowed; }
+
+    /* ACTION BAR uvnitř levého sloupce */
+    .wizard-actions{
+      position: sticky;
+      bottom: 12px;
+      z-index: 5;
+      background: #fff;
+      border:1px solid #ececf1;
+      border-radius:16px;
+      box-shadow: 0 -6px 24px rgba(18,38,63,.06);
+      padding: .9rem 1rem;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap: .75rem;
+    }
+    .wizard-actions .left-note{
+      font-size:.85rem;
+      color: var(--muted);
+    }
+
+    /* Full-page loader */
+    #pageLoader { position: fixed; inset: 0; z-index: 2000; display: none; }
+    #pageLoader.show { display: block; }
+    #pageLoader .backdrop { position: absolute; inset: 0; background: rgba(255,255,255,.85); backdrop-filter: blur(2px); }
+    #pageLoader .content { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); text-align: center; }
+    .spinner-border{ color: var(--gas-purple); }
+
+    .was-validated .form-control:invalid, .form-control.is-invalid,
+    .was-validated .form-select:invalid, .form-select.is-invalid{ border-color:#e67a86; box-shadow:none; }
+
+    /* === LAYOUT: FORM vlevo, PREVIEW vpravo === */
+    .layout-shell{
+      display: grid;
+      /* ROZŠÍŘENO PRO VÍCE MÍSTA */
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    @media (max-width: 992px){
+      .layout-shell{ grid-template-columns: 1fr; }
+    }
+
+    /* === PREVIEW PANEL === */
+    .preview-card{
+      border:1px solid var(--card-border);
+      border-radius:16px;
+      box-shadow:0 6px 18px rgba(18,38,63,.04);
+      overflow:hidden;
+      position: sticky;
+      top: 16px;
+      background:#fff;
+    }
+    .preview-head{
+      padding: .85rem 1rem;
+      background: linear-gradient(180deg,#fff 0%, #fbf8ff 100%);
+      border-bottom: 1px solid #ececf1;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:.75rem;
+    }
+    .preview-title{
+      display:flex;
+      align-items:center;
+      gap:.5rem;
+      font-weight:800;
+      color:#1f2d3d;
+    }
+    .preview-title i{
+      width:28px; height:28px; border-radius:8px;
+      background: var(--gas-purple-100);
+      display:grid; place-items:center;
+      color:var(--gas-purple-700);
+      box-shadow: inset 0 0 0 1px rgba(189,134,243,.35);
+      font-size:1rem;
+    }
+    .preview-body{
+      height: clamp(480px, calc(100vh - 170px), 980px);
+      min-height: 0;
+      overflow: hidden;
+      background: #f1f4f6;
+    }
+    .preview-iframe{
+      width:100%;
+      height:100%;
+      border:0;
+      display:block;
+      background:#f1f4f6;
+      overflow:hidden;
+    }
+    .preview-badge{
+      font-size:.75rem;
+      padding:.25rem .5rem;
+      border-radius:999px;
+      background: rgba(189,134,243,.12);
+      color: var(--gas-purple-700);
+      border: 1px solid rgba(189,134,243,.25);
+      font-weight:700;
+    }
+
+    @media (max-width: 576px){
+      .app-card .card-header{ padding-left:3rem; }
+      .preview-body{ height: 520px; }
+      .wizard-actions{ padding:.75rem 1rem; }
+      .wizard-actions .left-note{ display:none; }
+    }
+  </style>
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="stylesheet" href="../assets/theme.css?v=20261211">
+</head>
+
+<body data-rekap-commodity="plyn">
+  <div class="container-fluid px-4 py-4" style="max-width: 1400px;">
+    <a class="rekap-back" href="../"><i class="bi bi-arrow-left"></i> Přehled rekapitulací</a>
+    <header class="rekap-hero"><div class="rekap-hero-icon"><i class="bi bi-fire"></i></div><div><div class="rekap-kicker">Rekapitulace smlouvy · Firma</div><h1>Rekapitulace smlouvy – PLYN (Firma)</h1><p>Údaje o smlouvě, zákazníkovi a odběrném místě</p></div></header>
+
+    <div class="wizard-info alert alert-success d-flex align-items-start gap-3 p-3 mb-4"
+         style="border-left: 6px solid var(--gas-purple); background: #f7f0ff;">
+      <i class="bi bi-lightbulb" style="font-size: 1.7rem; color: var(--gas-purple-700);"></i>
+      <div>
+        <div class="fw-bold" style="font-size:1.05rem;">
+          Jak tento formulář funguje?
+        </div>
+        <div class="small mt-1" style="color:#3e3a45;">
+          Vyplňte formulář po jednotlivých krocích – další sekce se zpřístupní po kliknutí na <strong>Pokračovat</strong>.
+          Napravo okamžitě vidíte aktuální podobu dokumentu.
+          Stav smlouvy <strong>(AKTIVNÍ/UKONČENO)</strong> se vypočítá dynamicky podle zadané prolongace.
+        </div>
+      </div>
+    </div>
+
+    <div class="layout-shell">
+
+      <div>
+        <div class="stepper" id="stepper"></div>
+
+        <form data-rekap id="rekapPlynFirmaForm" class="needs-validation" novalidate>
+
+          <div class="wizard-step active" data-step="0" data-title="Společnost">
+            <div class="card app-card">
+              <div class="card-header">
+                <span class="hdr-icon"><i class="bi bi-buildings"></i></span>
+                Společnost
+              </div>
+              <div class="card-body row g-3">
+                
+                <div class="col-12">
+                  <label class="form-label fw-bold mb-2">Vyberte společnost</label>
+                  <div class="company-select-wrapper mb-2">
+                    <label class="company-card-label">
+                      <input type="radio" name="spolecnost" id="spol_epet" value="epet" checked class="input-sync">
+                      <div class="company-card shadow-sm">
+                        <i class="bi bi-check-circle-fill check-icon"></i>
+                        <div class="rekap-company-logo"><img src="../../korespondence/assets/epet.png" alt=""></div>
+                        <h5 class="mb-0">EPET</h5>
+                      </div>
+                    </label>
+                    <label class="company-card-label">
+                      <input type="radio" name="spolecnost" id="spol_de" value="de" class="input-sync">
+                      <div class="company-card shadow-sm">
+                        <i class="bi bi-check-circle-fill check-icon"></i>
+                        <div class="rekap-company-logo"><img src="../../korespondence/assets/de.png" alt=""></div>
+                        <h5 class="mb-0">Dobrá Energie</h5>
+                      </div>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label required">Číslo smlouvy</label>
+                  <div class="has-icon">
+                    <i class="bi bi-file-earmark-text form-icon"></i>
+                    <input class="form-control input-sync" name="cislo_smlouvy" placeholder="např. 2025/012345" required>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label required">Číslo obchodního partnera</label>
+                  <div class="has-icon">
+                    <i class="bi bi-people form-icon"></i>
+                    <input class="form-control input-sync" name="cislo_partnera" placeholder="např. 21017803" required>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label required">Název společnosti</label>
+                  <div class="has-icon">
+                    <i class="bi bi-building form-icon"></i>
+                    <input class="form-control input-sync" name="Nazev" autocomplete="organization" required>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label required">IČO</label>
+                  <div class="has-icon">
+                    <i class="bi bi-upc form-icon"></i>
+                    <input class="form-control input-sync" name="ICO" inputmode="numeric" pattern="\d{8}" placeholder="8 číslic" required>
+                  </div>
+                  <div class="form-hint">Přesně 8 číslic.</div>
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label required">Ulice sídla</label>
+                  <div class="has-icon">
+                    <i class="bi bi-geo form-icon"></i>
+                    <input class="form-control input-sync" name="ulice_sidlo" autocomplete="address-line1" required>
+                  </div>
+                </div>
+
+                <div class="col-md-3">
+                  <label class="form-label required">č. p.</label>
+                  <input class="form-control input-sync" name="cp" required>
+                </div>
+
+                <div class="col-md-3">
+                  <label class="form-label">č. o.</label>
+                  <input class="form-control input-sync" name="co">
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label required">Město</label>
+                  <div class="has-icon">
+                    <i class="bi bi-geo-alt form-icon"></i>
+                    <input class="form-control input-sync" name="mesto_sidlo" autocomplete="address-level2" required>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label required">PSČ</label>
+                  <div class="has-icon">
+                    <i class="bi bi-mailbox form-icon"></i>
+                    <input class="form-control input-sync" name="psc_sidlo" inputmode="numeric" pattern="\d{3}\s\d{2}" maxlength="6" placeholder="541 01" required>
+                  </div>
+                  <div class="form-hint">Formát: 123 45</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="wizard-step" data-step="1" data-title="Kontakt">
+            <div class="card app-card">
+              <div class="card-header">
+                <span class="hdr-icon"><i class="bi bi-envelope-paper"></i></span>
+                Kontakt
+              </div>
+              <div class="card-body row g-3">
+                <div class="col-12">
+                  <label class="form-label required">E-mail</label>
+                  <div class="has-icon">
+                    <i class="bi bi-envelope form-icon"></i>
+                    <input class="form-control input-sync" type="email" name="email" autocomplete="email" required>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <label class="form-label required">Telefon</label>
+                  <div class="has-icon">
+                    <i class="bi bi-telephone form-icon"></i>
+                    <input class="form-control input-sync" type="tel" name="telefon" autocomplete="tel" required>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="wizard-step" data-step="2" data-title="Platby">
+            <div class="card app-card">
+              <div class="card-header">
+                <span class="hdr-icon"><i class="bi bi-cash-coin"></i></span>
+                Platební podmínky
+              </div>
+              <div class="card-body row g-3">
+                <div class="col-12">
+                  <label class="form-label required">Způsob zasílání dokladů</label>
+                  <div class="has-icon">
+                    <i class="bi bi-send form-icon"></i>
+                    <select class="form-select input-sync" name="zpusob_odesilani" required>
+                      <option value="" selected disabled>Vyberte…</option>
+                      <option>Poštou</option>
+                      <option>Elektronicky</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label required">Platby – faktury</label>
+                  <div class="has-icon">
+                    <i class="bi bi-cash-stack form-icon"></i>
+                    <select class="form-select input-sync" name="platby_faktury" required>
+                      <option value="" selected disabled>Vyberte…</option>
+                      <option>SIPO</option>
+                      <option>Převodem</option>
+                      <option>Složenkou</option>
+                      <option>Inkaso</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label required">Platby – zálohy</label>
+                  <div class="has-icon">
+                    <i class="bi bi-wallet2 form-icon"></i>
+                    <select class="form-select input-sync" name="platby_zalohy" required>
+                      <option value="" selected disabled>Vyberte…</option>
+                      <option>SIPO</option>
+                      <option>Převodem</option>
+                      <option>Složenkou</option>
+                      <option>Inkaso</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <label class="form-label required">Číslo účtu</label>
+                  <div class="has-icon">
+                    <i class="bi bi-bank form-icon"></i>
+                    <input class="form-control input-sync" name="cislo_uctu" placeholder="např. 123456789/0100 nebo CZ65 0800 …" required>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="wizard-step" data-step="3" data-title="Termíny">
+            <div class="card app-card">
+              <div class="card-header">
+                <span class="hdr-icon"><i class="bi bi-calendar2-event"></i></span>
+                Termíny
+              </div>
+              <div class="card-body row g-3">
+                <div class="col-md-6">
+                  <label class="form-label required">Zahájení dodávek</label>
+                  <div class="has-icon">
+                    <i class="bi bi-calendar-plus form-icon"></i>
+                    <input class="form-control input-sync" type="date" name="zahajeni_dodavek" required>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label required">Prolongace</label>
+                  <div class="has-icon">
+                    <i class="bi bi-calendar-check form-icon"></i>
+                    <input class="form-control input-sync" type="date" name="prolongace" required>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="wizard-step" data-step="4" data-title="OM">
+            <div class="card app-card">
+              <div class="card-header">
+                <span class="hdr-icon"><i class="bi bi-geo-alt"></i></span>
+                Odběrné místo
+              </div>
+              <div class="card-body row g-3">
+                <div class="col-12">
+                  <label class="form-label required">EIC</label>
+                  <div class="has-icon">
+                    <i class="bi bi-upc-scan form-icon"></i>
+                    <input class="form-control input-sync" name="eic" inputmode="text" minlength="16" maxlength="16" placeholder="16 znaků" required>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <label class="form-label required">Ulice OM (včetně č. p.)</label>
+                  <div class="has-icon">
+                    <i class="bi bi-geo form-icon"></i>
+                    <input class="form-control input-sync" name="ulice_odber" autocomplete="address-line1" required>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label required">Město</label>
+                  <div class="has-icon">
+                    <i class="bi bi-geo-alt form-icon"></i>
+                    <input class="form-control input-sync" name="mesto_odber" autocomplete="address-level2" required>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label required">PSČ</label>
+                  <div class="has-icon">
+                    <i class="bi bi-mailbox form-icon"></i>
+                    <input class="form-control input-sync" name="psc_odber" inputmode="numeric" pattern="\d{3}\s\d{2}" maxlength="6" placeholder="541 01" required>
+                  </div>
+                  <div class="form-hint">Formát: 123 45</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="wizard-actions mt-3">
+            <div class="left-note" id="stepHint">Krok 1 z 5</div>
+
+            <div class="d-flex align-items-center gap-2">
+              <button type="button" class="btn btn-outline-secondary" id="btnPrev">
+                <i class="bi bi-chevron-left me-1"></i>Zpět
+              </button>
+
+              <button type="button" class="btn btn-primary" id="btnNext">
+                Pokračovat <i class="bi bi-chevron-right ms-1"></i>
+              </button>
+
+              <button id="submitBtn" class="btn btn-success d-none" type="submit">
+                <span class="spinner-border spinner-border-sm me-2 d-none" id="btnSpinner" aria-hidden="true"></span>
+                Vytvořit PDF
+              </button>
+            </div>
+          </div>
+
+        </form>
+
+        <div id="vysledek" class="mt-3"></div>
+      </div>
+
+      <aside class="preview-card">
+        <div class="preview-head">
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <div class="preview-title">
+              <i class="bi bi-eye"></i>
+              Náhled dokumentu
+            </div>
+            <span class="preview-badge" id="previewState">živě</span><span class="preview-badge" id="previewScale">A4</span>
+          </div>
+
+          <div class="d-flex align-items-center gap-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="btnRefreshPreview">
+              <i class="bi bi-arrow-clockwise me-1"></i>Obnovit
+            </button>
+          </div>
+        </div>
+
+        <div class="preview-body">
+          <iframe class="preview-iframe" id="previewFrame" title="Náhled šablony"></iframe>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+
+  <div id="pageLoader" aria-hidden="true">
+    <div class="backdrop"></div>
+    <div class="content">
+      <div class="spinner-border" role="status" aria-label="Načítání"></div>
+      <div class="mt-3 fw-semibold">Vytvářím PDF…</div>
+      <div class="small text-muted">Chvilinku strpení.</div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  const form = document.getElementById('rekapPlynFirmaForm');
+  const result = document.getElementById('vysledek');
+  const loader = document.getElementById('pageLoader');
+  const btnSubmit = document.getElementById('submitBtn');
+  const btnSpinner = document.getElementById('btnSpinner');
+
+  // PREVIEW elements
+  const previewFrame = document.getElementById('previewFrame');
+  const previewState = document.getElementById('previewState');
+  const btnRefreshPreview = document.getElementById('btnRefreshPreview');
+
+  // Wizard elements
+  const steps = Array.from(document.querySelectorAll('.wizard-step'));
+  const stepperEl = document.getElementById('stepper');
+  const btnPrev = document.getElementById('btnPrev');
+  const btnNext = document.getElementById('btnNext');
+  const stepHint = document.getElementById('stepHint');
+
+  let currentStep = 0;
+
+  function sectionIsValid(stepEl) {
+    const requiredFields = stepEl.querySelectorAll('input[required], select[required], textarea[required]');
+    if (!requiredFields.length) return true;
+
+    return Array.from(requiredFields).every(field => {
+      const v = (field.value || '').toString().trim();
+      if (!v) return false;
+      return field.checkValidity();
+    });
+  }
+
+  function markTouched(stepEl){
+    form.classList.add('was-validated');
+    const fields = stepEl.querySelectorAll('input,select,textarea');
+    fields.forEach(f => f.dispatchEvent(new Event('input', { bubbles:true })));
+  }
+
+  function gotoStep(idx, force=false){
+    idx = Math.max(0, Math.min(idx, steps.length - 1));
+
+    if (!force && idx > currentStep) {
+      const curEl = steps[currentStep];
+      if (!sectionIsValid(curEl)) {
+        markTouched(curEl);
+        return;
+      }
+    }
+
+    steps.forEach(s => s.classList.remove('active'));
+    steps[idx].classList.add('active');
+    currentStep = idx;
+
+    steps[idx].scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    refreshStepperUI();
+    refreshNavButtons();
+  }
+
+  function refreshNavButtons(){
+    btnPrev.disabled = currentStep === 0;
+
+    const last = currentStep === steps.length - 1;
+    btnNext.classList.toggle('d-none', last);
+    btnSubmit.classList.toggle('d-none', !last);
+
+    if (last){
+      btnSubmit.disabled = !sectionIsValid(steps[currentStep]);
+    } else {
+      btnNext.disabled = !sectionIsValid(steps[currentStep]);
+    }
+
+    stepHint.textContent = `Krok ${currentStep+1} z ${steps.length}`;
+  }
+
+  function buildStepper(){
+    stepperEl.innerHTML = '';
+    steps.forEach((stepEl, i) => {
+      const title = stepEl.getAttribute('data-title') || `Krok ${i+1}`;
+      const chip = document.createElement('div');
+      chip.className = 'step-chip locked';
+      chip.dataset.step = String(i);
+      chip.innerHTML = `<span class="dot"></span><span>${title}</span>`;
+
+      chip.addEventListener('click', () => {
+        const target = i;
+
+        if (target <= currentStep) return gotoStep(target, true);
+
+        for (let k=0; k<target; k++){
+          if (!sectionIsValid(steps[k])) {
+            gotoStep(k, true);
+            markTouched(steps[k]);
+            return;
+          }
+        }
+        gotoStep(target, true);
+      });
+
+      stepperEl.appendChild(chip);
+    });
+
+    refreshStepperUI();
+  }
+
+  function refreshStepperUI(){
+    const chips = Array.from(stepperEl.querySelectorAll('.step-chip'));
+
+    chips.forEach((chip, i) => {
+      chip.classList.remove('active','done','locked');
+
+      if (i === currentStep) chip.classList.add('active');
+
+      const valid = sectionIsValid(steps[i]);
+      if (valid && i < currentStep) chip.classList.add('done');
+
+      let unlocked = (i <= currentStep);
+      if (!unlocked) {
+        unlocked = true;
+        for (let k=0; k<i; k++){
+          if (!sectionIsValid(steps[k])) { unlocked = false; break; }
+        }
+      }
+      if (!unlocked) chip.classList.add('locked');
+    });
+  }
+
+  btnPrev.addEventListener('click', () => gotoStep(currentStep - 1, true));
+  btnNext.addEventListener('click', () => gotoStep(currentStep + 1, false));
+
+  // Live Update Listeners pro Sync inputs
+  document.querySelectorAll('.input-sync').forEach(input => {
+    input.addEventListener('input', () => {
+      refreshStepperUI(); refreshNavButtons(); debouncePreview(updatePreview, 120);
+    });
+    input.addEventListener('change', () => {
+      refreshStepperUI(); refreshNavButtons(); debouncePreview(updatePreview, 0);
+    });
+  });
+
+  form.addEventListener('input', () => {
+    refreshStepperUI();
+    refreshNavButtons();
+  });
+  form.addEventListener('change', () => {
+    refreshStepperUI();
+    refreshNavButtons();
+  });
+
+  // PSČ autoformát (XXX XX)
+  const pscInputs = document.querySelectorAll('input[name="psc_sidlo"], input[name="psc_odber"]');
+  function formatPsc(el){
+    const raw = (el.value || '').replace(/\D/g, '').slice(0,5);
+    el.value = raw.length > 3 ? raw.slice(0,3) + ' ' + raw.slice(3) : raw;
+  }
+  pscInputs.forEach(el => {
+    el.addEventListener('input', () => formatPsc(el));
+    el.addEventListener('blur', () => formatPsc(el));
+    formatPsc(el);
+  });
+
+  function toggleLoader(show) {
+    loader.classList.toggle('show', !!show);
+    btnSubmit.disabled = !!show;
+    btnSpinner.classList.toggle('d-none', !show);
+    btnSubmit.innerHTML = show
+      ? '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Vytvářím PDF…'
+      : 'Vytvořit PDF';
+  }
+
+  // CZ formát pro datum
+  function fmtCz(iso){
+    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
+    const [y,m,d] = iso.split('-');
+    return `${d}.${m}.${y}`;
+  }
+
+  /* =========================================================
+     LIVE PREVIEW (iframe srcdoc) — DYNAMICKÝ TEMPLATE
+     ========================================================= */
+
+  const TEMPLATE_HTML = `<!doctype html><html lang="cs"><head><meta charset="utf-8"><style>
+:root{--accent:{{hlavni_barva}};--header:{{barva_hlavicky}};--pale:{{svetly_podklad}};--outline:{{barva_okraje}};--ink:#35383c;}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+html,body{margin:0;height:100%;width:100%;overflow:hidden;background:#f2f4f7;font-family:Georgia,"Times New Roman",serif;color:var(--ink);}
+.fit-holder{position:relative;flex:0 0 auto;width:794px;height:1123px;}
+.viewport{width:100vw;height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:5px;}
+.sheet{width:794px;height:1123px;position:absolute;left:0;top:0;background:#fff;box-shadow:0 7px 24px #1d27341b;padding:15px 17px 19px;display:flex;flex-direction:column;transform-origin:top left;overflow:hidden;}
+.topbar{height:64px;flex-shrink:0;background:var(--header);display:flex;align-items:center;justify-content:space-between;padding:9px 18px;color:#fff;}
+.brand-logo{height:45px;max-width:174px;width:auto;object-fit:contain;object-position:left center;}
+.topbar-label{text-align:right;white-space:nowrap;font-size:12px;line-height:1.3;color:#fff;}
+.topbar-label b{display:block;letter-spacing:.35px;}
+.topbar-label small{font-size:10px;letter-spacing:.55px;display:block;}
+.heading{padding:21px 0 9px;}
+.heading h1{font-size:22px;line-height:1.21;letter-spacing:.1px;margin:0;font-weight:800;}
+.heading h1 em{font-style:normal;color:var(--accent);}
+.heading p{margin:6px 0 0;color:#727575;font-size:11.5px;line-height:1.4;}
+.section{margin:0 0 15px;flex-shrink:0;}
+.bar{height:34px;background:var(--accent);color:#fff;display:flex;align-items:center;gap:11px;padding:0 12px;font-size:15px;font-weight:700;}
+.section-mark{border:1px solid #ffffff75;border-radius:50%;font-size:12px;display:inline-grid;place-items:center;height:22px;width:22px;color:#fff;}
+.section-content{margin-top:12px;}
+.supplier{border:1px solid var(--outline);background:var(--pale);min-height:62px;padding:10px 12px;line-height:1.35;font-size:10.4px;color:#6b6c6b;}
+.supplier b{font-size:13px;color:var(--accent);display:block;margin-bottom:3px;}
+.fgrid{display:grid;gap:0;grid-auto-flow:row;}
+.columns-1{grid-template-columns:1fr;}
+.columns-2{grid-template-columns:repeat(2,minmax(0,1fr));}
+.columns-3{grid-template-columns:1.1fr 2.2fr 1fr;}
+.field{background:var(--pale);border:1px solid var(--outline);margin:0 -1px -1px 0;padding:7px 9px 5px;min-height:43px;min-width:0;overflow-wrap:anywhere;}
+.field .value{font-size:12.5px;font-weight:700;line-height:1.25;min-height:16px;color:#4b4b4b;}
+.field .caption{font-size:9px;line-height:1.15;text-transform:uppercase;letter-spacing:.1px;color:#676b6f;}
+.minor-heading{margin:0 0 7px;font-weight:700;font-size:11px;color:var(--accent);letter-spacing:.2px;}
+.address-grid{display:grid;grid-template-columns:2.2fr .65fr .65fr 1.9fr 1.15fr;margin:0 0 17px;}
+.address-grid .field{min-height:39px;}
+.footer{margin-top:auto;flex-shrink:0;}
+.footer-divider{height:2px;background:var(--accent);margin-bottom:8px;}
+.footer-three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center;font-size:9.5px;color:#5c6266;}
+.footer-three b{font-size:9.5px;display:block;font-weight:700;}
+.footer-three span{display:block;font-size:8.5px;}
+.legal{margin:8px 0 0;text-align:center;font-size:8px;color:#8b8f93;}
+@media print{html,body{height:auto;overflow:visible;background:#fff}.viewport{width:794px;height:1123px;padding:0}.fit-holder{width:794px!important;height:1123px!important}.sheet{transform:none!important;box-shadow:none}}
+</style></head><body><div class="viewport"><div id="fit-holder" class="fit-holder"><div class="sheet" id="a4-sheet"><div class="topbar"><img class="brand-logo" src="{{brand_logo}}" alt="Logo dodavatele"><div class="topbar-label"><b>REKAPITULACE SMLOUVY</b><small>PLYN · FIRMA</small></div></div><div class="heading"><h1>REKAPITULACE SMLOUVY O SDRUŽENÝCH<br><em>SLUŽBÁCH DODÁVKY PLYNU</em></h1><p>Přehled smluvních, kontaktních a platebních údajů pro firemního zákazníka.</p></div><section class="section"><div class="bar"><span class="section-mark">●</span>Dodavatel</div><div class="section-content"><div class="supplier"><b>{{dodavatel_nazev}}</b><div>{{dodavatel_adresa}} &nbsp;|&nbsp; IČ {{dodavatel_ic}} &nbsp;|&nbsp; DIČ {{dodavatel_dic}} &nbsp;|&nbsp; {{dodavatel_rejstrik}}</div><div>{{dodavatel_web}} &nbsp;•&nbsp; {{kontakt_email}} &nbsp;•&nbsp; zákaznická linka {{kontakt_linka}}</div></div></div></section><section class="section"><div class="bar"><span class="section-mark">●</span>Zákazník</div><div class="section-content"><div class="fgrid columns-1"><div class="field "><div class="value">{{Nazev}}</div><div class="caption">NÁZEV SPOLEČNOSTI</div></div></div><div class="fgrid columns-3"><div class="field "><div class="value">{{telefon}}</div><div class="caption">TELEFON</div></div><div class="field "><div class="value">{{email}}</div><div class="caption">E-MAIL</div></div><div class="field "><div class="value">{{ICO}}</div><div class="caption">IČO</div></div></div></div></section><div class="minor-heading">ADRESA SÍDLA SPOLEČNOSTI</div><div class="address-grid"><div class="field "><div class="value">{{ulice_sidlo_samostatne}}</div><div class="caption">ULICE</div></div><div class="field "><div class="value">{{cp}}</div><div class="caption">Č.P.</div></div><div class="field "><div class="value">{{co}}</div><div class="caption">Č.O.</div></div><div class="field "><div class="value">{{mesto_sidlo}}</div><div class="caption">OBEC</div></div><div class="field "><div class="value">{{psc_sidlo}}</div><div class="caption">PSČ</div></div></div><section class="section"><div class="bar"><span class="section-mark">●</span>Informace o smlouvě</div><div class="section-content"><div class="fgrid columns-2"><div class="field "><div class="value">{{cislo_smlouvy}}</div><div class="caption">ČÍSLO SMLOUVY</div></div><div class="field "><div class="value">{{cislo_partnera}}</div><div class="caption">ČÍSLO OBCHODNÍHO PARTNERA</div></div><div class="field "><div class="value">{{zahajeni_dodavek}}</div><div class="caption">TERMÍN ZAHÁJENÍ DODÁVEK</div></div><div class="field "><div class="value">{{prolongace}}</div><div class="caption">DATUM PROLONGACE SMLOUVY</div></div></div></div></section><section class="section"><div class="bar"><span class="section-mark">●</span>Platební podmínky a způsob provádění plateb</div><div class="section-content"><div class="fgrid columns-2"><div class="field "><div class="value">{{zpusob_odesilani}}</div><div class="caption">ZPŮSOB ODESÍLÁNÍ FAKTUR A PŘEDPISU ZÁLOH</div></div><div class="field "><div class="value">{{platby_faktury}}</div><div class="caption">FAKTURY</div></div><div class="field "><div class="value">{{platby_zalohy}}</div><div class="caption">ZÁLOHY</div></div><div class="field "><div class="value">{{cislo_uctu}}</div><div class="caption">ČÍSLO ÚČTU ZÁKAZNÍKA</div></div></div></div></section><section class="section"><div class="bar"><span class="section-mark">●</span>Údaje o odběrném místě</div><div class="section-content"><div class="fgrid columns-2"><div class="field"><div class="value">{{eic}}</div><div class="caption">EIC</div></div><div class="field"><div class="value">{{psc_odber}}</div><div class="caption">PSČ</div></div><div class="field"><div class="value">{{ulice_odber}}</div><div class="caption">ULICE</div></div><div class="field"><div class="value">{{mesto_odber}}</div><div class="caption">MĚSTO</div></div></div></div></section><footer class="footer"><div class="footer-divider"></div><div class="footer-three"><div><b>PLYN PRO FIRMY</b><span>Výpis smluvních údajů</span></div><div><b>ZÁKAZNICKÁ PÉČE</b><span>{{kontakt_linka}} · {{kontakt_email}}</span></div><div><b>ONLINE SLUŽBY</b><span>{{dodavatel_web}}</span></div></div><div class="legal">{{dodavatel_nazev}} &nbsp;|&nbsp; IČ {{dodavatel_ic}} &nbsp;|&nbsp; DIČ {{dodavatel_dic}} &nbsp;|&nbsp; {{dodavatel_adresa}}</div></footer></div></div></div></body></html>`;
+
+  let previewTimer = null;
+  function debouncePreview(fn, delay = 120){
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(fn, delay);
+  }
+
+  function collectFormValues(){
+    const fd = new FormData(form);
+    const obj = {};
+    for (const [k,v] of fd.entries()) obj[k] = (v ?? '').toString();
+    return obj;
+  }
+
+  function escapeHtml(str){
+    return str
+      .replaceAll('&','&amp;')
+      .replaceAll('<','&lt;')
+      .replaceAll('>','&gt;')
+      .replaceAll('"','&quot;')
+      .replaceAll("'","&#039;");
+  }
+
+  function applyTemplate(template, data){
+    return template.replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (_, key) => {
+      const val = (data[key] ?? '').toString();
+      if (['ikona_id_mista', 'legal_text', 'logo_svg', 'logo_svg_small'].includes(key)) return val || '';
+      return val.trim() ? escapeHtml(val.trim()) : '—';
+    });
+  }
+
+  function computeDoPostLikeMeta(data, spolecnost){
+    let hlavni_barva = '';
+    let logo_svg = '';
+    let logo_svg_small = '';
+    let portal_url = '';
+    let kontakt_linka = '';
+    let kontakt_email = '';
+    let web_url = '';
+    let web_text = '';
+    let legal_text = '';
+
+    if (spolecnost === 'de') {
+      hlavni_barva = '#F99F1C';
+      kontakt_linka = '226 284 283';
+      kontakt_email = 'info@dobra-energie.eu';
+      portal_url = 'https://portal.dobra-energie.eu/';
+      web_url = 'https://www.dobra-energie.eu';
+      web_text = 'www.dobra-energie.eu';
+      legal_text = '<strong>Dobrá Energie s.r.o.</strong>, zapsaná v obchodním rejstříku vedeném Městským soudem v Praze, oddíl C, vložka 220054<br>IČ: 03023243 • DIČ: CZ03023243 • <a href="https://www.dobra-energie.eu" target="_blank">www.dobra-energie.eu</a> • zákaznická linka <strong>226 284 283</strong> • <strong>info@dobra-energie.eu</strong>';
+      logo_svg = `<svg width="150" height="35" viewBox="0 0 150 35" fill="none" xmlns="http://www.w3.org/2000/svg"><text x="0" y="24" fill="#ffffff" font-size="19" font-weight="bold" font-family="Arial, sans-serif">Dobrá Energie</text></svg>`;
+      logo_svg_small = `<svg width="100" height="20" viewBox="0 0 100 20" fill="none" xmlns="http://www.w3.org/2000/svg"><text x="0" y="15" fill="#ffffff" font-size="12" font-weight="bold" font-family="Arial, sans-serif">Dobrá Energie</text></svg>`;
+    } else {
+      hlavni_barva = '#BD86F3'; // Fialová pro Plyn
+      kontakt_linka = '255 70 70 99';
+      kontakt_email = 'info@epet.cz';
+      portal_url = 'https://zakaznici.epet.cz';
+      web_url = 'https://www.epet.cz';
+      web_text = 'www.epet.cz';
+      legal_text = '<strong>EP ENERGY TRADING, a.s.</strong> zapsaná v obchodním rejstříku vedeném Městským soudem v Praze, oddíl B, vložka 10233<br>IČ: 27386643 • DIČ: CZ27386643 • <a href="https://www.epet.cz" target="_blank">www.epet.cz</a> • zákaznická linka <strong>255 707 099</strong> • <strong>info@epet.cz</strong>';
+      logo_svg = `<svg width="110" height="40" viewBox="0 0 110 40" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M93.1529 27.8915L93.5183 27.894C93.5687 27.894 93.609 27.9346 93.6094 27.9841V33.5129C93.6094 33.5368 93.6003 33.5592 93.5822 33.5775C93.5652 33.5942 93.5423 33.6044 93.5176 33.6044L93.1474 33.6016C86.5767 33.5698 81.0754 28.9562 79.7665 22.8596H73.961C73.9558 22.8596 73.951 22.8596 73.9451 22.8582H66.4487C66.3979 22.8582 66.3569 22.8179 66.3569 22.7678V17.2701C66.3569 17.2206 66.3979 17.1797 66.4487 17.1797H74.1734C72.9703 14.178 70.0846 12.2458 66.7855 12.2458C62.4032 12.2458 58.8386 15.7547 58.8386 20.0681C58.8386 24.3757 62.398 27.886 66.773 27.893L67.1398 27.8937C67.1909 27.8937 67.2322 27.9333 67.2322 27.9837V33.5133C67.2322 33.5372 67.2228 33.5596 67.2055 33.5778C67.1881 33.5946 67.1644 33.6048 67.1398 33.6048L66.7723 33.6041C60.4481 33.5967 55.1119 29.361 53.5222 23.6236C51.9321 29.3669 46.59 33.6044 40.2589 33.6044C37.4205 33.6044 34.5959 32.7132 32.2838 31.0923V39.9099C32.2838 39.9594 32.2424 40 32.1913 40H26.6076C26.5579 40 26.5158 39.9594 26.5158 39.9099L26.5145 22.8596L13.3071 22.8582C13.2564 22.8582 13.2153 22.8179 13.2153 22.7678V17.2701C13.2153 17.2206 13.2564 17.1797 13.3071 17.1797H21.1358C19.9327 14.178 17.0473 12.2458 13.7483 12.2458C9.36563 12.2458 5.80133 15.7547 5.80133 20.0681C5.80133 24.3652 9.35242 27.8754 13.7166 27.8922L14.0837 27.894C14.1345 27.894 14.1748 27.9333 14.1748 27.9837V33.5133C14.1748 33.5375 14.1651 33.5599 14.1477 33.5775C14.1307 33.5949 14.1074 33.6044 14.0823 33.6044L13.7138 33.6027C6.15209 33.5845 0 27.513 0 20.0681C0 12.6044 6.16774 6.53437 13.7483 6.53437C20.0693 6.53437 25.4041 10.7563 27.0039 16.4854C28.6037 10.7563 33.9378 6.53437 40.2589 6.53437C46.5897 6.53437 51.9314 10.7694 53.5222 16.512C55.1126 10.7694 60.4547 6.53437 66.7855 6.53437C72.5291 6.53437 77.4586 10.0204 79.5117 14.956L79.5107 0.0904391C79.5107 0.077947 79.5131 0.0657972 79.518 0.054503C79.5225 0.0442356 79.5288 0.0346526 79.5371 0.0262675C79.5548 0.00983964 79.5781 0 79.6025 0H85.1862C85.2369 0 85.2779 0.0402997 85.2779 0.0904391V5.66455H90.966C90.9899 5.66455 91.0118 5.6737 91.0282 5.68851C91.0462 5.70502 91.0577 5.72855 91.0577 5.75456V11.2526C91.0577 11.3021 91.0167 11.3427 90.966 11.3427H85.2776V19.8264C85.2734 19.9094 85.27 19.9882 85.27 20.0681C85.27 24.348 88.8061 27.8569 93.1529 27.8915ZM32.312 20.0681C32.312 24.382 35.877 27.8937 40.2589 27.8937C44.6415 27.8937 48.2058 24.382 48.2058 20.0681C48.2058 15.7547 44.6415 12.2458 40.2589 12.2458C35.877 12.2458 32.312 15.7547 32.312 20.0681Z" fill="#ffffff" /><path d="M98.5319 28.1361C98.5319 25.0188 101.099 22.492 104.266 22.492C107.432 22.492 110 25.0188 110 28.1361C110 31.2545 107.432 33.7828 104.266 33.7828C101.099 33.7828 98.5319 31.2545 98.5319 28.1361Z" fill="#ffffff" /></svg>`;
+      logo_svg_small = logo_svg;
+    }
+
+    const nazev_dokumentu = 'REKAPITULACE SMLOUVY O SDRUŽENÝCH SLUŽBÁCH DODÁVKY PLYNU';
+    const typ_id_mista = 'EIC Odběrného místa';
+    const ikona_id_mista = '<path d="M8 16c3.314 0 6-2 6-5.5 0-1.5-.5-4-2.5-6 .25 1.5-1.25 2-1.25 2C11 4 9 .5 6 0c.357 2 .5 4-2 6-1.25 1-2 2.729-2 4.5C2 14 4.686 16 8 16Zm0-1c-1.657 0-3-1-3-2.75 0-.75.25-2 1.25-3C6.125 10 7 10.5 7 10.5c-.375-1.25.5-3.25 2-3.5-.179 1-.25 2 1 3 .625.5 1 1.364 1 2.25C11 14 9.657 15 8 15Z"/>';
+
+    const iso = (data.prolongace_iso || data.prolongace || '').trim();
+    let isActive = true;
+
+    if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+      const [y,m,d] = iso.split('-').map(n => parseInt(n,10));
+      const pDate = new Date(y, m-1, d);
+      const today = new Date();
+      today.setHours(0,0,0,0);
+      if (pDate < today) isActive = false;
+    } else if (/^\d{2}\.\d{2}\.\d{4}$/.test(iso)) {
+      const [dd,mm,yy] = iso.split('.').map(n => parseInt(n,10));
+      const pDate = new Date(yy, mm-1, dd);
+      const today = new Date();
+      today.setHours(0,0,0,0);
+      if (pDate < today) isActive = false;
+    }
+
+    let status_text, status_color, status_bg;
+    if (isActive){
+      status_text = 'AKTIVNÍ';
+      status_color = hlavni_barva;
+      status_bg = (spolecnost === 'de') ? 'rgba(249, 159, 28, 0.15)' : 'rgba(189, 134, 243, 0.15)';
+    } else {
+      status_text = 'UKONČENO';
+      status_color = '#d32f2f';
+      status_bg = 'rgba(211, 47, 47, 0.15)';
+    }
+
+    return { hlavni_barva, nazev_dokumentu, typ_id_mista, ikona_id_mista, status_text, status_color, status_bg, logo_svg, logo_svg_small, portal_url, kontakt_linka, kontakt_email, web_url, web_text, legal_text };
+  }
+
+  function updatePreview(){
+    const data = collectFormValues();
+    const spolecnost = document.querySelector('input[name="spolecnost"]:checked').value;
+
+    data.zahajeni_dodavek_iso = data.zahajeni_dodavek;
+    data.prolongace_iso = data.prolongace;
+    data.zahajeni_dodavek = fmtCz(data.zahajeni_dodavek);
+    data.prolongace = fmtCz(data.prolongace);
+    data.ulice_sidlo_samostatne = (data.ulice_sidlo || '').trim();
+
+    // Původní data a metadata jsou zachována pro stávající logiku formuláře.
+    let adresa_sidla = data.ulice_sidlo || '';
+    if (data.cp) {
+      adresa_sidla += ' ' + data.cp;
+      if (data.co) adresa_sidla += '/' + data.co;
+    }
+    data.ulice_sidlo = adresa_sidla.trim();
+    const meta = computeDoPostLikeMeta({
+      eic: data.eic,
+      prolongace_iso: data.prolongace_iso
+    }, spolecnost);
+    Object.assign(data, meta);
+    data.id_mista = (data.eic || '').trim();
+
+    // Firemní údaje a loga jsou převzata z dodaných DOCX vzorů.
+    if (spolecnost === 'de') {
+      data.hlavni_barva = '#F99F1C';
+      data.barva_hlavicky = '#9E5A16';
+      data.svetly_podklad = '#FFF0D5';
+      data.barva_okraje = '#F0D5AB';
+      data.dodavatel_nazev = 'Dobrá Energie s.r.o.';
+      data.dodavatel_adresa = 'Klimentská 1216/46, 110 00 Praha 1';
+      data.dodavatel_ic = '24240834';
+      data.dodavatel_dic = 'CZ24240834';
+      data.dodavatel_rejstrik = 'Městský soud v Praze, oddíl B, složka 10233';
+      data.dodavatel_web = 'www.dobra-energie.eu';
+      data.kontakt_linka = '226 284 283';
+      data.kontakt_email = 'info@dobra-energie.eu';
+      data.brand_logo = 'data:image/png;base64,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';
+    } else {
+      data.hlavni_barva = '#9362D6';
+      data.barva_hlavicky = '#9362D6';
+      data.svetly_podklad = '#F0E9F8';
+      data.barva_okraje = '#E2D7F0';
+      data.dodavatel_nazev = 'epet energie, a.s.';
+      data.dodavatel_adresa = 'Klimentská 46, 110 00 Praha 1';
+      data.dodavatel_ic = '27386643';
+      data.dodavatel_dic = 'CZ27386643';
+      data.dodavatel_rejstrik = 'Městský soud v Praze, oddíl B, vložka 10233';
+      data.dodavatel_web = 'www.epet.cz';
+      data.kontakt_linka = '255 707 099';
+      data.kontakt_email = 'info@epet.cz';
+      data.brand_logo = 'data:image/png;base64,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';
+    }
+
+    previewState.textContent = 'živě';
+    previewFrame.srcdoc = applyTemplate(TEMPLATE_HTML, data);
+  }
+
+  // Průběžná aktualizace podle údajů z formuláře.
+  form.addEventListener('input', () => debouncePreview(updatePreview, 120));
+  form.addEventListener('change', () => debouncePreview(updatePreview, 0));
+  btnRefreshPreview.addEventListener('click', updatePreview);
+
+  // Celou A4 vložíme bez vnitřního posouvání do dostupného náhledu.
+  // Tato změna neovlivňuje vytváření PDF přes původní Google Apps Script.
+  function fitPreviewToPanel(){
+    const doc = previewFrame.contentDocument;
+    if (!doc) return;
+    const sheet = doc.getElementById('a4-sheet');
+    const holder = doc.getElementById('fit-holder');
+    if (!sheet || !holder) return;
+    const w = Math.max(100, previewFrame.clientWidth - 14);
+    const h = Math.max(100, previewFrame.clientHeight - 14);
+    const scale = Math.max(.09, Math.min(1, w / 794, h / 1123));
+    sheet.style.transform = 'scale(' + scale + ')';
+    holder.style.width = (794 * scale) + 'px';
+    holder.style.height = (1123 * scale) + 'px';
+    const label = document.getElementById('previewScale');
+    if (label) label.textContent = 'A4 · ' + Math.round(scale * 100) + ' %';
+  }
+  previewFrame.addEventListener('load', fitPreviewToPanel);
+  window.addEventListener('resize', fitPreviewToPanel);
+  if (window.ResizeObserver){
+    new ResizeObserver(fitPreviewToPanel).observe(document.querySelector('.preview-body'));
+  }
+
+
+  /* =========================================================
+     INIT wizard
+     ========================================================= */
+  buildStepper();
+  gotoStep(0, true);
+  updatePreview();
+
+  /* =========================================================
+     SUBMIT
+     ========================================================= */
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    if (!form.checkValidity()) {
+      form.classList.add('was-validated');
+      result.innerHTML = '<div class="alert alert-warning">Zkontrolujte prosím zvýrazněná pole.</div>';
+      return;
+    }
+
+    toggleLoader(true);
+    result.innerHTML = '<p class="text-muted">Zpracovávám…</p>';
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 45000);
+
+    try {
+      pscInputs.forEach(el => formatPsc(el));
+
+      const formData = new FormData(form);
+
+      ['zahajeni_dodavek', 'prolongace'].forEach((key) => {
+        const iso = formData.get(key) || '';
+        formData.set(`${key}_iso`, iso);
+        formData.set(key, fmtCz(iso));
+      });
+
+      const spolecnost = document.querySelector('input[name="spolecnost"]:checked').value;
+      const ENDPOINT = spolecnost === 'de' 
+        ? 'https://script.google.com/macros/s/AKfycbyIw5T3JCstry5f4biSb56prBXz07bRfuAvmUHtNburVhDxijJ1KEB_Zj5uyQPU_WOz/exec'
+        : 'https://script.google.com/macros/s/AKfycbzp3aiZH1mvLKhRGSKDsqU5rHc1-DxSoK3Zaae9HIJleVWNKFObOkHePXd1WmjlooPa/exec';
+
+      const res = await fetch(ENDPOINT, { method: 'POST', body: formData, signal: controller.signal });
+      clearTimeout(timeout);
+
+      if (!res.ok) throw new Error(`Server vrátil ${res.status}`);
+      const data = await res.json();
+
+      if (!data || data.status !== 'success' || !data.url) {
+        throw new Error(data && data.message ? data.message : 'Neznámá chyba při generování.');
+      }
+
+      const url = new URL(data.url, window.location.origin);
+      result.innerHTML = `
+        <div class="alert alert-success mb-3"><strong>Dokument byl úspěšně vygenerován.</strong></div>
+        <a href="${url.href}" target="_blank" rel="noopener" class="btn btn-success">Stáhnout PDF</a>
+      `;
+    } catch (err) {
+      const msg = err.name === 'AbortError' ? 'Vypršel časový limit požadavku.' : (err.message || String(err));
+      result.innerHTML = `<div class="alert alert-danger"><strong>Chyba:</strong> ${msg}</div>`;
+    } finally {
+      toggleLoader(false);
+    }
+  });
+
+})();
+</script>
+
+  <script defer src="../../../assets/js/ruian.js?v=20261211"></script>
+</body>
+</html>
