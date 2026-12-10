@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="cs">
 <head>
+<script src="../assets/grammar.js?v=20261210" data-cases="2" data-sync="1"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Odpověď notáři – Kompletní Finální Verze</title>
@@ -360,6 +361,8 @@
 <script>
     // --- SKLOŇOVÁNÍ ---
   function sklonujJmenoGenitiv(jmeno, gender) {
+                return window.DinheGrammar.formValue(jmeno, gender, "first", 2, "");
+
     if (!jmeno) return ''; 
     const jm = jmeno.trim();
 
@@ -407,6 +410,8 @@
 }
 
       function sklonujPrijmeniGenitiv(prijmeni, gender) {
+                return window.DinheGrammar.formValue(prijmeni, gender, "last", 2, "");
+
        if (!prijmeni) return ''; let p = prijmeni.trim();
        if (gender === 'female') {
          if (p.endsWith('ová')) return p.slice(0, -3) + 'ové';
@@ -666,9 +671,8 @@ return p;
           if (parts.length >= 2) {
             result.prijmeni_notar = parts.pop();
             result.jmeno_notar = (title ? title + ' ' : '') + parts.join(' ');
-            const female = /notářka/i.test(row);
-            if (/^(?:JUDr|PhDr)\./i.test(title)) result.osloveni_notare_formalne = female ? 'Vážená paní doktorko' : 'Vážený pane doktore';
-            else if (/^Mgr\./i.test(title)) result.osloveni_notare_formalne = female ? 'Vážená paní magistro' : 'Vážený pane magistře';
+            const greeting = window.DinheGrammar.notary(title, row);
+            if (greeting) result.osloveni_notare_formalne = greeting;
           }
         }
         // Přímé pokračování hlavičky – nehledáme adresu odesílajícího dodavatele.

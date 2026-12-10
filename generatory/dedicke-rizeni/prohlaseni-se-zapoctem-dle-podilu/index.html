@@ -2,6 +2,7 @@
 <html lang="cs">
 
 <head>
+<script src="../assets/grammar.js?v=20261210" data-cases="6" data-sync="1"></script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Návrh – zápočet podle podílu | Generátor</title>
@@ -523,6 +524,8 @@ Pokud je výsledná hodnota <span class="highlight-var" id="p_vysledek_2">...</s
 
             // --- SKLOŇOVÁNÍ (Lokál - 6. pád) ---
             function sklonujJmenoLokal(jmeno, gender) {
+                return window.DinheGrammar.formValue(jmeno, gender, "first", 6, "...");
+
                 if (!jmeno) return '...';
                 const jm = jmeno.trim();
                 if (gender === 'male') {
@@ -551,6 +554,8 @@ Pokud je výsledná hodnota <span class="highlight-var" id="p_vysledek_2">...</s
             }
 
             function sklonujPrijmeniLokal(prijmeni, gender) {
+                return window.DinheGrammar.formValue(prijmeni, gender, "last", 6, "...");
+
                 if (!prijmeni) return '...';
                 const p = prijmeni.trim();
                 if (gender === 'female') {

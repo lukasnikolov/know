@@ -5,7 +5,7 @@ const clean=v=>String(v??'').trim();
 const lower=v=>v.toLocaleLowerCase('cs-CZ');
 const first={
  male:{
-  'jan':['Jana','Janovi'],'petr':['Petra','Petrovi'],'pavel':['Pavla','Pavlovi'],'karel':['Karla','Karlovi'],'havel':['Havla','Havlovi'],'jiří':['Jiřího','Jiřímu'],'zdeněk':['Zdeňka','Zdeňkovi'],'luděk':['Luďka','Luďkovi'],'františek':['Františka','Františkovi'],'marek':['Marka','Markovi'],'michal':['Michala','Michalovi'],'martin':['Martina','Martinovi'],'tomáš':['Tomáše','Tomášovi'],'ondřej':['Ondřeje','Ondřejovi'],'lukáš':['Lukáše','Lukášovi'],'jakub':['Jakuba','Jakubovi'],'václav':['Václava','Václavovi'],'josef':['Josefa','Josefovi'],'jindřich':['Jindřicha','Jindřichovi'],'rené':['Reného','Renému'],'ivo':['Iva','Ivovi'],'otto':['Otta','Ottovi'],'hugo':['Huga','Hugovi'],'mikuláš':['Mikuláše','Mikulášovi'],'leoš':['Leoš e'.replace(' ',''),'Leošovi'],'aleksandr':['Aleksandra','Aleksandrovi'],'alexandr':['Alexandra','Alexandrovi']},
+  'jan':['Jana','Janovi'],'petr':['Petra','Petrovi'],'pavel':['Pavla','Pavlovi'],'karel':['Karla','Karlovi'],'havel':['Havla','Havlovi'],'jiří':['Jiřího','Jiřímu'],'zdeněk':['Zdeňka','Zdeňkovi'],'luděk':['Luďka','Luďkovi'],'františek':['Františka','Františkovi'],'marek':['Marka','Markovi'],'michal':['Michala','Michalovi'],'martin':['Martina','Martinovi'],'tomáš':['Tomáše','Tomášovi'],'ondřej':['Ondřeje','Ondřejovi'],'lukáš':['Lukáše','Lukášovi'],'jakub':['Jakuba','Jakubovi'],'václav':['Václava','Václavovi'],'josef':['Josefa','Josefovi'],'jindřich':['Jindřicha','Jindřichovi'],'rené':['Reného','Renému'],'ivo':['Iva','Ivovi'],'otto':['Otta','Ottovi'],'hugo':['Huga','Hugovi'],'mikuláš':['Mikuláše','Mikulášovi'],'leoš':['Leoše','Leošovi'],'aleksandr':['Aleksandra','Aleksandrovi'],'alexandr':['Alexandra','Alexandrovi']},
  female:{
   'jana':['Jany','Janě'],'anna':['Anny','Anně'],'marie':['Marie','Marii'],'eva':['Evy','Evě'],'petra':['Petry','Petře'],'lenka':['Lenky','Lence'],'monika':['Moniky','Monice'],'veronika':['Veroniky','Veronice'],'lucie':['Lucie','Lucii'],'tereza':['Terezy','Tereze'],'kateřina':['Kateřiny','Kateřině'],'michaela':['Michaely','Michaele'],'simona':['Simony','Simoně'],'helena':['Heleny','Heleně'],'alena':['Aleny','Aleně'],'hana':['Hany','Haně'],'ivana':['Ivany','Ivaně'],'jiřina':['Jiřiny','Jiřině'],'jiřka':['Jiřky','Jiřce'],'zuzana':['Zuzany','Zuzaně'],'pavla':['Pavly','Pavle'],'martina':['Martiny','Martině'],'barbora':['Barbory','Barboře'],'klára':['Kláry','Kláře'],'šárka':['Šárky','Šárce'],'markéta':['Markéty','Markétě'],'dagmar':['Dagmar','Dagmar'],'ingrid':['Ingrid','Ingrid'],'nikola':['Nikoly','Nikole'],'natálie':['Natálie','Natálii'],'adéla':['Adély','Adéle'],'milada':['Milady','Miladě'],'věra':['Věry','Věře'],'božena':['Boženy','Boženě'],'dana':['Dany','Daně']}
 };
@@ -81,9 +81,9 @@ function init(){
  const roleZ=find('pohlavi_zakaznika');
  if(sync&&genderZ&&roleZ&&genderZ!==roleZ){
    const align=()=>{roleZ.value=genderZ.value;};
-   align();roleZ.addEventListener('change',()=>{genderZ.value=roleZ.value;genderZ.dispatchEvent(new Event('input',{bubbles:true}));});
+   align();roleZ.setAttribute('aria-disabled','true');roleZ.tabIndex=-1;roleZ.style.pointerEvents='none';roleZ.style.backgroundColor='#f8fafc';roleZ.title='Automaticky převzato z pohlaví zůstavitele';const explanation=doc.createElement('small');explanation.className='text-muted d-block';explanation.textContent='Automaticky podle pohlaví zůstavitele.';roleZ.insertAdjacentElement('afterend',explanation);
    genderZ.addEventListener('input',align);genderZ.addEventListener('change',align);
-   form.addEventListener('input',align,true);
+   form.addEventListener('input',align,true);form.addEventListener('change',align,true);form.addEventListener('submit',align,true);
  }
  const nativeCustom=find('jmeno_zemreleho_tvar')&&find('prijmeni_zemreleho_tvar');
  function add(field,role,c,g){
@@ -97,7 +97,7 @@ function init(){
   function resetIfChanged(){const next=field.value+'|'+(g?.value||'');if(next!==previous){inp.value='';previous=next;}refresh();}
   field.addEventListener('input',resetIfChanged);g?.addEventListener('input',resetIfChanged);g?.addEventListener('change',resetIfChanged);
   inp.addEventListener('input',()=>{field.dispatchEvent(new Event('input',{bubbles:true}));});
-  wrap.append(label,inp);field.insertAdjacentElement('afterend',wrap);refresh();
+  const note=doc.createElement('small');note.className='text-muted d-block';note.textContent='Automatický tvar zkontrolujte, zejména u neobvyklých a cizích jmen.';wrap.append(label,inp,note);field.insertAdjacentElement('afterend',wrap);refresh();
  }
  if(cases.includes(5))add(recipient,'last',5,genderA);
  if(!nativeCustom)for(const c of cases.filter(x=>x!==5)){add(firstField,'first',c,genderZ);add(lastField,'last',c,genderZ);}

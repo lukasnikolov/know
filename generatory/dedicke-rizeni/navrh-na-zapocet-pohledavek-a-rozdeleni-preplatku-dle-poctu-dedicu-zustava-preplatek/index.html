@@ -2,6 +2,7 @@
 <html lang="cs">
 
 <head>
+<script src="../assets/grammar.js?v=20261210" data-cases="5,6" data-sync="0"></script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Generátor dopisu – Zápočet dle počtu dědiců (přeplatek)</title>
@@ -746,6 +747,8 @@
 
             // --- SKLOŇOVÁNÍ ---
             function sklonujJmenoDativ(jmeno, gender) {
+                return window.DinheGrammar.formValue(jmeno, gender, "first", 6, "...");
+
                 if (!jmeno) return '...';
                 const jm = jmeno.trim();
                 if (gender === 'male') {
@@ -774,6 +777,8 @@
             }
 
             function sklonujPrijmeniDativ(prijmeni, gender) {
+                return window.DinheGrammar.formValue(prijmeni, gender, "last", 6, "...");
+
                 if (!prijmeni) return '...';
                 const p = prijmeni.trim();
                 if (gender === 'female') {
@@ -795,6 +800,8 @@
             }
 
             function prijmeniVocativ(prijmeni, gender) {
+                return window.DinheGrammar.formValue(prijmeni, gender, "last", 5, "...");
+
                 if (!prijmeni) return '...';
                 const p = prijmeni.trim();
            if (gender === 'female') {

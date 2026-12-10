@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="cs">
 <head>
+<script src="../assets/grammar.js?v=20261210" data-cases="2,3" data-sync="0"></script>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Informace pro notáře – neaktivní smlouvy</title>
@@ -633,7 +634,7 @@
       function getOsloveniValue(fd){
         const sel = fd.get('osloveni_notare_formalne');
         if(sel === '__custom'){
-          const v = (osloveniCustom?.value || '').trim();
+          const v = window.DinheGrammar.normalizeGreeting(osloveniCustom?.value);
           return v || '...';
         }
         return sel || '...';
@@ -641,6 +642,8 @@
 
       // SKLOŇOVÁNÍ (6. pád po předložce "po")
  function sklonujJmenoDativ(jmeno, gender) {
+                return window.DinheGrammar.formValue(jmeno, gender, "first", 3, "...");
+
     if (!jmeno) return '...';
     const jm = jmeno.trim();
 
@@ -694,6 +697,8 @@
 }
 
 function sklonujPrijmeniDativ(prijmeni, gender) {
+                return window.DinheGrammar.formValue(prijmeni, gender, "last", 3, "...");
+
     if (!prijmeni) return '...';
     let p = prijmeni.trim();
 
@@ -735,6 +740,8 @@ function sklonujPrijmeniDativ(prijmeni, gender) {
 
             // GENITIV
   function sklonujJmenoGenitiv(jmeno, gender) {
+                return window.DinheGrammar.formValue(jmeno, gender, "first", 2, "...");
+
     if (!jmeno) return ''; 
     const jm = jmeno.trim();
 
@@ -782,6 +789,8 @@ function sklonujPrijmeniDativ(prijmeni, gender) {
 }
 
       function sklonujPrijmeniGenitiv(prijmeni, gender) {
+                return window.DinheGrammar.formValue(prijmeni, gender, "last", 2, "...");
+
        if (!prijmeni) return ''; let p = prijmeni.trim();
        if (gender === 'female') {
          if (p.endsWith('ová')) return p.slice(0, -3) + 'ové';
@@ -1130,9 +1139,8 @@ return p;
           if (parts.length >= 2) {
             found.prijmeni_notar = parts.pop();
             found.jmeno_notar = (title ? title+' ' : '') + parts.join(' ');
-            const female = /notářka/i.test(row);
-            if (/^(?:JUDr|PhDr)\./i.test(title)) found.osloveni_notare_formalne = female ? 'Vážená paní doktorko':'Vážený pane doktore';
-            else if (/^Mgr\./i.test(title)) found.osloveni_notare_formalne = female ? 'Vážená paní magistro':'Vážený pane magistře';
+            const greeting = window.DinheGrammar.notary(title, row);
+            if (greeting) found.osloveni_notare_formalne = greeting;
           }
         }
         for (const line of lines.slice(ni+1,ni+6)) {

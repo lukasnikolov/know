@@ -12,6 +12,7 @@
 <!DOCTYPE html>
 <html lang="cs">
 <head>
+<script src="../assets/grammar.js?v=20261210" data-cases="6" data-sync="0"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Informace pro notáře – Přeplatek/Nedoplatek</title>
@@ -344,6 +345,8 @@
     });
     
     function sklonujJmenoDativ(jmeno, gender) {
+                return window.DinheGrammar.formValue(jmeno, gender, "first", 6, "");
+
        if (!jmeno) return ''; const jm = jmeno.trim();
        if (gender === 'male') {
          if (jm.endsWith('í')) return jm + 'mu';
@@ -361,6 +364,8 @@
     }
 
    function sklonujPrijmeniDativ(prijmeni, gender) {
+                return window.DinheGrammar.formValue(prijmeni, gender, "last", 6, "");
+
        if (!prijmeni) return ''; let p = prijmeni.trim();
        
        if (gender === 'female') {
@@ -510,7 +515,7 @@
       document.getElementById('p_spisD').textContent = fd.get('spis_D') || '...';
 
       let osl = fd.get('osloveni_notare_formalne');
-      if(osl === '__custom') osl = document.getElementById('osloveniCustom').value;
+      if(osl === '__custom') osl = window.DinheGrammar.normalizeGreeting(document.getElementById('osloveniCustom').value);
       document.getElementById('p_osloveni').textContent = (osl ? osl + ',' : '...');
 
       document.getElementById('p_datum_prijeti').textContent = fD(fd.get('datum_prijeti'));
@@ -635,9 +640,8 @@
           if (parts.length >= 2) {
             result.prijmeni_notar = parts.pop();
             result.jmeno_notar = (title ? title + ' ' : '') + parts.join(' ');
-            const female = /notářka/i.test(row);
-            if (/^(?:JUDr|PhDr)\./i.test(title)) result.osloveni_notare_formalne = female ? 'Vážená paní doktorko' : 'Vážený pane doktore';
-            else if (/^Mgr\./i.test(title)) result.osloveni_notare_formalne = female ? 'Vážená paní magistro' : 'Vážený pane magistře';
+            const greeting = window.DinheGrammar.notary(title, row);
+            if (greeting) result.osloveni_notare_formalne = greeting;
           }
         }
         // Přímé pokračování hlavičky – nehledáme adresu odesílajícího dodavatele.
@@ -803,7 +807,7 @@
         datum: new Date().toLocaleDateString('cs-CZ'),
         spis_ND: fd.get('spis_ND'),
         spis_D: fd.get('spis_D'),
-        osloveni_notare_formalne: fd.get('osloveni_notare_formalne') === '__custom' ? document.getElementById('osloveniCustom').value : fd.get('osloveni_notare_formalne'),
+        osloveni_notare_formalne: fd.get('osloveni_notare_formalne') === '__custom' ? window.DinheGrammar.normalizeGreeting(document.getElementById('osloveniCustom').value) : fd.get('osloveni_notare_formalne'),
         datum_prijeti: fD(fd.get('datum_prijeti')),
         pohlavi_zakaznika_dat: (gender === 'female' ? 'zákaznici' : 'zákazníkovi'),
         jmeno_zemreleho_dat: sklonujJmenoDativ(fd.get('jmeno_zemreleho'), gender),

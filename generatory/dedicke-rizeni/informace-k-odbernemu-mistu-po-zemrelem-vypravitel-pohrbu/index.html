@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="cs">
 <head>
+<script src="../assets/grammar.js?v=20261210" data-cases="5,6" data-sync="0"></script>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Generátor dopisu – Informace k odběrnému místu (Vypravitel pohřbu)</title>
@@ -651,6 +652,8 @@
 
       // --- Skloňování příjmení adresáta (vocativ)
       function sklonujPrijmeni(prijmeni, gender) {
+                return window.DinheGrammar.formValue(prijmeni, gender, "last", 5, "...");
+
         if (!prijmeni) return "...";
 
         if (gender === "female") {
@@ -696,6 +699,8 @@
 
       // --- Skloňování jména zemřelého (po zemřelém... -> 6. pád)
       function sklonujJmeno(jmeno, gender) {
+                return window.DinheGrammar.formValue(jmeno, gender, "first", 6, "...");
+
         if (!jmeno) return "...";
         jmeno = jmeno.trim();
         const jm = jmeno.toLowerCase();
@@ -725,6 +730,8 @@
 
       // --- Skloňování příjmení zemřelého do „po zemřelém...“ (6. pád)
       function sklonujPrijmeniDo3Padu(prijmeni, gender) {
+                return window.DinheGrammar.formValue(prijmeni, gender, "last", 6, "...");
+
         if (!prijmeni) return "...";
         prijmeni = prijmeni.trim();
         const pLower = prijmeni.toLowerCase();
