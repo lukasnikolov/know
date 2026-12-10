@@ -75,4 +75,4 @@ function start(){
 })();
 
 /* Shared address lookup; no change to document export. */
-(function(){const current=document.currentScript;if(!current)return;const s=document.createElement('script');s.src=new URL('../../../assets/js/ruian.js?v=20261210',current.src).href;s.defer=true;document.head.append(s);})();
+(function(){const current=document.currentScript;if(!current)return;const s=document.createElement('script');s.src=new URL('../../../assets/js/ruian.js?v=20261211b',current.src).href;s.defer=true;document.head.append(s);})();

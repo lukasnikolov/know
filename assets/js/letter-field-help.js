@@ -120,6 +120,7 @@ const CSS=`
 function start(){
  if(document.getElementById('letter-field-help-style'))return;
  const forms=Array.from(document.querySelectorAll('form'));if(!forms.length)return;
+ const correspondence=document.body.hasAttribute('data-ko-template');
  const style=document.createElement('style');style.id='letter-field-help-style';style.textContent=CSS;document.head.append(style);
  const popup=document.createElement('div');popup.id='letter-field-help-popup';popup.className='field-help-popup';popup.setAttribute('role','tooltip');popup.hidden=true;document.body.append(popup);
  const attached=new WeakSet(), usedAnchors=new WeakSet();let active=null;
@@ -139,10 +140,18 @@ function start(){
  function previousLabel(field,form){
   const exact=Array.from(field.labels||[]).find(l=>!l.classList.contains('visually-hidden'));
   if(exact&&!exact.matches('.company-card,.company-card-label'))return exact;
+  // In correspondence, the decorative icon precedes the field inside its wrapper.
+  // Resolve the label outside that wrapper rather than treating the icon as a boundary.
+  if(correspondence){
+   const wrapper=field.closest('.input-wrapper');
+   let preceding=wrapper?.previousElementSibling;
+   while(preceding?.matches('.field-help-icon'))preceding=preceding.previousElementSibling;
+   if(preceding?.tagName==='LABEL'&&!preceding.matches('.company-card,.company-card-label,.visually-hidden'))return preceding;
+  }
   let node=field;
   for(let depth=0;depth<4&&node&&node!==form;depth++,node=node.parentElement){
    let prev=node.previousElementSibling;
-   while(prev&&prev.matches('.field-help-icon'))prev=prev.previousElementSibling;
+   while(prev&&(prev.matches('.field-help-icon')||(correspondence&&prev.matches('.input-icon'))))prev=prev.previousElementSibling;
    if(prev&&prev.tagName==='LABEL'&&!prev.matches('.company-card,.company-card-label,.visually-hidden'))return prev;
    if(prev&&!prev.matches('.form-text,.input-group-text'))break;
   }
@@ -168,8 +177,8 @@ function start(){
    if(label&&usedAnchors.has(label))label=null;
    const caption=(label?.textContent||field.getAttribute('aria-label')||field.getAttribute('placeholder')||field.name||field.id||'Údaj').trim().replace(/\s+/g,' ');
    const help=fieldHint(field,caption);
-   const anchor=label||field;
-   add(anchor,caption,help,false);attached.add(field);
+   const anchor=label||(correspondence&&field.closest('.input-wrapper'))||field;
+   add(anchor,caption,help,Boolean(correspondence&&label));attached.add(field);
   }
  }
  for(const form of forms){
