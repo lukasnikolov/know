@@ -816,6 +816,7 @@
         // Vložení spojeného jména příjemce (dědice) pod klíč "notar_cele_jmeno" 
         // aby Apps Script nemusel být upravován.
         data.notar_cele_jmeno = `${data.jmeno} ${data.prijmeni}`.replace(/ /g, '\u00A0');
+        data.adresat_cele_jmeno = data.notar_cele_jmeno;
         
         // Záchranné odeslání základních tvarů příjmení a jména pro název souboru
         data.jmeno_zemreleho_zaklad = data.jmeno_zemreleho;
