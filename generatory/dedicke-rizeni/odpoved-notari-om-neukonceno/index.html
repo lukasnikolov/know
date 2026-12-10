@@ -263,6 +263,8 @@
               Informace ke Smlouvě o sdružených službách dodávky <span id="p_komodita">...</span> číslo <span id="p_cisla_smluv" class="fw-bold">...</span> (dále jako „Smlouva“):
             </p>
             <div class="mb-4">
+              <div class="mt-2">Datum podpisu Smlouvy:</div>
+              <div id="p_data_podpisu" class="ps-3">...</div>
               <div class="mt-2">Datum zahájení dodávek:</div>
               <div id="p_data_zahajeni" class="ps-3">...</div>
               <div class="mt-2">Doba trvání Smlouvy:</div>
@@ -457,6 +459,7 @@ return p;
               <option value="neurčito">neurčito</option>
             </select>
           </div>
+          <div class="col-6"><label class="small text-muted">Datum podpisu</label><input type="date" class="form-control form-control-sm c-podpis" oninput="updatePreview()"></div>
           <div class="col-6"><label class="small text-muted">Zahájení dodávek</label><input type="date" class="form-control form-control-sm c-zahajeni" oninput="updatePreview()"></div>
           <div class="col-6"><label class="small text-muted">Doba trvání</label><input type="date" class="form-control form-control-sm c-trvani" oninput="updatePreview()"></div>
         </div>`;
@@ -502,13 +505,14 @@ return p;
       document.getElementById('p_komodita').textContent = fd.get('komodita');
 
       const rows = document.querySelectorAll('.contract-row');
-      let cisla = [], zahajeni = [], trvani = [];
+      let cisla = [], podpisy = [], zahajeni = [], trvani = [];
       let prolongGroups = {};
 
       rows.forEach(row => {
         const c = row.querySelector('.c-cislo').value || '...';
         const p = row.querySelector('.c-prolong').value;
         cisla.push(c);
+        podpisy.push(`<div class="contract-list-item">${c}: ${fD(row.querySelector('.c-podpis').value)}</div>`);
         zahajeni.push(`<div class="contract-list-item">${c}: ${fD(row.querySelector('.c-zahajeni').value)}</div>`);
         trvani.push(`<div class="contract-list-item">${c}: ${fD(row.querySelector('.c-trvani').value)}</div>`);
         if (!prolongGroups[p]) prolongGroups[p] = [];
@@ -516,6 +520,7 @@ return p;
       });
 
       document.getElementById('p_cisla_smluv').textContent = joinSmart(cisla, false) || '...';
+      document.getElementById('p_data_podpisu').innerHTML = podpisy.join('') || '...';
       document.getElementById('p_data_zahajeni').innerHTML = zahajeni.join('');
       document.getElementById('p_data_trvani').innerHTML = trvani.join('');
 
@@ -756,12 +761,13 @@ return p;
       const url_de = 'https://script.google.com/macros/s/AKfycbxK1xX4YUWyDnjcFqLSU4KJAPJEaW9o7jEPf2epavJB8MgU8bdobGMoOKeNh5wfDB85lw/exec';
       const TARGET_URL = fd.get('spolecnost') === 'de' ? url_de : url_epet;
       
-      let cisla = [], zahajeni = [], trvani = [];
+      let cisla = [], podpisy = [], zahajeni = [], trvani = [];
       let prolongGroups = {};
       rows.forEach(row => {
         const c = row.querySelector('.c-cislo').value || '...';
         const p = row.querySelector('.c-prolong').value;
         cisla.push(c);
+        podpisy.push(`${c}: ${fD(row.querySelector('.c-podpis').value)}`);
         zahajeni.push(`${c}: ${fD(row.querySelector('.c-zahajeni').value)}`);
         trvani.push(`${c}: ${fD(row.querySelector('.c-trvani').value)}`);
         if (!prolongGroups[p]) prolongGroups[p] = [];
@@ -794,6 +800,7 @@ return p;
         bydliste_zemreleho: fd.get('bydliste_zemreleho'), 
         komodita: fd.get('komodita'),
         cislo_smlouvy: joinSmart(cisla, false), 
+        datum_podpisu: podpisy.join('\n'),
         datum_zahajeni: zahajeni.join('\n'), 
         datum_trvani: trvani.join('\n'),
         veta_o_smlouve: vetyProlPayload.join('\n')
