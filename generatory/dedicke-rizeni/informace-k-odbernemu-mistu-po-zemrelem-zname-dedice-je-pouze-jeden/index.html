@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="cs">
 <head>
+<script src="../assets/contacts.js?v=20261210"></script>
 <script src="../assets/grammar.js?v=20261210" data-cases="5,6" data-sync="0"></script>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -742,9 +743,9 @@
         // Aktualizace dynamické patičky podle vybrané společnosti
         const prevFooter = document.getElementById('prev_footer');
         if (data.spolecnost === 'epet') {
-          prevFooter.innerHTML = "Prosíme Vás, abyste co nejdříve kontaktovali naši zákaznickou podporu na telefonním čísle <b>255 70 70 99</b> nebo e-mailem na <b>info@epet.cz</b>, která je Vám k dispozici v pracovní dny od 8 do 17 hodin.<br><br>Děkujeme Vám za spolupráci a s úctou,<br><b>tým společnosti epet</b>";
+          prevFooter.innerHTML = window.DinheContacts.format("Prosíme Vás, abyste co nejdříve kontaktovali naši zákaznickou podporu na telefonním čísle <b>[[epet.phone]]</b> nebo e-mailem na <b>[[epet.email]]</b>, která je Vám k dispozici v pracovní dny od [[epet.hours]] hodin.<br><br>Děkujeme Vám za spolupráci a s úctou,<br><b>tým společnosti epet</b>");
         } else {
-          prevFooter.innerHTML = "Prosíme Vás, abyste co nejdříve kontaktovali naši zákaznickou podporu na telefonním čísle <b>226 284 283</b> nebo e-mailem na <b>info@dobra-energie.eu</b>, která je Vám k dispozici v pracovní dny od 8:30 do 17 hodin.<br><br>Děkujeme Vám za spolupráci a s úctou,<br><strong style='color:#F99F1C;'>tým společnosti Dobrá Energie</strong>";
+          prevFooter.innerHTML = window.DinheContacts.format("Prosíme Vás, abyste co nejdříve kontaktovali naši zákaznickou podporu na telefonním čísle <b>[[de.phone]]</b> nebo e-mailem na <b>[[de.email]]</b>, která je Vám k dispozici v pracovní dny od [[de.hours]] hodin.<br><br>Děkujeme Vám za spolupráci a s úctou,<br><strong style='color:#F99F1C;'>tým společnosti Dobrá Energie</strong>");
         }
 
         setText('prev_jmeno', data.jmeno);

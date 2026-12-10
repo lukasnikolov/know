@@ -37,6 +37,9 @@
     });
   }
   function hydrate(root) {
+    (root || document).querySelectorAll('[data-dinhe-brand-only]').forEach(function (element) {
+      element.hidden = element.getAttribute('data-dinhe-brand-only') !== currentBrand();
+    });
     (root || document).querySelectorAll('[data-dinhe-contact]').forEach(function (element) {
       const result = value(element.getAttribute('data-dinhe-contact'));
       if (result != null) element.textContent = result;

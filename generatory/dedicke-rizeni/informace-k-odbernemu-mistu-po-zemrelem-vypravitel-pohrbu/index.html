@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="cs">
 <head>
+<script src="../assets/contacts.js?v=20261210"></script>
 <script src="../assets/grammar.js?v=20261210" data-cases="5,6" data-sync="0"></script>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -486,7 +487,7 @@
             </p>
 
             <p class="mb-4">
-              Prosíme Vás, abyste co nejdříve kontaktovali naši zákaznickou podporu na telefonním čísle <span id="prev_company_tel" class="fw-bold">255 70 70 99</span> nebo e-mailem na <span id="prev_company_email" class="fw-bold">info@epet.cz</span>, která je Vám k dispozici v pracovní dny od 8 do 17 hodin.
+              Prosíme Vás, abyste co nejdříve kontaktovali naši zákaznickou podporu na telefonním čísle <span id="prev_company_tel" class="fw-bold"><span data-dinhe-contact="epet.phone">255 707 099</span></span> nebo e-mailem na <span id="prev_company_email" class="fw-bold"><span data-dinhe-contact="epet.email">info@epet.cz</span></span>, která je Vám k dispozici v pracovní dny od <span data-dinhe-contact="current.hours">8:00 do 17:00</span> hodin.<span data-dinhe-brand-only="de" hidden><br>Prosíme o zaslání informací do datové schránky <b><span data-dinhe-contact="de.databox">P5JH5H6</span></b>, případně na adresu společnosti <b><span data-dinhe-contact="de.postal">Dobrá Energie, s. r. o., Klimentská 1216/46, 110 00 Praha 1</span></b> nebo na e-mail <b><span data-dinhe-contact="de.email">info@dobra-energie.eu</span></b>.</span>
             </p>
 
             <p class="mb-0">
@@ -797,11 +798,11 @@
 
         // Texty společnosti
         if(data.spolecnost === 'epet') {
-            setText('prev_company_email', 'info@epet.cz');
-            setText('prev_company_tel', '255 70 70 99');
+            setText('prev_company_email', window.DinheContacts.format('[[epet.email]]'));
+            setText('prev_company_tel', window.DinheContacts.format('[[epet.phone]]'));
         } else {
-            setText('prev_company_email', 'info@dobra-energie.eu');
-            setText('prev_company_tel', '226 284 283');
+            setText('prev_company_email', window.DinheContacts.format('[[de.email]]'));
+            setText('prev_company_tel', window.DinheContacts.format('[[de.phone]]'));
         }
 
         setText('prev_jmeno', data.jmeno);

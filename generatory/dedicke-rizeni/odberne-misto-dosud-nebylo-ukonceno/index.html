@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="cs">
 <head>
+<script src="../assets/contacts.js?v=20261210"></script>
 <script src="../assets/grammar.js?v=20261210" data-cases="2,6" data-sync="0"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -518,7 +519,7 @@ input[type=date]{color-scheme:light}
             <p>Po ukončení dědického řízení Vás tímto zdvořile žádáme o sdělení jeho výsledku, abychom mohli správně provést vyplacení přeplatku či dořešení nedoplatku.</p>
             
             <p class="small mt-4 border-top pt-3" id="p_footer_text">
-              Prosíme o zaslání informací do datové schránky E5KGTT5, případně na adresu společnosti EP ENERGY TRADING, Klimentská 46, 110 00 Praha 1 nebo na e-mail info@epet.cz.
+              Prosíme o zaslání informací do datové schránky <span data-dinhe-contact="epet.databox">E5KGTT5</span>, případně na adresu společnosti <span data-dinhe-contact="epet.postal">epet energie, a.s., Klimentská 1216/46, 110 00 Praha 1</span> nebo na e-mail <span data-dinhe-contact="epet.email">info@epet.cz</span>.
             </p>
           </div>
 
@@ -862,13 +863,13 @@ return p;
 
       // Aktualizace dynamické patičky
       if (spolecnost === 'epet') {
-        document.getElementById('p_footer_text').innerHTML = "Prosíme o zaslání informací do datové schránky <b>E5KGTT5</b>, případně na adresu společnosti <b>EP ENERGY TRADING, Klimentská 46, 110 00 Praha 1</b> nebo na e-mail <b>info@epet.cz</b>.";
+        document.getElementById('p_footer_text').innerHTML = window.DinheContacts.format("Prosíme o zaslání informací do datové schránky <b>[[epet.databox]]</b>, případně na adresu společnosti <b>[[epet.postal]]</b> nebo na e-mail <b>[[epet.email]]</b>.");
         document.getElementById('p_reference_intro').innerHTML = 'pro sdělení informací k <span id="p_druh" class="fw-bold">...</span> u <span id="p_pohl_case">zákazníka</span>';
         document.getElementById('declensionHelp').textContent = 'Pro EPET se používá 2. pád, například „u zákazníka Jana Nováka“. Pole ponechte prázdná, pokud automatický tvar odpovídá.';
         document.getElementById('declensionFirstLabel').textContent = 'Jméno ve 2. pádu';
         document.getElementById('declensionLastLabel').textContent = 'Příjmení ve 2. pádu';
       } else {
-        document.getElementById('p_footer_text').innerHTML = "Prosíme o zaslání informací do datové schránky <b>P5JH5H6</b>, případně na adresu společnosti <b>Dobrá Energie, s. r. o., Klimentská 46, 110 00 Praha 1</b> nebo na e-mail <b>info@dobra-energie.cz</b>.";
+        document.getElementById('p_footer_text').innerHTML = window.DinheContacts.format("Prosíme o zaslání informací do datové schránky <b>[[de.databox]]</b>, případně na adresu společnosti <b>[[de.postal]]</b> nebo na e-mail <b>[[de.email]]</b>.");
         document.getElementById('p_reference_intro').innerHTML = 'pro sdělení informací po <span id="p_pohl_case">zákazníkovi</span>';
         document.getElementById('declensionHelp').textContent = 'Pro Dobrou energii se používá 3. pád, například „po zákazníkovi Janu Novákovi“. Pole ponechte prázdná, pokud automatický tvar odpovídá.';
         document.getElementById('declensionFirstLabel').textContent = 'Jméno ve 3. pádu';

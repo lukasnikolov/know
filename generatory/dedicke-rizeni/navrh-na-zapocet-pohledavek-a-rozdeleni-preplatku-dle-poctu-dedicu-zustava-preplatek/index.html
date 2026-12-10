@@ -2,6 +2,7 @@
 <html lang="cs">
 
 <head>
+<script src="../assets/contacts.js?v=20261210"></script>
 <script src="../assets/grammar.js?v=20261210" data-cases="5,6" data-sync="0"></script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -575,8 +576,8 @@
 
                         <p class="mb-3">
                             Pro provedení zápočtu je nutný souhlas všech dědiců. V příloze tohoto dopisu Vám proto zasíláme příslušný formulář čestného prohlášení,
-                            který je třeba vyplnit, podepsat a doručit zpět buď poštou na adresu <span id="prev_company_adresa">EP ENERGY TRADING, a.s., Klimentská 46, 110 00 Praha 1</span>,
-                            nebo elektronicky ve formě naskenovaného dokumentu na naši e-mailovou adresu <span id="prev_company_email1">info@epet.cz</span>.
+                            který je třeba vyplnit, podepsat a doručit zpět buď poštou na adresu <span id="prev_company_adresa"><span data-dinhe-contact="epet.postal">epet energie, a.s., Klimentská 1216/46, 110 00 Praha 1</span></span>,
+                            nebo elektronicky ve formě naskenovaného dokumentu na naši e-mailovou adresu <span id="prev_company_email1"><span data-dinhe-contact="epet.email">info@epet.cz</span></span>.
                             U všech podpisů je nutné úřední ověření – lze provést na Czech POINTu (pošta/obecní úřad), u notáře nebo na matrice.
                         </p>
 
@@ -616,8 +617,8 @@
 
                         <div class="mt-5 border-top pt-3">
                             <p class="small text-muted text-center mb-0">
-                                Pro komunikaci s námi můžete využívat zákaznickou linku <span id="prev_company_tel">255 70 70 99</span>, která je Vám k
-                                dispozici v pracovní dny od 8 do 17 hodin, nebo nás můžete kontaktovat e-mailem na <span id="prev_company_email2">info@epet.cz</span>.<br><br>
+                                Pro komunikaci s námi můžete využívat zákaznickou linku <span id="prev_company_tel"><span data-dinhe-contact="epet.phone">255 707 099</span></span>, která je Vám k
+                                dispozici v pracovní dny od <span data-dinhe-contact="current.hours">8:00 do 17:00</span> hodin, nebo nás můžete kontaktovat e-mailem na <span id="prev_company_email2"><span data-dinhe-contact="epet.email">info@epet.cz</span></span>.<br><br>
                                 S přáním hezkého dne<br><span id="prev_company_team">tým společnosti epet</span>
                             </p>
                         </div>
@@ -874,16 +875,16 @@
 
                 // Texty společnosti
                 if(spolecnost === 'epet') {
-                    setText('prev_company_adresa', 'EP ENERGY TRADING, a.s., Klimentská 46, 110 00 Praha 1');
-                    setText('prev_company_email1', 'info@epet.cz');
-                    setText('prev_company_email2', 'info@epet.cz');
-                    setText('prev_company_tel', '255 70 70 99');
+                    setText('prev_company_adresa', window.DinheContacts.format('[[epet.postal]]'));
+                    setText('prev_company_email1', window.DinheContacts.format('[[epet.email]]'));
+                    setText('prev_company_email2', window.DinheContacts.format('[[epet.email]]'));
+                    setText('prev_company_tel', window.DinheContacts.format('[[epet.phone]]'));
                     setText('prev_company_team', 'tým společnosti epet');
                 } else {
-                    setText('prev_company_adresa', 'Dobrá Energie, s. r. o., Klimentská 46, 110 00 Praha 1');
-                    setText('prev_company_email1', 'info@dobra-energie.eu');
-                    setText('prev_company_email2', 'info@dobra-energie.eu');
-                    setText('prev_company_tel', '226 284 283');
+                    setText('prev_company_adresa', window.DinheContacts.format('[[de.postal]]'));
+                    setText('prev_company_email1', window.DinheContacts.format('[[de.email]]'));
+                    setText('prev_company_email2', window.DinheContacts.format('[[de.email]]'));
+                    setText('prev_company_tel', window.DinheContacts.format('[[de.phone]]'));
                     setText('prev_company_team', 'tým společnosti Dobrá Energie');
                 }
 

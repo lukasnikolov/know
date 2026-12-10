@@ -2,6 +2,7 @@
 <html lang="cs">
 
 <head>
+<script src="../assets/contacts.js?v=20261210"></script>
 <script src="../assets/grammar.js?v=20261210" data-cases="6" data-sync="1"></script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -515,7 +516,7 @@
 
 
 
-Jako dědic po <span class="highlight-var" id="p_zemrely">zemřelém/zemřelé</span> <span class="highlight-var" id="p_pohlavi_zakaznika">zákazníkovi/zákaznici</span>: <span class="highlight-var fw-bold" id="p_jmeno_sklo">...</span> <span class="highlight-var fw-bold" id="p_prijmeni_sklo">...</span>, posledně bytem <span class="highlight-var" id="p_bydliste">...</span>, <span class="highlight-var" id="p_narozeny">narozeném/narozené</span> dne <span class="highlight-var" id="p_datum_narozeni">...</span>, vedeném u společnosti <span id="prev_company_rejstrik" class="highlight-var fw-bold">EP ENERGY TRADING, a.s. zapsaná v obchodním rejstříku vedeném Městským soudem v Praze, oddíl B, vložka 10233</span>, na zákaznickém účtu č. <span class="highlight-var" id="p_zak_ucet">...</span>, souhlasím s provedením zápočtu mezi:
+Jako dědic po <span class="highlight-var" id="p_zemrely">zemřelém/zemřelé</span> <span class="highlight-var" id="p_pohlavi_zakaznika">zákazníkovi/zákaznici</span>: <span class="highlight-var fw-bold" id="p_jmeno_sklo">...</span> <span class="highlight-var fw-bold" id="p_prijmeni_sklo">...</span>, posledně bytem <span class="highlight-var" id="p_bydliste">...</span>, <span class="highlight-var" id="p_narozeny">narozeném/narozené</span> dne <span class="highlight-var" id="p_datum_narozeni">...</span>, vedeném u společnosti <span id="prev_company_rejstrik" class="highlight-var fw-bold"><span data-dinhe-contact="epet.registry">epet energie, a.s., zapsaná v obchodním rejstříku vedeném Městským soudem v Praze, oddíl B, vložka 10233</span></span>, na zákaznickém účtu č. <span class="highlight-var" id="p_zak_ucet">...</span>, souhlasím s provedením zápočtu mezi:
 
 přeplatkem ve výši <span class="highlight-var" id="p_preplatek">...</span>
 
@@ -532,7 +533,7 @@ V ………………… dne …………………
 .....................................................
 Podpis dědice
 
-Pro komunikaci s námi můžete využívat zákaznickou linku <span id="prev_company_tel" class="fw-bold">255 70 70 99</span>, která je Vám k dispozici v pracovní dny od 8 do 17 hodin, nebo nás můžete kontaktovat e-mailem na <span id="prev_company_email" class="fw-bold">info@epet.cz</span>.
+Pro komunikaci s námi můžete využívat zákaznickou linku <span id="prev_company_tel" class="fw-bold"><span data-dinhe-contact="epet.phone">255 707 099</span></span>, která je Vám k dispozici v pracovní dny od <span data-dinhe-contact="current.hours">8:00 do 17:00</span> hodin, nebo nás můžete kontaktovat e-mailem na <span id="prev_company_email" class="fw-bold"><span data-dinhe-contact="epet.email">info@epet.cz</span></span>.
 
 
 Pokud je výsledná hodnota <span class="highlight-var" id="p_vysledek_podilu">...</span> záporná, jedná se o dluh, který je dědic povinen po provedeném zápočtu uhradit v rozsahu svého dědického podílu, tedy <span class="highlight-var" id="p_na_dedice_2">...</span>. Pokud je výsledná hodnota 0, znamená to, že závazky a pohledávky byly vzájemně započteny a může vzniknout nárok na vyplacení přeplatku. Tento přeplatek se vyplácí rovnoměrně všem dědicům uvedeným v usnesení o dědictví. Podrobnější podmínky vyplacení přeplatku jsou specifikovány v přiloženém dopise.
@@ -747,13 +748,13 @@ Pokud je výsledná hodnota <span class="highlight-var" id="p_vysledek_podilu">.
 
                 // Texty společnosti
                 if(spolecnost === 'epet') {
-                    setText('prev_company_rejstrik', 'EP ENERGY TRADING, a.s. zapsaná v obchodním rejstříku vedeném Městským soudem v Praze, oddíl B, vložka 10233');
-                    setText('prev_company_email', 'info@epet.cz');
-                    setText('prev_company_tel', '255 70 70 99');
+                    setText('prev_company_rejstrik', window.DinheContacts.format('[[epet.registry]]'));
+                    setText('prev_company_email', window.DinheContacts.format('[[epet.email]]'));
+                    setText('prev_company_tel', window.DinheContacts.format('[[epet.phone]]'));
                 } else {
-                    setText('prev_company_rejstrik', 'Dobrá Energie, s. r. o., zapsaná v obchodním rejstříku vedeném Městským soudem v Praze, oddíl C, vložka 214938');
-                    setText('prev_company_email', 'info@dobra-energie.eu');
-                    setText('prev_company_tel', '226 284 283');
+                    setText('prev_company_rejstrik', window.DinheContacts.format('[[de.registry]]'));
+                    setText('prev_company_email', window.DinheContacts.format('[[de.email]]'));
+                    setText('prev_company_tel', window.DinheContacts.format('[[de.phone]]'));
                 }
 
                 // Pohlaví a skloňování

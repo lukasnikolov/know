@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="cs">
 <head>
+<script src="../assets/contacts.js?v=20261210"></script>
 <script src="../assets/grammar.js?v=20261210" data-cases="2" data-sync="1"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -509,9 +510,9 @@ return p;
         // Dynamická patička
         const prevFooter = document.getElementById('p_footer_text');
         if (spolecnost === 'epet') {
-            prevFooter.innerHTML = "<p style='margin-bottom: 20px;'>Prosíme o zaslání informací do datové schránky <b>E5KGTT5</b>, případně na adresu společnosti <b>EP ENERGY TRADING, Klimentská 46, 110 00 Praha 1</b> nebo na e-mail <b>info@epet.cz</b>.</p><p>Pro komunikaci s námi můžete využívat zákaznickou linku <b>255 70 70 99</b>, která je Vám k dispozici v pracovní dny od 8 do 17 hodin, nebo nás můžete kontaktovat e-mailem na <b>info@epet.cz</b>.</p>";
+            prevFooter.innerHTML = window.DinheContacts.format("<p style='margin-bottom: 20px;'>Prosíme o zaslání informací do datové schránky <b>[[epet.databox]]</b>, případně na adresu společnosti <b>[[epet.postal]]</b> nebo na e-mail <b>[[epet.email]]</b>.</p><p>Pro komunikaci s námi můžete využívat zákaznickou linku <b>[[epet.phone]]</b>, která je Vám k dispozici v pracovní dny od [[epet.hours]] hodin, nebo nás můžete kontaktovat e-mailem na <b>[[epet.email]]</b>.</p>");
         } else {
-            prevFooter.innerHTML = "<p style='margin-bottom: 20px;'>Prosíme o zaslání informací do datové schránky <b>P5JH5H6</b>, případně na adresu společnosti <b>Dobrá Energie, s. r. o., Klimentská 46, 110 00 Praha 1</b> nebo na e-mail <b>info@dobra-energie.eu</b>.</p><p>Pro komunikaci s námi můžete využívat zákaznickou linku <b>226 284 283</b>, která je Vám k dispozici v pracovní dny od 8:30 do 17 hodin, nebo nás můžete kontaktovat e-mailem na <b>info@dobra-energie.eu</b>.</p>";
+            prevFooter.innerHTML = window.DinheContacts.format("<p style='margin-bottom: 20px;'>Prosíme o zaslání informací do datové schránky <b>[[de.databox]]</b>, případně na adresu společnosti <b>[[de.postal]]</b> nebo na e-mail <b>[[de.email]]</b>.</p><p>Pro komunikaci s námi můžete využívat zákaznickou linku <b>[[de.phone]]</b>, která je Vám k dispozici v pracovní dny od [[de.hours]] hodin, nebo nás můžete kontaktovat e-mailem na <b>[[de.email]]</b>.</p>");
         }
 
         document.getElementById('p-notar-full').innerText = (fd.get('jmeno_notar') || '') + ' ' + (fd.get('prijmeni_notar') || '');

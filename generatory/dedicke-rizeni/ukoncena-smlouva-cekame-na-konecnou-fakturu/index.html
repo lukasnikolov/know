@@ -8,6 +8,7 @@
 <!DOCTYPE html>
 <html lang="cs">
 <head>
+<script src="../assets/contacts.js?v=20261210"></script>
 <script src="../assets/grammar.js?v=20261210" data-cases="2" data-sync="1"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -753,9 +754,9 @@ return p;
         // Dynamická patička
         const prevFooter = document.getElementById('p_footer_text');
         if (spolecnost === 'epet') {
-            prevFooter.innerHTML = "<p>Prosíme o zaslání informací do datové schránky <b>E5KGTT5</b>, případně na adresu společnosti <b>EP ENERGY TRADING, Klimentská 46, 110 00 Praha 1</b> nebo na e-mail <b>info@epet.cz</b>.</p>";
+            prevFooter.innerHTML = window.DinheContacts.format("<p>Prosíme o zaslání informací do datové schránky <b>[[epet.databox]]</b>, případně na adresu společnosti <b>[[epet.postal]]</b> nebo na e-mail <b>[[epet.email]]</b>.</p>");
         } else {
-            prevFooter.innerHTML = "<p>Prosíme o zaslání informací do datové schránky <b>P5JH5H6</b>, případně na adresu společnosti <b>Dobrá Energie, s. r. o., Klimentská 46, 110 00 Praha 1</b> nebo na e-mail <b>info@dobra-energie.cz</b>.</p>";
+            prevFooter.innerHTML = window.DinheContacts.format("<p>Prosíme o zaslání informací do datové schránky <b>[[de.databox]]</b>, případně na adresu společnosti <b>[[de.postal]]</b> nebo na e-mail <b>[[de.email]]</b>.</p>");
         }
 
         const dDopisuIso = fd.get('datum_dopisu');

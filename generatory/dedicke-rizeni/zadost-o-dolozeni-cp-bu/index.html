@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="cs">
 <head>
+<script src="../assets/contacts.js?v=20261210"></script>
 <script src="../assets/grammar.js?v=20261210" data-cases="5,6" data-sync="0"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -427,13 +428,13 @@
               </p>
 
               <p id="prev_zaslani_text">
-                Prosíme o jeho vyplnění, vlastnoruční podepsání a zaslání zpět – poštou na adresu EP ENERGY TRADING, a.s., Klimentská 46, 110 00 Praha 1 nebo e-mailem na info@epet.cz.
+                Prosíme o jeho vyplnění, vlastnoruční podepsání a zaslání zpět – poštou na adresu <span data-dinhe-contact="epet.postal">epet energie, a.s., Klimentská 1216/46, 110 00 Praha 1</span> nebo e-mailem na <span data-dinhe-contact="epet.email">info@epet.cz</span>.
               </p>
             </div>
 
             <div class="mt-5 border-top pt-3">
               <p id="prev_paticka_text" class="small text-muted text-center">
-                Pro komunikaci s námi můžete využívat zákaznickou linku 255 70 70 99, která je Vám k dispozici v pracovní dny od 8 do 17 hodin, nebo nás můžete kontaktovat e-mailem na info@epet.cz.<br><br>
+                Pro komunikaci s námi můžete využívat zákaznickou linku <span data-dinhe-contact="epet.phone">255 707 099</span>, která je Vám k dispozici v pracovní dny od <span data-dinhe-contact="current.hours">8:00 do 17:00</span> hodin, nebo nás můžete kontaktovat e-mailem na <span data-dinhe-contact="epet.email">info@epet.cz</span>.<br><br>
                 S přáním hezkého dne<br>
                 tým společnosti epet
               </p>
@@ -645,11 +646,11 @@
             const patickaText = document.getElementById('prev_paticka_text');
             
             if(spolecnost === 'epet') {
-                zaslaniText.innerHTML = "Prosíme o jeho vyplnění, vlastnoruční podepsání a zaslání zpět – poštou na adresu <b>EP ENERGY TRADING, a.s., Klimentská 46, 110 00 Praha 1</b> nebo e-mailem na <b>info@epet.cz</b>.";
-                patickaText.innerHTML = "Pro komunikaci s námi můžete využívat zákaznickou linku <b>255 70 70 99</b>, která je Vám k dispozici v pracovní dny od 8 do 17 hodin, nebo nás můžete kontaktovat e-mailem na <b>info@epet.cz</b>.<br><br>S přáním hezkého dne<br>tým společnosti epet";
+                zaslaniText.innerHTML = window.DinheContacts.format("Prosíme o jeho vyplnění, vlastnoruční podepsání a zaslání zpět – poštou na adresu <b>[[epet.postal]]</b> nebo e-mailem na <b>[[epet.email]]</b>.");
+                patickaText.innerHTML = window.DinheContacts.format("Pro komunikaci s námi můžete využívat zákaznickou linku <b>[[epet.phone]]</b>, která je Vám k dispozici v pracovní dny od [[epet.hours]] hodin, nebo nás můžete kontaktovat e-mailem na <b>[[epet.email]]</b>.<br><br>S přáním hezkého dne<br>tým společnosti epet");
             } else {
-                zaslaniText.innerHTML = "Prosíme o jeho vyplnění, vlastnoruční podepsání a zaslání zpět – poštou na adresu <b>Dobrá Energie, s. r. o., Klimentská 46, 110 00 Praha 1</b> nebo e-mailem na <b>info@dobra-energie.eu</b>.";
-                patickaText.innerHTML = "Pro komunikaci s námi můžete využívat zákaznickou linku <b>226 284 283</b>, která je Vám k dispozici v pracovní dny od 8:30 do 17 hodin, nebo nás můžete kontaktovat e-mailem na <b>info@dobra-energie.eu</b>.<br><br>S přáním hezkého dne<br>tým společnosti Dobrá Energie";
+                zaslaniText.innerHTML = window.DinheContacts.format("Prosíme o jeho vyplnění, vlastnoruční podepsání a zaslání zpět – poštou na adresu <b>[[de.postal]]</b> nebo e-mailem na <b>[[de.email]]</b>.");
+                patickaText.innerHTML = window.DinheContacts.format("Pro komunikaci s námi můžete využívat zákaznickou linku <b>[[de.phone]]</b>, která je Vám k dispozici v pracovní dny od [[de.hours]] hodin, nebo nás můžete kontaktovat e-mailem na <b>[[de.email]]</b>.<br><br>S přáním hezkého dne<br>tým společnosti Dobrá Energie");
             }
 
             // 2. Adresát

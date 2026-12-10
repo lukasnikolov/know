@@ -12,6 +12,7 @@
 <!DOCTYPE html>
 <html lang="cs">
 <head>
+<script src="../assets/contacts.js?v=20261210"></script>
 <script src="../assets/grammar.js?v=20261210" data-cases="6" data-sync="0"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -277,7 +278,7 @@
             <p>Po ukončení dědického řízení Vás tímto zdvořile žádáme o sdělení jeho výsledku, abychom mohli správně provést vyplacení přeplatku či dořešení nedoplatku.</p>
             
             <p class="small mt-4" id="p_footer_text">
-              Prosíme o zaslání informací do datové schránky E5KGTT5...
+              Prosíme o zaslání informací do datové schránky <span data-dinhe-contact="epet.databox">E5KGTT5</span>...
             </p>
           </div>
 
@@ -501,9 +502,9 @@
       const rows = document.querySelectorAll('.contract-row');
 
       if (spolecnost === 'epet') {
-        document.getElementById('p_footer_text').innerHTML = "Prosíme o zaslání informací do datové schránky <b>E5KGTT5</b>, případně na adresu společnosti <b>EP ENERGY TRADING, Klimentská 46, 110 00 Praha 1</b> nebo na e-mail <b>info@epet.cz</b>.";
+        document.getElementById('p_footer_text').innerHTML = window.DinheContacts.format("Prosíme o zaslání informací do datové schránky <b>[[epet.databox]]</b>, případně na adresu společnosti <b>[[epet.postal]]</b> nebo na e-mail <b>[[epet.email]]</b>.");
       } else {
-        document.getElementById('p_footer_text').innerHTML = "Prosíme o zaslání informací do datové schránky <b>P5JH5H6</b>, případně na adresu společnosti <b>Dobrá Energie, s. r. o., Klimentská 46, 110 00 Praha 1</b> nebo na e-mail <b>info@dobra-energie.cz</b>.";
+        document.getElementById('p_footer_text').innerHTML = window.DinheContacts.format("Prosíme o zaslání informací do datové schránky <b>[[de.databox]]</b>, případně na adresu společnosti <b>[[de.postal]]</b> nebo na e-mail <b>[[de.email]]</b>.");
       }
 
       document.getElementById('p_notar_cele').textContent = `${fd.get('jmeno_notar') || ''} ${fd.get('prijmeni_notar') || ''}`.trim() || '[Notář]';
