@@ -10,7 +10,7 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@latest/font/bootstrap-icons.css" rel="stylesheet">
 
 
-  <link rel="stylesheet" href="./style.css?v=20261211-editor">
+  <link rel="stylesheet" href="./style.css?v=20261211-links">
 </head>
 
 <body class="news-workspace">
@@ -92,7 +92,13 @@
         <label title="Zvýraznění textu" class="red-inline-color"><i class="bi bi-highlighter"></i><input id="highlightColor" type="color" value="#fff3bf" aria-label="Zvýraznění textu"></label>
         <select id="redEmoji" aria-label="Vložit emoji"><option value="">☺ Emoji</option><option value="✅">✅</option><option value="⚠️">⚠️</option><option value="📌">📌</option><option value="📅">📅</option><option value="📂">📂</option><option value="🔗">🔗</option><option value="⚡">⚡</option><option value="🔥">🔥</option><option value="☀️">☀️</option><option value="💡">💡</option><option value="📄">📄</option><option value="💬">💬</option><option value="📣">📣</option><option value="💰">💰</option><option value="🛠️">🛠️</option><option value="ℹ️">ℹ️</option><option value="❗">❗</option><option value="➡️">➡️</option><option value="🎥">🎥</option><option value="🆕">🆕</option></select>
       </div><div id="editor-container" class="red-richtext content-text" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Text aktualizace" data-placeholder="Začněte psát text aktualizace…"></div></div>
-      <div id="sourcePanel" hidden><textarea id="admHTML" rows="15" spellcheck="false" aria-label="HTML zdroj článku" placeholder="&lt;h3&gt;Co je nového?&lt;/h3&gt;"></textarea><p class="red-help">Vložte HTML obsah článku. Podporovány jsou tabulky, odkazy, obrázky, nadpisy a bezpečné formátování. Skripty a nebezpečné prvky se nezpracovávají.</p></div>
+      <div id="sourcePanel" hidden><button type="button" id="sourceLink" class="btn btn-sm btn-outline-secondary mb-2"><i class="bi bi-link-45deg"></i> Vložit odkaz</button><textarea id="admHTML" rows="15" spellcheck="false" aria-label="HTML zdroj článku" placeholder="&lt;h3&gt;Co je nového?&lt;/h3&gt;"></textarea><p class="red-help">Vložte HTML obsah článku. Podporovány jsou tabulky, odkazy, obrázky, nadpisy a bezpečné formátování. Skripty a nebezpečné prvky se nezpracovávají.</p></div>
+      <div id="linkPanel" class="red-link-panel" hidden role="group" aria-labelledby="linkPanelTitle">
+  <div class="red-link-head"><i class="bi bi-link-45deg" aria-hidden="true"></i><strong id="linkPanelTitle">Vložit odkaz</strong></div>
+  <div class="red-link-fields"><div><label for="linkLabel">Text odkazu</label><input id="linkLabel" class="form-control" type="text" placeholder="Název stránky"></div><div><label for="linkURL">Adresa odkazu</label><input id="linkURL" class="form-control" type="text" inputmode="url" placeholder="https://…" autocomplete="off"></div></div>
+  <div id="linkError" class="red-error" role="status"></div>
+  <div class="red-link-actions"><button type="button" class="btn btn-success btn-sm" id="linkConfirm"><i class="bi bi-check2"></i> Vložit odkaz</button><button type="button" class="btn btn-outline-secondary btn-sm" id="linkCancel">Zrušit</button></div>
+</div>
       <div id="editorMessage" class="red-help" role="status"></div>
     </section>
     <div class="red-export"><button type="button" class="btn btn-success fw-bold" onclick="generateCode()"><i class="bi bi-braces"></i> Vygenerovat zápis</button><button type="button" class="btn btn-outline-secondary" id="copyNewsCode" hidden><i class="bi bi-copy"></i> Zkopírovat zápis</button><span id="copyNewsStatus" role="status"></span><div id="generatedCode"></div></div>
@@ -154,7 +160,7 @@
 
   <!-- Žádný připnutý commit novinky.js. Data načte dynamický loader níže. -->
 
-  <script src="./editor.js?v=20261211"></script>
+  <script src="./editor.js?v=20261211-links"></script>
   <script>
     // --- NEWS ---
     let currentPage = 1;

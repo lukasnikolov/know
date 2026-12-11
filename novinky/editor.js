@@ -81,12 +81,17 @@ function sanitize(raw){
  return {html:out.innerHTML,changed};
 }
 window.NewsEditor=Object.freeze({sanitize,colorOf,flagsHTML,safeURL});
+const knowledgeBase='https://sites.google.com/view/znalostn-bze/';
+function anchorHTML(url,label,bold=false){return '<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+(bold?'<strong>':'')+esc(label)+(bold?'</strong>':'')+'</a>'}
+function pathBlock(url='',label='Název aktualizované stránky'){
+ return '<div class="news-block news-block-link"><p>📂 <strong>Stránku naleznete zde:</strong></p><p>🔗 '+anchorHTML(knowledgeBase,'Znalostní báze',true)+' ⏩ '+(url?anchorHTML(url,label,true):'<strong>'+esc(label)+'</strong>')+'</p></div><p><br></p>';
+}
 const blocks=[
- ['new','Co je nového?','bi-stars','<div class="news-block"><p><strong>Co je nového?</strong></p><p>Doplňte přehled změn a nových funkcí.</p></div>'],
- ['warning','Důležité upozornění','bi-exclamation-triangle','<div class="news-block news-block-warning"><p><strong>Důležité upozornění</strong></p><p>Doplňte důležitou informaci.</p></div>'],
- ['date','Platnost od','bi-calendar3','<div class="news-block news-block-date"><p><strong>Platnost od</strong></p><p>Doplňte datum účinnosti a podmínky.</p></div>'],
- ['link','Kde změnu najdete?','bi-link-45deg','<div class="news-block news-block-link"><p><strong>Kde změnu najdete?</strong></p><p>Doplňte cestu ve Znalostce a odkaz.</p></div>'],
- ['stop','Co již neplatí?','bi-x-circle','<div class="news-block news-block-stop"><p><strong>Co již neplatí?</strong></p><p>Doplňte nahrazený nebo neplatný postup.</p></div>']
+ ['new','Co je nového?','bi-stars','<div class="news-block"><p>✨ <strong>Co je nového?</strong></p><ul><li>Doplňte přehled provedených změn.</li></ul></div>'],
+ ['warning','Důležité upozornění','bi-exclamation-triangle','<div class="news-block news-block-warning"><p>⚠️ <strong>Důležité upozornění:</strong></p><p>Doplňte informaci, které je nutné věnovat pozornost.</p></div>'],
+ ['date','Platnost od','bi-calendar3','<div class="news-block news-block-date"><p>📅 <strong>Platnost od:</strong> Doplňte datum účinnosti.</p><p>Doplňte případné podmínky.</p></div>'],
+ ['link','Kde změnu najdete?','bi-link-45deg',pathBlock()],
+ ['stop','Co již neplatí?','bi-x-circle','<div class="news-block news-block-stop"><p>❌ <strong>Co již neplatí?</strong></p><ul><li>Doplňte nahrazený nebo neplatný postup.</li></ul></div>']
 ];
 const block=k=>blocks.find(x=>x[0]===k)[3];
 const templates={
@@ -97,7 +102,7 @@ const templates={
  warning:block('warning')+'<h3>Koho se změna týká?</h3><p>Doplňte okruh případů.</p><h3>Jak postupovat?</h3><p>Doplňte postup a kontaktní místo.</p>'+block('date'),
  blank:''
 };
-let ready=false,mode='visual',range=null,draftId=null,selectedColor='#94C11F';
+let ready=false,mode='visual',range=null,draftId=null,selectedColor='#94C11F',linkState=null;
 function contentRaw(){return mode==='source'?$('admHTML').value:$('editor-container').innerHTML}
 function readDraft(clean){
  const status=$('admType').value, date=$('admDate').value;
@@ -139,7 +144,67 @@ function saveRange(){const s=window.getSelection();if(s&&s.rangeCount&&$('editor
 function restoreRange(){const editor=$('editor-container');editor.focus();const s=window.getSelection();if(!s)return;let r=range;if(!r||!editor.contains(r.commonAncestorContainer)){r=document.createRange();r.selectNodeContents(editor);r.collapse(false)}s.removeAllRanges();s.addRange(r)}
 function insert(html){const safe=sanitize(html).html;if(mode==='source'){const e=$('admHTML');e.setRangeText(safe,e.selectionStart,e.selectionEnd,'end');refresh();return}restoreRange();if(!document.execCommand('insertHTML',false,safe)){const s=window.getSelection(),r=s.getRangeAt(0),f=r.createContextualFragment(safe);r.deleteContents();const last=f.lastChild;r.insertNode(f);if(last){r.setStartAfter(last);r.collapse(true);s.removeAllRanges();s.addRange(r)}}saveRange();refresh()}
 function command(name,value){if(mode!=='visual')return;restoreRange();document.execCommand(name,false,value??null);saveRange();refresh()}
+
+// Inline link form works even when browser dialogs are restricted in embedded pages.
+function normalizeLink(value){
+ let v=String(value||'').trim();
+ if(/^www\./i.test(v))v='https://'+v;
+ if(!/^(?:https?:\/\/|mailto:|tel:|\/(?!\/)|#)/i.test(v))return null;
+ return safeURL(v,'link');
+}
+function selectedAnchor(r,editor){
+ if(!r)return null;
+ const n=r.commonAncestorContainer,el=n.nodeType===1?n:n.parentElement;
+ const a=el?.closest('a');return a&&editor.contains(a)?a:null;
+}
+function openLink(kind='link'){
+ const editor=$('editor-container');
+ let selected='',existing=null,snapshot=null,sourceStart=0,sourceEnd=0;
+ if(mode==='visual'){
+  const selection=window.getSelection();
+  if(selection?.rangeCount&&editor.contains(selection.getRangeAt(0).commonAncestorContainer))saveRange();
+  snapshot=range&&editor.contains(range.commonAncestorContainer)?range.cloneRange():null;
+  if(kind==='link'){existing=selectedAnchor(snapshot,editor);selected=existing?existing.textContent:(snapshot?.toString()||'');}
+ }else{
+  const area=$('admHTML');sourceStart=area.selectionStart;sourceEnd=area.selectionEnd;
+  if(kind==='link'){const t=document.createElement('template');t.innerHTML=area.value.slice(sourceStart,sourceEnd);selected=t.content.textContent||'';}
+ }
+ linkState={kind,mode,snapshot,existing,sourceStart,sourceEnd,selected};
+ $('linkPanelTitle').textContent=kind==='path'?'Odkaz na aktualizovanou stránku':existing?'Upravit odkaz':'Vložit odkaz';
+ $('linkLabel').value=selected;
+ $('linkURL').value=existing?.getAttribute('href')||'';
+ $('linkLabel').placeholder=kind==='path'?'Název aktualizované stránky':'Text odkazu (volitelné)';
+ $('linkError').textContent='';
+ $('linkPanel').hidden=false;
+ $('linkURL').focus();
+}
+function closeLink(){const state=linkState;linkState=null;$('linkPanel').hidden=true;$('linkError').textContent='';if(!state)return;if(state.mode==='visual'){range=state.snapshot;restoreRange();}else{$('admHTML').focus();$('admHTML').setSelectionRange(state.sourceStart,state.sourceEnd);}}
+function submitLink(){
+ const state=linkState;if(!state)return;
+ const url=normalizeLink($('linkURL').value),label=$('linkLabel').value.trim();
+ if(!url){$('linkError').textContent='Zadejte platnou adresu odkazu (např. https://…).';$('linkURL').focus();return;}
+ if(state.kind==='path'&&!label){$('linkError').textContent='Doplňte název aktualizované stránky.';$('linkLabel').focus();return;}
+ closeLink();
+ if(state.kind==='path'){insert(pathBlock(url,label));return;}
+ const editor=$('editor-container');
+ if(state.mode==='visual'&&state.existing&&editor.contains(state.existing)){
+  const a=state.existing;a.setAttribute('href',url);a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer');
+  if(label&&label!==state.selected)a.textContent=label;
+  const r=document.createRange();r.setStartAfter(a);r.collapse(true);range=r;restoreRange();refresh();return;
+ }
+ if(state.mode==='visual'&&state.snapshot&&!state.snapshot.collapsed&&(!label||label===state.selected)){
+  // Preserve inline formatting of the selected text when the browser supports linking.
+  restoreRange();
+  if(document.execCommand('createLink',false,url)){
+   for(const a of editor.querySelectorAll('a'))if(a.getAttribute('href')===url||a.href===url){a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer');}
+   saveRange();refresh();return;
+  }
+ }
+ insert(anchorHTML(url,label||state.selected||url));
+}
+
 function switchMode(next){
+ if(linkState)closeLink();
  if(mode===next)return;
  if(next==='source')$('admHTML').value=$('editor-container').innerHTML;
  else{const clean=sanitize($('admHTML').value);$('editor-container').innerHTML=clean.html;range=null}
@@ -152,16 +217,22 @@ function initialize(){
  editor.addEventListener('paste',e=>{e.preventDefault();const html=e.clipboardData?.getData('text/html');insert(html||esc(e.clipboardData?.getData('text/plain')||'').replace(/\r?\n/g,'<br>'))});
  editor.addEventListener('drop',e=>e.preventDefault());
  $('admHTML').addEventListener('input',refresh);
+ $('sourceLink').addEventListener('click',()=>openLink());
+ $('linkConfirm').addEventListener('click',submitLink);
+ $('linkCancel').addEventListener('click',closeLink);
+ $('linkPanel').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeLink()}else if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();submitLink()}});
+ editor.addEventListener('click',e=>{if(e.target.closest('a'))e.preventDefault()});
  for(const id of ['admTitle','admSummary','admType','admPriority','admBrand','admAuthor','admDate','admEffective','admUpdated','admPinned'])$(id).addEventListener('input',refresh);
  $('catCheckboxes').addEventListener('change',refresh);$('iconSearch').addEventListener('input',renderIcons);
  $('customColor').addEventListener('input',()=>setColor($('customColor').value));
  $('admColor').addEventListener('input',()=>{const v=$('admColor').value;if(hex(v))setColor(v);else $('colorError').textContent='Zadejte HEX ve formátu #RRGGBB.'});
  $('visualMode').addEventListener('click',()=>switchMode('visual'));$('sourceMode').addEventListener('click',()=>switchMode('source'));
  $('applyTemplate').addEventListener('click',()=>{if(contentRaw().trim()&&!confirm('Nahradit dosavadní obsah zvolenou šablonou?'))return;const t=templates[$('admTemplate').value]||'';if(mode==='source')$('admHTML').value=t;else editor.innerHTML=sanitize(t).html;range=null;refresh()});
- $('redBlocks').replaceChildren(...blocks.map(([key,label,icon,html])=>{const b=document.createElement('button');b.type='button';b.innerHTML='<i class="bi '+icon+'"></i> '+esc(label);b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',()=>insert(html));return b}));
+ $('redBlocks').replaceChildren(...blocks.map(([key,label,icon,html])=>{const b=document.createElement('button');b.type='button';b.innerHTML='<i class="bi '+icon+'"></i> '+esc(label);b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',()=>key==='link'?openLink('path'):insert(html));return b}));
  $('redToolbar').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});
  $('redToolbar').addEventListener('click',e=>{const b=e.target.closest('button[data-command]');if(!b)return;const cmd=b.dataset.command;
-  if(cmd==='createLink'||cmd==='insertImage'){const url=prompt(cmd==='createLink'?'URL odkazu':'URL obrázku (https://…)');if(!url)return;const safe=safeURL(url,cmd==='insertImage'?'img':'link');if(!safe){alert('Tento typ odkazu není podporován.');return}if(cmd==='insertImage')insert('<img src="'+esc(safe)+'" alt="Obrázek">');else{restoreRange();const s=window.getSelection();if(s?.isCollapsed)insert('<a href="'+esc(safe)+'">'+esc(safe)+'</a>');else command('createLink',safe)}}
+  if(cmd==='createLink'){openLink();}
+  else if(cmd==='insertImage'){const url=prompt('URL obrázku (https://…)');if(!url)return;const safe=safeURL(url,'img');if(!safe){alert('Tento typ odkazu není podporován.');return}insert('<img src="'+esc(safe)+'" alt="Obrázek">');}
   else if(cmd==='insertTable'){insert('<table><thead><tr><th>Nadpis 1</th><th>Nadpis 2</th></tr></thead><tbody><tr><td>Údaj</td><td>Údaj</td></tr><tr><td>Údaj</td><td>Údaj</td></tr></tbody></table><p><br></p>')}
   else command(cmd);
  });
@@ -173,7 +244,7 @@ function initialize(){
 }
 window.showLogin=()=>{$('adminAuth').style.display='block';window.scrollTo(0,0)};
 window.checkLogin=()=>{$('adminAuth').style.display='none';$('adminEditor').style.display='block';initialize()};
-window.logout=()=>{$('adminEditor').style.display='none'};
+window.logout=()=>{if(linkState)closeLink();$('adminEditor').style.display='none'};
 window.generateCode=()=>{
  initialize();
  if(!hex($('admColor').value)){alert('Zkontrolujte HEX kód barvy.');$('admColor').focus();return}
