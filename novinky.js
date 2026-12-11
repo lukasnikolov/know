@@ -1,24 +1,5 @@
 const updates = [
 {
-  "id": 1796948933250,
-  "title": "TEST",
-  "date": "2026-12-11",
-  "category": [
-    "smlouvy"
-  ],
-  "icon": "bi bi-bookmark",
-  "color": "#DB2777",
-  "author": "Lukáš",
-  "isNew": false,
-  "status": "normal",
-  "priority": "critical",
-  "brand": "both",
-  "content": "<p>Ve Znalostce je nově k dispozici pracovní postup…</p><h3>Kdy postup použít?</h3><p>Doplňte podmínky.</p><h3>Jak postupovat?</h3><ol><li>Doplňte první krok.</li><li>Doplňte další krok.</li></ol><div class=\"news-block news-block-warning\"><p><strong>Důležité upozornění</strong></p><p>Doplňte důležitou informaci.</p></div><div class=\"news-block news-block-link\"><p><strong>Kde změnu najdete?</strong></p><p>Doplňte cestu ve Znalostce a odkaz.<strong style=\"background-color: rgb(247, 242, 252);\">Platnost od</strong></p><div class=\"news-block news-block-date\"><p>Doplňte datum účinnosti a podmínky.</p></div></div>",
-  "pinned": true
-},
-	
-	
-	{
   "id": 1796947190897,
   "title": "Provoz fakturace & pohledávek",
   "date": "2026-12-10",
