@@ -15,6 +15,8 @@
       .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     if (['new', 'novinka', 'nove'].includes(raw)) return 'new';
     if (['updated', 'aktualizovano', 'upraveno'].includes(raw)) return 'updated';
+    if (['warning', 'upozorneni'].includes(raw)) return 'warning';
+    if (['correction', 'oprava'].includes(raw)) return 'correction';
     if (['normal', 'sdeleni', 'bezne'].includes(raw)) return 'normal';
     if (item?.updatedAt || item?.updatedDate || item?.lastUpdated) return 'updated';
     if (item?.isNew === true) return 'new';
@@ -98,7 +100,7 @@
       if (row && !row.querySelector('.news-status')) {
         const tag = document.createElement('span');
         tag.className = 'news-status news-status--' + kind;
-        tag.textContent = { new: 'Novinka', updated: 'Aktualizováno', normal: 'Sdělení' }[kind];
+        tag.textContent = { new: 'Novinka', updated: 'Aktualizováno', normal: 'Sdělení', warning: 'Upozornění', correction: 'Oprava' }[kind];
         row.appendChild(tag);
       }
 
@@ -161,7 +163,8 @@
       }
       decorateCards();
       updateCount();
-      if (state.onlyFresh && !feed.querySelector('.news-card, .feed-error')) {
+      if (typeof refreshOverview === 'function') refreshOverview();
+      if (state.onlyFresh && !feed.querySelector('.news-card, .feed-error, .news-empty')) {
         const empty = document.createElement('p');
         empty.className = 'news-empty';
         empty.textContent = 'V této kategorii nebo pro hledaný výraz nejsou žádné nové ani aktualizované informace.';
@@ -179,6 +182,7 @@
 
     updateCount();
     decorateCards(); // Funguje i tehdy, kdyz data dobehla pred timto skriptem.
+    if (typeof refreshOverview === 'function') refreshOverview();
   }
 
   function enhanceContacts() {
