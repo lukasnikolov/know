@@ -1388,3 +1388,17 @@ button.news-ribbon:focus-visible{outline:2px solid #334155;outline-offset:2px;bo
  .news-ribbon{padding-inline:9px 10px}
 }
 @media print{.news-card-top-right:has(.news-ribbons){margin-right:0}.news-ribbon::after{display:none}.news-avatar{box-shadow:none}}
+
+/* Rukopisné redakční nadpisy; běžný text a ovládací prvky beze změny. */
+.news-workspace .news-masthead h1,
+.news-workspace .news-title,
+.news-workspace .red-preview-card #draftTitle{
+  font-family:"Gloria Hallelujah","Segoe UI",sans-serif;
+  font-weight:400;
+  letter-spacing:0;
+  line-height:1.55;
+}
+.news-workspace .news-masthead h1{font-size:clamp(28px,3.8vw,40px);line-height:1.4}
+.news-workspace .news-title{font-size:18px}
+.news-workspace .news-featured .news-title{font-size:clamp(22px,2.7vw,30px);line-height:1.5}
+.news-workspace .red-preview-card #draftTitle{font-size:19px}
