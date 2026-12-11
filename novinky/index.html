@@ -10,7 +10,7 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@latest/font/bootstrap-icons.css" rel="stylesheet">
 
 
-  <link rel="stylesheet" href="./style.css?v=20261211-links">
+  <link rel="stylesheet" href="./style.css?v=20261211-ribbons">
 </head>
 
 <body class="news-workspace">
@@ -103,7 +103,7 @@
     </section>
     <div class="red-export"><button type="button" class="btn btn-success fw-bold" onclick="generateCode()"><i class="bi bi-braces"></i> Vygenerovat zápis</button><button type="button" class="btn btn-outline-secondary" id="copyNewsCode" hidden><i class="bi bi-copy"></i> Zkopírovat zápis</button><span id="copyNewsStatus" role="status"></span><div id="generatedCode"></div></div>
   </div><aside class="red-preview"><div class="news-kicker"><i class="bi bi-eye"></i> ŽIVÝ NÁHLED</div>
-    <div class="news-card red-preview-card"><div class="news-card-top"><div id="draftFlags" class="red-preview-flags"></div><div id="draftIcon" class="news-card-symbol"><i class="bi bi-newspaper"></i></div></div><div id="draftCategories" class="news-categories"></div><h3 id="draftTitle">Nadpis aktualizace</h3><div id="draftMeta" class="card-meta"></div><div id="draftSummary" class="content-preview"></div></div>
+    <div class="news-card red-preview-card"><div class="news-card-top"><div id="draftFlags" class="red-preview-flags"></div><div class="news-card-top-right"><div id="draftIcon" class="news-card-symbol"><i class="bi bi-newspaper"></i></div><div id="draftCategories" class="news-ribbon-slot"></div></div></div><h3 id="draftTitle">Nadpis aktualizace</h3><div id="draftSummary" class="content-preview"></div><div id="draftMeta"></div></div>
     <div class="red-preview-article"><div class="news-kicker">CELÝ ČLÁNEK</div><div id="draftContent" class="content-text"></div></div>
   </aside></div>
 </div>
@@ -123,17 +123,22 @@
   <div class="container top-nav-wrapper">
     <div class="filter-container">
       <div class="news-searchwrap"><i class="bi bi-search" aria-hidden="true"></i><input type="search" id="mainSearch" class="form-control search-input" aria-label="Hledat v novinkách" placeholder="Hledat novinku, pracovní postup nebo téma…"></div>
+      <details class="news-category-picker" id="categoryPicker">
+        <summary><i class="bi bi-funnel" aria-hidden="true"></i><span>Kategorie</span><strong id="activeCategoryLabel">Vše</strong><i class="bi bi-chevron-down category-chevron" aria-hidden="true"></i></summary>
+        <div class="news-category-options"><span class="news-category-heading">Vyberte kategorii</span>
       <div id="categoryFilters" class="d-flex flex-wrap justify-content-center justify-content-md-start">
-            <button class="btn btn-filter btn-vse active" onclick="filterByCategory('vše')">Vše <span class="badge" id="count-vse">0</span></button>
-            <button class="btn btn-filter btn-manualy" onclick="filterByCategory('manualy')">Manuály <span class="badge" id="count-manualy">0</span></button>
-            <button class="btn btn-filter btn-sablony" onclick="filterByCategory('sablony')">Šablony <span class="badge" id="count-sablony">0</span></button>
-            <button class="btn btn-filter btn-smlouvy" onclick="filterByCategory('smlouvy')">Smlouvy <span class="badge" id="count-smlouvy">0</span></button>
-            <button class="btn btn-filter btn-finance" onclick="filterByCategory('finance')">Finance <span class="badge" id="count-finance">0</span></button>
-            <button class="btn btn-filter btn-ceniky" onclick="filterByCategory('ceniky')">Ceníky <span class="badge" id="count-ceniky">0</span></button>
-            <button class="btn btn-filter btn-fakturace" onclick="filterByCategory('fakturace')">Fakturace <span class="badge" id="count-fakturace">0</span></button>
-            <button class="btn btn-filter btn-nabidky" onclick="filterByCategory('nabidky')">Nabídky <span class="badge" id="count-nabidky">0</span></button>
-            <button class="btn btn-filter btn-video" onclick="filterByCategory('video')">Video <span class="badge" id="count-video">0</span></button>
+            <button class="btn btn-filter btn-vse active" aria-pressed="true" onclick="filterByCategory('vše')">Vše <span class="badge" id="count-vse">0</span></button>
+            <button class="btn btn-filter btn-manualy" aria-pressed="false" onclick="filterByCategory('manualy')">Manuály <span class="badge" id="count-manualy">0</span></button>
+            <button class="btn btn-filter btn-sablony" aria-pressed="false" onclick="filterByCategory('sablony')">Šablony <span class="badge" id="count-sablony">0</span></button>
+            <button class="btn btn-filter btn-smlouvy" aria-pressed="false" onclick="filterByCategory('smlouvy')">Smlouvy <span class="badge" id="count-smlouvy">0</span></button>
+            <button class="btn btn-filter btn-finance" aria-pressed="false" onclick="filterByCategory('finance')">Finance <span class="badge" id="count-finance">0</span></button>
+            <button class="btn btn-filter btn-ceniky" aria-pressed="false" onclick="filterByCategory('ceniky')">Ceníky <span class="badge" id="count-ceniky">0</span></button>
+            <button class="btn btn-filter btn-fakturace" aria-pressed="false" onclick="filterByCategory('fakturace')">Fakturace <span class="badge" id="count-fakturace">0</span></button>
+            <button class="btn btn-filter btn-nabidky" aria-pressed="false" onclick="filterByCategory('nabidky')">Nabídky <span class="badge" id="count-nabidky">0</span></button>
+            <button class="btn btn-filter btn-video" aria-pressed="false" onclick="filterByCategory('video')">Video <span class="badge" id="count-video">0</span></button>
           </div>
+        </div>
+      </details>
     </div>
   </div>
 
@@ -160,7 +165,7 @@
 
   <!-- Žádný připnutý commit novinky.js. Data načte dynamický loader níže. -->
 
-  <script src="./editor.js?v=20261211-links"></script>
+  <script src="./editor.js?v=20261211-ribbons"></script>
   <script>
     // --- NEWS ---
     let currentPage = 1;
@@ -209,6 +214,9 @@
       const btnClass = cat === 'vše' ? 'vse' : cat;
       const targetBtn = document.querySelector(`.btn-${btnClass}`);
       if(targetBtn) targetBtn.classList.add('active');
+      document.querySelectorAll('#categoryFilters .btn-filter').forEach(btn=>btn.setAttribute('aria-pressed',String(btn===targetBtn)));
+      document.getElementById('activeCategoryLabel').textContent=cat==='vše'?'Vše':(categoryLabels[cat]||cat);
+      document.getElementById('categoryPicker').open=false;
       renderNews();
     }
     
@@ -268,16 +276,17 @@
         const eid=escapeHTML(id);
         const article=document.createElement('article');
         article.className='news-card border-'+safeCat+(isRead?' is-read':' is-unread');
-        article.innerHTML='<div class="news-card-top"><div class="news-card-kicker">'+(u.pinned?'<span class="news-pinned"><i class="bi bi-pin-angle-fill"></i> Připnuto</span>':featured?'<span class="news-feature-label">NEJNOVĚJŠÍ V PŘEHLEDU</span>':'')+(isRead?'':'<span class="news-unread-dot" aria-label="Nepřečteno"></span>')+'</div><div class="news-card-symbol" style="--article-color:'+color+'"><i class="'+icon+'" aria-hidden="true"></i></div></div>'+
-          '<div class="news-card-body"><div class="news-categories">'+category.map(c=>'<span class="badge border-0 badge-'+(/^[a-z]+$/.test(c)?c:'obecne')+'">'+escapeHTML(categoryLabels[c]||c)+'</span>').join('')+'</div>'+
+        article.innerHTML='<div class="news-card-top"><div class="news-card-kicker">'+(u.pinned?'<span class="news-pinned"><i class="bi bi-pin-angle-fill"></i> Připnuto</span>':featured?'<span class="news-feature-label">NEJNOVĚJŠÍ V PŘEHLEDU</span>':'')+(isRead?'':'<span class="news-unread-dot" aria-label="Nepřečteno"></span>')+'</div><div class="news-card-top-right"><div class="news-card-symbol" style="--article-color:'+color+'"><i class="'+icon+'" aria-hidden="true"></i></div>'+NewsEditor.ribbonsHTML(category,true)+'</div></div>'+
+          '<div class="news-card-body">'+
           '<div class="news-title-row"><h2 class="news-title">'+escapeHTML(u.title)+'</h2></div>'+NewsEditor.flagsHTML(u,false)+
-          '<div class="card-meta"><span><i class="bi bi-calendar3"></i> '+escapeHTML(date)+'</span><span><i class="bi bi-person"></i> '+escapeHTML(u.author||'Redakce')+'</span></div>'+
+
           '<div id="prev-'+eid+'" class="content-preview">'+escapeHTML(u.summary||newsExcerpt(u.content))+'</div></div>'+
           '<div id="full-'+eid+'" class="content-full content-text">'+NewsEditor.sanitize(u.content||'').html+'</div>'+
-          '<div class="news-card-actions"><button type="button" id="btn-'+eid+'" class="btn-detail-toggle" aria-expanded="false" aria-controls="full-'+eid+'">Přečíst aktualizaci <i class="bi bi-arrow-right"></i></button>'+
+          NewsEditor.metaHTML(u)+'<div class="news-card-actions"><button type="button" id="btn-'+eid+'" class="btn-detail-toggle" aria-expanded="false" aria-controls="full-'+eid+'">Přečíst aktualizaci <i class="bi bi-arrow-right"></i></button>'+
           '<button type="button" class="news-read-toggle" aria-pressed="'+isRead+'"><i class="bi '+(isRead?'bi-check2-circle':'bi-circle')+'"></i> '+(isRead?'Přečteno':'Označit za přečtené')+'</button></div>';
         article.querySelector('.btn-detail-toggle').addEventListener('click',()=>toggleDetail(id));
         article.querySelector('.news-read-toggle').addEventListener('click',()=>toggleRead(id));
+        article.querySelectorAll('button[data-news-category]').forEach(b=>b.addEventListener('click',()=>{filterByCategory(b.dataset.newsCategory);window.scrollTo({top:0,behavior:'smooth'});}));
         card.append(article);feed.append(card);
       });
       if(totalPages>1)for(let i=1;i<=totalPages;i++){

@@ -80,7 +80,40 @@ function sanitize(raw){
  for(const node of input.content.childNodes)walk(node,out.content);
  return {html:out.innerHTML,changed};
 }
-window.NewsEditor=Object.freeze({sanitize,colorOf,flagsHTML,safeURL});
+
+const ribbonInfo=Object.freeze({
+ manualy:['Manuály','#536e20','journal-bookmark'],
+ sablony:['Šablony','#7551a5','file-earmark-text'],
+ smlouvy:['Smlouvy','#0f766e','file-earmark-ruled'],
+ finance:['Finance','#285b99','wallet2'],
+ ceniky:['Ceníky','#a84d24','tags'],
+ fakturace:['Fakturace','#317556','receipt'],
+ nabidky:['Nabídky','#936009','megaphone'],
+ video:['Video','#495c9b','play-circle'],
+ obecne:['Obecné','#536275','bookmark']
+});
+function ribbonsHTML(categories,interactive=false){
+ const list=[...new Set((Array.isArray(categories)?categories:[categories]).filter(Boolean))];
+ if(!list.length)return '';
+ return '<div class="news-ribbons" aria-label="Kategorie článku">'+list.map(c=>{
+  const [label,color,icon]=Object.hasOwn(ribbonInfo,c)?ribbonInfo[c]:[String(c),'#536275','bookmark'];
+  const canFilter=interactive&&Object.hasOwn(ribbonInfo,c)&&c!=='obecne';
+  const inner='<i class="bi bi-'+icon+'" aria-hidden="true"></i><span>'+esc(label)+'</span>';
+  return canFilter?'<button type="button" class="news-ribbon" style="--ribbon:'+color+'" data-news-category="'+esc(c)+'" title="Filtrovat: '+esc(label)+'" aria-label="Filtrovat kategorii '+esc(label)+'">'+inner+'</button>':'<span class="news-ribbon" style="--ribbon:'+color+'">'+inner+'</span>';
+ }).join('')+'</div>';
+}
+function metaHTML(item){
+ const author=String(item.author||'Redakce').trim()||'Redakce';
+ const initials=author.split(/\s+/).slice(0,2).map(p=>Array.from(p)[0]||'').join('').toLocaleUpperCase('cs');
+ const date=String(item.date||'');
+ const formatted=iso(date)?dateLabel(date):date;
+ const changed=String(item.updatedAt||item.updatedDate||item.lastUpdated||'');
+ return '<div class="card-meta news-editorial-meta"><div class="news-byline"><span class="news-avatar" aria-hidden="true">'+esc(initials)+'</span><div class="news-meta-copy"><small>Autor</small><strong>'+esc(author)+'</strong></div></div>'+
+ (date?'<div class="news-date"><span class="news-date-icon"><i class="bi bi-calendar3" aria-hidden="true"></i></span><div class="news-meta-copy"><small>Zveřejněno</small><time'+(iso(date)?' datetime="'+esc(date)+'"':'')+'>'+esc(formatted)+'</time></div></div>':'')+
+ (changed?'<div class="news-updated-at"><span class="news-date-icon"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i></span><div class="news-meta-copy"><small>Aktualizováno</small><time'+(iso(changed)?' datetime="'+esc(changed)+'"':'')+'>'+esc(iso(changed)?dateLabel(changed):changed)+'</time></div></div>':'')+'</div>';
+}
+
+window.NewsEditor=Object.freeze({sanitize,colorOf,flagsHTML,safeURL,ribbonsHTML,metaHTML});
 const knowledgeBase='https://sites.google.com/view/znalostn-bze/';
 function anchorHTML(url,label,bold=false){return '<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+(bold?'<strong>':'')+esc(label)+(bold?'</strong>':'')+'</a>'}
 function pathBlock(url='',label='Název aktualizované stránky'){
@@ -119,8 +152,8 @@ function refresh(){
  $('draftIcon').style.setProperty('--article-color',colorOf(n.color));
  $('draftIcon').innerHTML='<i class="'+(icons.some(x=>x.value===n.icon)?n.icon:'bi bi-newspaper')+'" aria-hidden="true"></i>';
  $('draftFlags').innerHTML=flagsHTML(n,true)+(n.pinned?'<span class="news-extra-flag"><i class="bi bi-pin-angle-fill"></i> Připnuto</span>':'');
- $('draftCategories').innerHTML=n.category.map(c=>'<span class="badge badge-'+c+'">'+labels[c]+'</span>').join('');
- $('draftMeta').textContent=[dateLabel(n.date),n.author,n.updatedAt?'Upraveno: '+dateLabel(n.updatedAt):''].filter(Boolean).join(' · ');
+ $('draftCategories').innerHTML=ribbonsHTML(n.category);
+ $('draftMeta').innerHTML=metaHTML(n);
  $('draftContent').innerHTML=clean.html;
  const temp=document.createElement('template');temp.innerHTML=clean.html.replace(/<\/(?:p|li|div|h[1-6]|tr)>|<br\s*\/?>/gi,'$& ');
  $('draftSummary').textContent=n.summary||(temp.content.textContent||'').replace(/\s+/g,' ').trim();
