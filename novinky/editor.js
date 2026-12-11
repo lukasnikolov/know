@@ -102,13 +102,31 @@ function ribbonsHTML(categories,interactive=false){
   return canFilter?'<button type="button" class="news-ribbon" style="--ribbon:'+color+'" data-news-category="'+esc(c)+'" title="Filtrovat: '+esc(label)+'" aria-label="Filtrovat kategorii '+esc(label)+'">'+inner+'</button>':'<span class="news-ribbon" style="--ribbon:'+color+'">'+inner+'</span>';
  }).join('')+'</div>';
 }
+/* Author photos are resolved by normalized name, with initials always available. */
+const authorPhotos=Object.freeze({
+ lukas:'./authors/lukas-nikolov.webp',
+ 'lukas nikolov':'./authors/lukas-nikolov.webp'
+});
+function authorPhoto(author){
+ const key=String(author||'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ');
+ return Object.hasOwn(authorPhotos,key)?authorPhotos[key]:'';
+}
+function avatarHTML(author,initials){
+ const photo=authorPhoto(author);
+ return '<span class="news-avatar" aria-hidden="true"><span class="news-avatar-initials">'+esc(initials)+'</span>'+(photo?'<img class="news-avatar-photo" src="'+esc(photo)+'" alt="" width="40" height="40" loading="lazy" decoding="async">':'')+'</span>';
+}
+function hideFailedAuthorPhoto(event){
+ const target=event.target;
+ if(target?.matches?.('img.news-avatar-photo'))target.hidden=true;
+}
+document.addEventListener('error',hideFailedAuthorPhoto,true);
 function metaHTML(item){
  const author=String(item.author||'Redakce').trim()||'Redakce';
  const initials=author.split(/\s+/).slice(0,2).map(p=>Array.from(p)[0]||'').join('').toLocaleUpperCase('cs');
  const date=String(item.date||'');
  const formatted=iso(date)?dateLabel(date):date;
  const changed=String(item.updatedAt||item.updatedDate||item.lastUpdated||'');
- return '<div class="card-meta news-editorial-meta"><div class="news-byline"><span class="news-avatar" aria-hidden="true">'+esc(initials)+'</span><div class="news-meta-copy"><small>Autor</small><strong>'+esc(author)+'</strong></div></div>'+
+ return '<div class="card-meta news-editorial-meta"><div class="news-byline">'+avatarHTML(author,initials)+'<div class="news-meta-copy"><small>Autor</small><strong>'+esc(author)+'</strong></div></div>'+
  (date?'<div class="news-date"><span class="news-date-icon"><i class="bi bi-calendar3" aria-hidden="true"></i></span><div class="news-meta-copy"><small>Zveřejněno</small><time'+(iso(date)?' datetime="'+esc(date)+'"':'')+'>'+esc(formatted)+'</time></div></div>':'')+
  (changed?'<div class="news-updated-at"><span class="news-date-icon"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i></span><div class="news-meta-copy"><small>Aktualizováno</small><time'+(iso(changed)?' datetime="'+esc(changed)+'"':'')+'>'+esc(iso(changed)?dateLabel(changed):changed)+'</time></div></div>':'')+'</div>';
 }
