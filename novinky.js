@@ -15,7 +15,7 @@ const updates = [
     "Termíny"
   ],
   "primaryCategory": "provoz",
-  "icon": "bi bi-exclamation-triangle",
+  "icon": "bi bi-tools",
   "color": "#0891B2",
   "author": "Lukáš",
   "status": "new",
