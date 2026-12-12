@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Gloria+Hallelujah&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css?v=20261211-gloria">
+  <link rel="stylesheet" href="./style.css?v=20261212-public">
 </head>
 
 <body class="news-workspace">
@@ -54,70 +54,13 @@
           <div class="contact-item-v"><i class="bi bi-envelope-at-fill text-warning"></i> info@dobra-energie.eu</div>
       </div>
   </div>
-  <div class="container mb-2">
-    <div id="adminAuth" class="text-center shadow-sm">
-        <p class="helper">Připravte text nové aktualizace a zkopírujte hotový zápis. Samotné vytvoření zápisu novinku nezveřejní.</p>
-        <button class="btn btn-sm btn-dark" onclick="checkLogin()">Otevřít generátor novinek</button>
-    </div>
-
-    <div id="adminEditor">
-  <div class="red-header"><div><div class="news-kicker"><i class="bi bi-pencil-square"></i> REDAKČNÍ EDITOR</div><h2>Vytvořit aktualizaci</h2></div><button type="button" class="btn btn-sm btn-outline-secondary" onclick="logout()">Zavřít</button></div>
-  <div class="red-grid"><div class="red-work">
-    <section class="red-section"><h3>01 · Základní údaje</h3>
-      <div><label for="admTitle">Nadpis aktualizace</label><input id="admTitle" class="form-control" type="text" placeholder="Nadpis aktualizace" maxlength="240"></div>
-      <label for="admSummary">Stručný popis karty <span class="red-optional">volitelné</span></label><textarea id="admSummary" class="form-control" rows="2" maxlength="600" placeholder="Pokud zůstane prázdný, použije se úvod článku."></textarea>
-      <div class="red-fields">
-        <div><label for="admType">Typ sdělení</label><select id="admType" class="form-select"><option value="new">Novinka</option><option value="updated">Aktualizace</option><option value="warning">Upozornění</option><option value="correction">Oprava</option><option value="normal">Sdělení</option></select></div>
-        <div><label for="admPriority">Priorita</label><select id="admPriority" class="form-select"><option value="normal">Běžná</option><option value="important">Důležitá</option><option value="critical">Kritická</option></select></div>
-        <div><label for="admBrand">Dodavatel</label><select id="admBrand" class="form-select"><option value="both">Oba dodavatelé</option><option value="epet">epet</option><option value="de">Dobrá Energie</option></select></div>
-        <div><label for="admAuthor">Autor</label><input id="admAuthor" class="form-control" value="Lukáš" list="newsAuthors" maxlength="80"></div><datalist id="newsAuthors"><option value="Lukáš"><option value="Redakce"></datalist>
-        <div><label for="admDate">Datum zveřejnění</label><input id="admDate" class="form-control" type="date"></div>
-        <div><label for="admEffective">Platnost od (volitelné)</label><input id="admEffective" class="form-control" type="date"></div>
-        <div id="updatedDateWrap" hidden><div><label for="admUpdated">Datum aktualizace</label><input id="admUpdated" class="form-control" type="date"></div></div>
-      </div>
-      <label>Kategorie</label><div id="catCheckboxes" class="red-categories"><label class="cat-checkbox"><input type="checkbox" value="manualy"> Manuály</label><label class="cat-checkbox"><input type="checkbox" value="sablony"> Šablony</label><label class="cat-checkbox"><input type="checkbox" value="smlouvy"> Smlouvy</label><label class="cat-checkbox"><input type="checkbox" value="finance"> Finance</label><label class="cat-checkbox"><input type="checkbox" value="fakturace"> Fakturace</label><label class="cat-checkbox"><input type="checkbox" value="ceniky"> Ceníky</label><label class="cat-checkbox"><input type="checkbox" value="nabidky"> Nabídky</label><label class="cat-checkbox"><input type="checkbox" value="video"> Video</label></div>
-      <label class="red-pin"><input type="checkbox" id="admPinned"> Připnout důležitou aktualizaci nahoře</label>
-    </section>
-    <section class="red-section"><h3>02 · Vzhled karty</h3>
-      <div><label for="iconSearch">Ikona aktualizace</label><input id="iconSearch" class="form-control" type="search" placeholder="Hledat ikonu (např. elektřina, faktura, změna)"></div>
-      <input id="admIcon" type="hidden" value="bi bi-newspaper"><div id="iconSelection" class="red-icon-selected"></div><div id="iconGrid" class="red-icon-grid" role="group" aria-label="Výběr ikon"></div>
-      <label>Barevné zvýraznění</label><div id="colorPalette" class="red-palette" role="group" aria-label="Výběr barvy"></div>
-      <div class="red-color-row"><input id="customColor" type="color" value="#94c11f" aria-label="Vlastní barva"><label for="admColor">HEX</label><input id="admColor" type="text" class="form-control" value="#94C11F" maxlength="7" placeholder="#94C11F"><span id="colorError" class="red-error" role="status"></span></div>
-    </section>
-    <section class="red-section"><h3>03 · Obsah aktualizace</h3>
-      <div class="red-template"><label for="admTemplate">Předpřipravená šablona článku</label><div class="red-inline"><select id="admTemplate" class="form-select"><option value="app">Aktualizace aplikace</option><option value="manual">Nový pracovní postup</option><option value="price">Změna cen a sazeb</option><option value="law">Legislativní změna</option><option value="warning">Provozní upozornění</option><option value="blank">Prázdný článek</option></select><button id="applyTemplate" type="button" class="btn btn-outline-secondary">Použít šablonu</button></div></div>
-      <label>Vložit obsahový blok</label><div id="redBlocks" class="red-block-buttons"></div>
-      <div class="red-mode" role="group" aria-label="Režim editoru"><button type="button" id="visualMode" aria-pressed="true"><i class="bi bi-pencil"></i> Vizuální editor</button><button type="button" id="sourceMode" aria-pressed="false"><i class="bi bi-code-slash"></i> HTML kód</button></div>
-      <div id="visualPanel"><div id="redToolbar" class="red-toolbar" role="toolbar" aria-label="Formátování článku">
-        <select id="redHeading" aria-label="Styl odstavce"><option value="p">Odstavec</option><option value="h2">Nadpis 1</option><option value="h3">Nadpis 2</option><option value="h4">Nadpis 3</option><option value="blockquote">Citace</option><option value="pre">Kód</option></select>
-        <button type="button" data-command="undo" title="Zpět" aria-label="Zpět"><i class="bi bi-arrow-counterclockwise"></i></button><button type="button" data-command="redo" title="Znovu" aria-label="Znovu"><i class="bi bi-arrow-clockwise"></i></button><button type="button" data-command="bold" title="Tučné" aria-label="Tučné"><i class="bi bi-type-bold"></i></button><button type="button" data-command="italic" title="Kurzíva" aria-label="Kurzíva"><i class="bi bi-type-italic"></i></button><button type="button" data-command="underline" title="Podtržené" aria-label="Podtržené"><i class="bi bi-type-underline"></i></button><button type="button" data-command="strikeThrough" title="Přeškrtnuté" aria-label="Přeškrtnuté"><i class="bi bi-type-strikethrough"></i></button><button type="button" data-command="insertUnorderedList" title="Odrážky" aria-label="Odrážky"><i class="bi bi-list-ul"></i></button><button type="button" data-command="insertOrderedList" title="Číslování" aria-label="Číslování"><i class="bi bi-list-ol"></i></button><button type="button" data-command="justifyLeft" title="Zarovnat vlevo" aria-label="Zarovnat vlevo"><i class="bi bi-text-left"></i></button><button type="button" data-command="justifyCenter" title="Zarovnat na střed" aria-label="Zarovnat na střed"><i class="bi bi-text-center"></i></button><button type="button" data-command="justifyRight" title="Zarovnat vpravo" aria-label="Zarovnat vpravo"><i class="bi bi-text-right"></i></button><button type="button" data-command="justifyFull" title="Zarovnat do bloku" aria-label="Zarovnat do bloku"><i class="bi bi-justify"></i></button><button type="button" data-command="createLink" title="Vložit odkaz" aria-label="Vložit odkaz"><i class="bi bi-link-45deg"></i></button><button type="button" data-command="unlink" title="Odstranit odkaz" aria-label="Odstranit odkaz"><i class="bi bi-link"></i></button><button type="button" data-command="insertImage" title="Vložit obrázek z URL" aria-label="Vložit obrázek z URL"><i class="bi bi-image"></i></button><button type="button" data-command="insertTable" title="Vložit tabulku" aria-label="Vložit tabulku"><i class="bi bi-table"></i></button><button type="button" data-command="removeFormat" title="Odstranit formátování" aria-label="Odstranit formátování"><i class="bi bi-eraser"></i></button>
-        <label title="Barva textu" class="red-inline-color"><i class="bi bi-type"></i><input id="textColor" type="color" value="#1e293b" aria-label="Barva textu"></label>
-        <label title="Zvýraznění textu" class="red-inline-color"><i class="bi bi-highlighter"></i><input id="highlightColor" type="color" value="#fff3bf" aria-label="Zvýraznění textu"></label>
-        <select id="redEmoji" aria-label="Vložit emoji"><option value="">☺ Emoji</option><option value="✅">✅</option><option value="⚠️">⚠️</option><option value="📌">📌</option><option value="📅">📅</option><option value="📂">📂</option><option value="🔗">🔗</option><option value="⚡">⚡</option><option value="🔥">🔥</option><option value="☀️">☀️</option><option value="💡">💡</option><option value="📄">📄</option><option value="💬">💬</option><option value="📣">📣</option><option value="💰">💰</option><option value="🛠️">🛠️</option><option value="ℹ️">ℹ️</option><option value="❗">❗</option><option value="➡️">➡️</option><option value="🎥">🎥</option><option value="🆕">🆕</option></select>
-      </div><div id="editor-container" class="red-richtext content-text" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Text aktualizace" data-placeholder="Začněte psát text aktualizace…"></div></div>
-      <div id="sourcePanel" hidden><button type="button" id="sourceLink" class="btn btn-sm btn-outline-secondary mb-2"><i class="bi bi-link-45deg"></i> Vložit odkaz</button><textarea id="admHTML" rows="15" spellcheck="false" aria-label="HTML zdroj článku" placeholder="&lt;h3&gt;Co je nového?&lt;/h3&gt;"></textarea><p class="red-help">Vložte HTML obsah článku. Podporovány jsou tabulky, odkazy, obrázky, nadpisy a bezpečné formátování. Skripty a nebezpečné prvky se nezpracovávají.</p></div>
-      <div id="linkPanel" class="red-link-panel" hidden role="group" aria-labelledby="linkPanelTitle">
-  <div class="red-link-head"><i class="bi bi-link-45deg" aria-hidden="true"></i><strong id="linkPanelTitle">Vložit odkaz</strong></div>
-  <div class="red-link-fields"><div><label for="linkLabel">Text odkazu</label><input id="linkLabel" class="form-control" type="text" placeholder="Název stránky"></div><div><label for="linkURL">Adresa odkazu</label><input id="linkURL" class="form-control" type="text" inputmode="url" placeholder="https://…" autocomplete="off"></div></div>
-  <div id="linkError" class="red-error" role="status"></div>
-  <div class="red-link-actions"><button type="button" class="btn btn-success btn-sm" id="linkConfirm"><i class="bi bi-check2"></i> Vložit odkaz</button><button type="button" class="btn btn-outline-secondary btn-sm" id="linkCancel">Zrušit</button></div>
-</div>
-      <div id="editorMessage" class="red-help" role="status"></div>
-    </section>
-    <div class="red-export"><button type="button" class="btn btn-success fw-bold" onclick="generateCode()"><i class="bi bi-braces"></i> Vygenerovat zápis</button><button type="button" class="btn btn-outline-secondary" id="copyNewsCode" hidden><i class="bi bi-copy"></i> Zkopírovat zápis</button><span id="copyNewsStatus" role="status"></span><div id="generatedCode"></div></div>
-  </div><aside class="red-preview"><div class="news-kicker"><i class="bi bi-eye"></i> ŽIVÝ NÁHLED</div>
-    <div class="news-card red-preview-card"><div class="news-card-top"><div id="draftFlags" class="red-preview-flags"></div><div class="news-card-top-right"><div id="draftIcon" class="news-card-symbol"><i class="bi bi-newspaper"></i></div><div id="draftCategories" class="news-ribbon-slot"></div></div></div><h3 id="draftTitle">Nadpis aktualizace</h3><div id="draftSummary" class="content-preview"></div><div id="draftMeta"></div></div>
-    <div class="red-preview-article"><div class="news-kicker">CELÝ ČLÁNEK</div><div id="draftContent" class="content-text"></div></div>
-  </aside></div>
-</div>
-  </div>
-
   <header class="container news-masthead">
     <div class="news-masthead-inner">
       <div>
         <div class="news-kicker"><i class="bi bi-newspaper" aria-hidden="true"></i> ZNALOSTKA / INFORMAČNÍ CENTRUM</div>
         <h1>Novinky a aktualizace</h1>
         <p>Pracovní postupy, změny a důležité informace na jednom místě.</p>
+         <p class="news-last-updated" id="newsLastUpdated" hidden>Naposledy aktualizováno: <time id="newsLastDate"></time></p>
       </div>
       <div class="news-brandpair"><span class="news-brand-epet">epet.</span><span class="news-brand-de">Dobrá Energie</span></div>
     </div>
@@ -129,28 +72,25 @@
       <details class="news-category-picker" id="categoryPicker">
         <summary><i class="bi bi-funnel" aria-hidden="true"></i><span>Kategorie</span><strong id="activeCategoryLabel">Vše</strong><i class="bi bi-chevron-down category-chevron" aria-hidden="true"></i></summary>
         <div class="news-category-options"><span class="news-category-heading">Vyberte kategorii</span>
-      <div id="categoryFilters" class="d-flex flex-wrap justify-content-center justify-content-md-start">
-            <button class="btn btn-filter btn-vse active" aria-pressed="true" onclick="filterByCategory('vše')">Vše <span class="badge" id="count-vse">0</span></button>
-            <button class="btn btn-filter btn-manualy" aria-pressed="false" onclick="filterByCategory('manualy')">Manuály <span class="badge" id="count-manualy">0</span></button>
-            <button class="btn btn-filter btn-sablony" aria-pressed="false" onclick="filterByCategory('sablony')">Šablony <span class="badge" id="count-sablony">0</span></button>
-            <button class="btn btn-filter btn-smlouvy" aria-pressed="false" onclick="filterByCategory('smlouvy')">Smlouvy <span class="badge" id="count-smlouvy">0</span></button>
-            <button class="btn btn-filter btn-finance" aria-pressed="false" onclick="filterByCategory('finance')">Finance <span class="badge" id="count-finance">0</span></button>
-            <button class="btn btn-filter btn-ceniky" aria-pressed="false" onclick="filterByCategory('ceniky')">Ceníky <span class="badge" id="count-ceniky">0</span></button>
-            <button class="btn btn-filter btn-fakturace" aria-pressed="false" onclick="filterByCategory('fakturace')">Fakturace <span class="badge" id="count-fakturace">0</span></button>
-            <button class="btn btn-filter btn-nabidky" aria-pressed="false" onclick="filterByCategory('nabidky')">Nabídky <span class="badge" id="count-nabidky">0</span></button>
-            <button class="btn btn-filter btn-video" aria-pressed="false" onclick="filterByCategory('video')">Video <span class="badge" id="count-video">0</span></button>
-          </div>
+      <div id="categoryFilters"><button class="btn btn-filter btn-vse active" type="button" aria-pressed="true" onclick="filterByCategory('vše')" style="--rubric-color:#64748B"><i class="bi bi-collection" aria-hidden="true"></i><span>Vše</span><span class="badge" id="count-vse">0</span></button>
+<button class="btn btn-filter btn-provoz" type="button" aria-pressed="false" onclick="filterByCategory('provoz')" style="--rubric-color:#DC2626"><i class="bi bi-calendar-event" aria-hidden="true"></i><span>Provoz a termíny</span><span class="badge" id="count-provoz">0</span></button>
+<button class="btn btn-filter btn-skoleni" type="button" aria-pressed="false" onclick="filterByCategory('skoleni')" style="--rubric-color:#6366F1"><i class="bi bi-mortarboard" aria-hidden="true"></i><span>Školení a ZIS</span><span class="badge" id="count-skoleni">0</span></button>
+<button class="btn btn-filter btn-fakturace" type="button" aria-pressed="false" onclick="filterByCategory('fakturace')" style="--rubric-color:#2563EB"><i class="bi bi-receipt" aria-hidden="true"></i><span>Fakturace a daně</span><span class="badge" id="count-fakturace">0</span></button>
+<button class="btn btn-filter btn-finance" type="button" aria-pressed="false" onclick="filterByCategory('finance')" style="--rubric-color:#0D9488"><i class="bi bi-wallet2" aria-hidden="true"></i><span>Finance a zálohy</span><span class="badge" id="count-finance">0</span></button>
+<button class="btn btn-filter btn-smlouvy" type="button" aria-pressed="false" onclick="filterByCategory('smlouvy')" style="--rubric-color:#9362D6"><i class="bi bi-file-earmark-ruled" aria-hidden="true"></i><span>Smlouvy a zákazníci</span><span class="badge" id="count-smlouvy">0</span></button>
+<button class="btn btn-filter btn-distribuce" type="button" aria-pressed="false" onclick="filterByCategory('distribuce')" style="--rubric-color:#D97706"><i class="bi bi-speedometer" aria-hidden="true"></i><span>Distribuce a měření</span><span class="badge" id="count-distribuce">0</span></button>
+<button class="btn btn-filter btn-fve" type="button" aria-pressed="false" onclick="filterByCategory('fve')" style="--rubric-color:#65A30D"><i class="bi bi-sun" aria-hidden="true"></i><span>FVE a mikrozdroje</span><span class="badge" id="count-fve">0</span></button>
+<button class="btn btn-filter btn-sablony" type="button" aria-pressed="false" onclick="filterByCategory('sablony')" style="--rubric-color:#0891B2"><i class="bi bi-file-earmark-text" aria-hidden="true"></i><span>Šablony a generátory</span><span class="badge" id="count-sablony">0</span></button>
+<button class="btn btn-filter btn-ceniky" type="button" aria-pressed="false" onclick="filterByCategory('ceniky')" style="--rubric-color:#BE185D"><i class="bi bi-tags" aria-hidden="true"></i><span>Ceníky, nabídky a retence</span><span class="badge" id="count-ceniky">0</span></button>
+<button class="btn btn-filter btn-reklamace" type="button" aria-pressed="false" onclick="filterByCategory('reklamace')" style="--rubric-color:#B45309"><i class="bi bi-shield-exclamation" aria-hidden="true"></i><span>Reklamace a kompenzace</span><span class="badge" id="count-reklamace">0</span></button>
+<button class="btn btn-filter btn-znalostka" type="button" aria-pressed="false" onclick="filterByCategory('znalostka')" style="--rubric-color:#64748B"><i class="bi bi-layers" aria-hidden="true"></i><span>Znalostka – více agend</span><span class="badge" id="count-znalostka">0</span></button>
+<button class="btn btn-filter btn-dinhe" type="button" aria-pressed="false" onclick="filterByCategory('dinhe')" style="--rubric-color:#475569"><i class="bi bi-people" aria-hidden="true"></i><span>Dědické řízení</span><span class="badge" id="count-dinhe">0</span></button></div>
         </div>
       </details>
     </div>
   </div>
 
-  <main class="container">
-    <div class="news-overview" aria-label="Přehled aktualizací">
-      <div><i class="bi bi-collection" aria-hidden="true"></i><div><strong id="newsTotal">–</strong><span>Všechny aktualizace</span></div></div>
-      <button type="button" id="newsUnread" aria-pressed="false"><i class="bi bi-envelope" aria-hidden="true"></i><div><strong id="newsUnreadCount">–</strong><span>Nepřečtené</span></div><i class="bi bi-chevron-right overview-arrow" aria-hidden="true"></i></button>
-      <div><i class="bi bi-calendar3" aria-hidden="true"></i><div><strong id="newsLastDate">–</strong><span>Poslední aktualizace</span></div></div>
-    </div>
+  <main class="container newsroom-layout"><aside class="newsroom-side" id="newsroomSide"><div class="nr-side-title">Přehled</div><button type="button" id="nrAll"><i class="bi bi-collection"></i> Všechny novinky</button><button type="button" id="nrUnread"><i class="bi bi-envelope"></i> Nepřečtené</button><button type="button" id="nrImportant"><i class="bi bi-pin-angle"></i> Důležité</button><button type="button" id="nrArchive"><i class="bi bi-clock-history"></i> Archiv</button><div class="nr-side-title">Tematické rubriky</div><div id="nrRubrics"></div><a class="nr-admin" href="https://znalostka-redakce.lukasnikolov.workers.dev/novinky-newsroom/" target="_blank" rel="noopener noreferrer"><i class="bi bi-pencil-square" aria-hidden="true"></i> Redakční centrum</a></aside><div class="newsroom-main">
     <div class="news-viewbar">
       <div class="news-viewtabs" aria-label="Zobrazení"><button id="newsCurrentTab" type="button" aria-pressed="true"><i class="bi bi-grid"></i> Aktuality</button><button id="newsArchiveTab" type="button" aria-pressed="false"><i class="bi bi-clock-history"></i> Archiv</button></div>
       <label id="newsMonthWrap" hidden>Období <select id="newsMonth" aria-label="Období archivu"><option value="">Všechna období</option></select></label>
@@ -160,15 +100,15 @@
     <nav class="mt-4 pb-5">
       <ul class="pagination justify-content-center" id="paginationNav"></ul>
     </nav>
-  </main>
+  </div></main>
 <footer class="container text-center py-4 border-top">
-    <button type="button" class="news-admin-launch" onclick="showLogin()"><i class="bi bi-pencil-square"></i> Generátor novinek</button>
+    <a class="news-admin-launch" href="https://znalostka-redakce.lukasnikolov.workers.dev/novinky-newsroom/" target="_blank" rel="noopener noreferrer"><i class="bi bi-pencil-square" aria-hidden="true"></i> Redakční centrum</a>
   </footer>
 
 
   <!-- Žádný připnutý commit novinky.js. Data načte dynamický loader níže. -->
 
-  <script src="./editor.js?v=20261211-author"></script>
+  <script src="./taxonomy.js?v=20261212-public"></script><script src="./editor.js?v=20261212-public"></script>
   <script>
     // --- NEWS ---
     let currentPage = 1;
@@ -220,12 +160,14 @@
       document.querySelectorAll('#categoryFilters .btn-filter').forEach(btn=>btn.setAttribute('aria-pressed',String(btn===targetBtn)));
       document.getElementById('activeCategoryLabel').textContent=cat==='vše'?'Vše':(categoryLabels[cat]||cat);
       document.getElementById('categoryPicker').open=false;
+      document.querySelectorAll('[data-nr-rubric]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.nrRubric===cat)));
       renderNews();
     }
     
     function updateCounters(filtered) {
-      const cats = ['manualy', 'sablony', 'smlouvy', 'finance', 'ceniky', 'fakturace', 'nabidky', 'video'];
+      const cats = Object.keys(NewsroomTaxonomy.categories);
       document.getElementById('count-vse').innerText = filtered.length;
+      document.querySelectorAll('[data-nr-count]').forEach(e=>{e.textContent=String(filtered.filter(u=>u.primaryCategory===e.dataset.nrCount).length)});
       cats.forEach(c => {
         const count = filtered.filter(u => {
             const uCat = Array.isArray(u.category) ? u.category : [u.category];
@@ -236,8 +178,8 @@
       });
     }
 
-    const categoryLabels = {manualy:'Manuály',sablony:'Šablony',smlouvy:'Smlouvy',finance:'Finance',ceniky:'Ceníky',fakturace:'Fakturace',nabidky:'Nabídky',video:'Video',obecne:'Obecné'};
-    let archiveMode = false, unreadOnly = false;
+    const categoryLabels = Object.fromEntries(Object.entries(NewsroomTaxonomy.categories).map(([k,v])=>[k,v[0]]));
+    let archiveMode = false, unreadOnly = false, importantOnly = false;
     const escapeHTML = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const eventDate = u => String(u.updatedAt || u.updatedDate || u.lastUpdated || u.date || '').slice(0,10);
     const sortedNews = (all, archive) => all.slice().sort((a,b)=>(archive?0:Number(Boolean(b.pinned))-Number(Boolean(a.pinned))) || eventDate(b).localeCompare(eventDate(a)) || String(b.id).localeCompare(String(a.id)));
@@ -255,8 +197,8 @@
       if(typeof updates==='undefined')return;
       const query=document.getElementById('mainSearch').value.toLocaleLowerCase('cs').trim();
       const month=document.getElementById('newsMonth').value;
-      const textFiltered=updates.filter(u=>(String(u.title)+' '+(u.summary||'')+' '+(u.content||'')+' '+(u.author||'')).toLocaleLowerCase('cs').includes(query))
-        .filter(u=>!unreadOnly||!readItems.includes(String(u.id)))
+      const textFiltered=updates.filter(u=>(String(u.title)+' '+(u.summary||'')+' '+(u.content||'')+' '+(u.author||'')+' '+(u.tags||[]).join(' ')+' '+(categoryLabels[u.primaryCategory]||'')).toLocaleLowerCase('cs').includes(query))
+        .filter(u=>!unreadOnly||!readItems.includes(String(u.id))).filter(u=>!importantOnly||u.pinned||['important','critical'].includes(u.priority))
         .filter(u=>!archiveMode||!month||eventDate(u).slice(0,7)===month);
       updateCounters(textFiltered);
       const finalFiltered=sortedNews(textFiltered.filter(u=>currentCategory==='vše'||(Array.isArray(u.category)?u.category:[u.category]).includes(currentCategory)),archiveMode);
@@ -270,7 +212,7 @@
       let previousMonth='';
       paginated.forEach((u,idx)=>{
         const id=String(u.id), isRead=readItems.includes(id), category=(Array.isArray(u.category)?u.category:[u.category||'obecne']).filter(Boolean), date=formatCzechDate(u.date);
-        const featured=!archiveMode&&currentPage===1&&idx===0&&!query&&currentCategory==='vše'&&!unreadOnly;
+        const featured=!archiveMode&&currentPage===1&&idx===0&&!query&&currentCategory==='vše'&&!unreadOnly&&!importantOnly;
         if(archiveMode){const m=eventDate(u).slice(0,7);if(m!==previousMonth||idx===0){const heading=document.createElement('h2');heading.className='news-month-heading';heading.textContent=monthLabel(m);feed.append(heading);previousMonth=m;}}
         const firstCat=category[0]||'obecne', safeCat=/^[a-z]+$/.test(firstCat)?firstCat:'obecne';
         const icon=/^bi bi-[a-z0-9-]+$/.test(u.icon||'')?u.icon:'bi bi-newspaper';
@@ -281,10 +223,10 @@
         article.className='news-card border-'+safeCat+(isRead?' is-read':' is-unread');
         article.innerHTML='<div class="news-card-top"><div class="news-card-kicker">'+(u.pinned?'<span class="news-pinned"><i class="bi bi-pin-angle-fill"></i> Připnuto</span>':featured?'<span class="news-feature-label">NEJNOVĚJŠÍ V PŘEHLEDU</span>':'')+(isRead?'':'<span class="news-unread-dot" aria-label="Nepřečteno"></span>')+'</div><div class="news-card-top-right"><div class="news-card-symbol" style="--article-color:'+color+'"><i class="'+icon+'" aria-hidden="true"></i></div>'+NewsEditor.ribbonsHTML(category,true)+'</div></div>'+
           '<div class="news-card-body">'+
-          '<div class="news-title-row"><h2 class="news-title">'+escapeHTML(u.title)+'</h2></div>'+NewsEditor.flagsHTML(u,false)+
+          '<div class="news-title-row"><h2 class="news-title">'+escapeHTML(u.title)+'</h2></div>'+NewsEditor.flagsHTML(u,false)+NewsEditor.tagsHTML(u.tags)+
 
           '<div id="prev-'+eid+'" class="content-preview">'+escapeHTML(u.summary||newsExcerpt(u.content))+'</div></div>'+
-          '<div id="full-'+eid+'" class="content-full content-text">'+NewsEditor.sanitize(u.content||'').html+'</div>'+
+          '<div id="full-'+eid+'" class="content-full content-text">'+NewsEditor.articleHTML(u.content||'',u.id)+'</div>'+
           NewsEditor.metaHTML(u)+'<div class="news-card-actions"><button type="button" id="btn-'+eid+'" class="btn-detail-toggle" aria-expanded="false" aria-controls="full-'+eid+'">Přečíst aktualizaci <i class="bi bi-arrow-right"></i></button>'+
           '<button type="button" class="news-read-toggle" aria-pressed="'+isRead+'"><i class="bi '+(isRead?'bi-check2-circle':'bi-circle')+'"></i> '+(isRead?'Přečteno':'Označit za přečtené')+'</button></div>';
         article.querySelector('.btn-detail-toggle').addEventListener('click',()=>toggleDetail(id));
@@ -300,9 +242,6 @@
     }
     function refreshOverview(){
       if(typeof updates==='undefined')return;
-      document.getElementById('newsTotal').textContent=String(updates.length);
-      document.getElementById('newsUnreadCount').textContent=String(updates.filter(u=>!readItems.includes(String(u.id))).length);
-      const newest=sortedNews(updates,true)[0];document.getElementById('newsLastDate').textContent=newest?formatCzechDate(eventDate(newest)):'–';
       const select=document.getElementById('newsMonth'), prior=select.value;
       const months=[...new Set(updates.map(u=>eventDate(u).slice(0,7)).filter(m=>/^\d{4}-\d{2}$/.test(m)))].sort().reverse();
       const stamp=months.join('|');if(select.dataset.months!==stamp){select.replaceChildren(new Option('Všechna období',''),...months.map(m=>new Option(monthLabel(m),m)));select.dataset.months=stamp;select.value=months.includes(prior)?prior:'';}
@@ -313,9 +252,17 @@
     document.getElementById('newsCurrentTab').addEventListener('click',()=>setNewsView(false));
     document.getElementById('newsArchiveTab').addEventListener('click',()=>setNewsView(true));
     document.getElementById('newsMonth').addEventListener('change',()=>{currentPage=1;renderNews()});
-    document.getElementById('newsUnread').addEventListener('click',()=>{unreadOnly=!unreadOnly;document.getElementById('newsUnread').setAttribute('aria-pressed',String(unreadOnly));currentPage=1;renderNews()});
-    document.getElementById('copyNewsCode').addEventListener('click',async()=>{const out=document.getElementById('generatedCode'),status=document.getElementById('copyNewsStatus');try{await navigator.clipboard.writeText(out.innerText);status.textContent='Zkopírováno.'}catch(e){const range=document.createRange();range.selectNodeContents(out);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);status.textContent='Zápis je označený. Zkopírujte jej pomocí Ctrl+C.'}});
     document.getElementById('mainSearch').addEventListener('input', () => { currentPage = 1; renderNews(); });
+
+    for(const [k,[label,color]] of Object.entries(NewsroomTaxonomy.categories)){const b=document.querySelector('#categoryFilters .btn-'+k);if(b){b.style.setProperty('--rubric-color',color);b.querySelector('span').textContent=label;}}
+    const nrRubrics=document.getElementById('nrRubrics');
+    for(const [key,[label,color,icon]] of Object.entries(NewsroomTaxonomy.categories)){
+      const b=document.createElement('button');b.type='button';b.dataset.nrRubric=key;b.setAttribute('aria-pressed','false');
+      b.innerHTML='<i class="bi bi-'+icon+'" style="color:'+color+'"></i><span>'+escapeHTML(label)+'</span><small data-nr-count="'+key+'">0</small>';
+      b.addEventListener('click',()=>filterByCategory(key));nrRubrics.append(b);
+    }
+    function nrMode(which){unreadOnly=which==='unread';importantOnly=which==='important';for(const [id,k] of [['nrAll','all'],['nrUnread','unread'],['nrImportant','important'],['nrArchive','archive']])document.getElementById(id).setAttribute('aria-pressed',String(which===k));currentCategory='vše';setNewsView(which==='archive');filterByCategory('vše');}
+    for(const [id,k] of [['nrAll','all'],['nrUnread','unread'],['nrImportant','important'],['nrArchive','archive']])document.getElementById(id).addEventListener('click',()=>nrMode(k));
     // renderNews() se spustí teprve po úspěšném načtení novinky.js.
   </script>
   <script>
@@ -566,6 +513,9 @@
           if (typeof updates === 'undefined' || !Array.isArray(updates)) {
             throw new Error('Soubor novinky.js nemá očekávaný formát.');
           }
+          NewsEditor.classify(updates);
+          const latest = updates.map(eventDate).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().pop();
+          if(latest){const time=document.getElementById('newsLastDate');time.dateTime=latest;time.textContent=formatCzechDate(latest).replace(/\./g,'. ');document.getElementById('newsLastUpdated').hidden=false;}
           status.textContent = 'Načteno ' + updates.length + ' aktualizací.';
           renderNews();
         } catch (err) {
@@ -582,6 +532,6 @@
     })();
   </script>
   <!-- Stavove stitky novinek, filtr uprav a klikaci rychle kontakty -->
-  <script src="./novinky-vylepseni.js?v=20261211-editor" defer></script>
+  <script src="./novinky-vylepseni.js?v=20261212-public" defer></script>
 </body>
 </html>
