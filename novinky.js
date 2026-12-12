@@ -4,14 +4,24 @@ const updates = [
   "title": "Provoz fakturace & pohledávek",
   "date": "2026-12-10",
   "category": [
-    "finance",
-    "fakturace"
+    "provoz"
   ],
+  "tags": [
+    "Fakturace",
+    "Samoodečty",
+    "GasNet",
+    "Pohledávky",
+    "Termíny"
+  ],
+  "primaryCategory": "provoz",
   "icon": "bi bi-exclamation-triangle",
-  "color": "info",
+  "color": "#0891B2",
   "author": "Lukáš",
+  "status": "new",
+  "priority": "normal",
+  "brand": "both",
   "isNew": true,
-  "content": "<p>Ve Znalostce byl aktualizován přehled důležitých provozních termínů na přelomu let 2026 a 2027, které se týkají fakturace, samoodečtů, zálohových plateb, financí, vymáhání a SIPO.</p><h3>⚡ Fakturace a samoodečty</h3><p>Nejzazší termíny pro nahlášení odečtů k 31. 12. 2026:</p><ul><li><strong>ELE – všichni PDS:</strong> 30. 1. 2027</li><li><strong>PLYN – PPD:</strong> 15. 1. 2027</li><li><strong>PLYN – GasNet:</strong> 25. 1. 2027</li></ul><p>U obou komodit zadáváme odečty určené pro mimořádnou fakturaci v <strong>AF 180</strong> s důvodem <strong>„Mimořádné vyúčtování s DUF“</strong>.</p><p>U elektřiny doporučujeme zákazníkům nahlásit první odečty do 20. 1. 2027, u plynu nadále dodržovat standardní lhůtu 5 pracovních dnů.</p><h3>🔧 Odstávka portálu GasNet</h3><p>Po 4. 1. 2027 bude portál GasNetu odstaven až do 13. 1. 2027. Během odstávky odečty průběžně evidujeme a po obnovení provozu je odešleme distributorovi.</p><h3>❗ Důležité upozornění</h3><p>Veškeré požadavky na Finance směrujte na hromadný login <strong>FINANCE</strong>. Urgentní požadavky týkající se vymáhání zároveň zasílejte Petrovi Duškovi.</p><p>📂 <strong>Stránku naleznete zde:</strong></p><p>🔗 <a href=\"https://sites.google.com/view/znalostn-bze/\" target=\"_blank\" style=\"background-color: rgba(0, 0, 0, 0); color: rgb(106, 139, 22);\">Znalostní báze</a> ⏩<a href=\"https://sites.google.com/view/znalostka/prosinec-2026-leden-2027?authuser=0\" target=\"_blank\" style=\"background-color: initial; color: rgb(51, 65, 85);\">Prosinec 2026 / Leden 2027</a></p>"
+  "content": "<p>Ve Znalostce byl aktualizován přehled důležitých provozních termínů na přelomu let 2026 a 2027, které se týkají fakturace, samoodečtů, zálohových plateb, financí, vymáhání a SIPO.</p><h3>⚡ Fakturace a samoodečty</h3><p>Nejzazší termíny pro nahlášení odečtů k 31. 12. 2026:</p><ul><li><strong>ELE – všichni PDS:</strong> 30. 1. 2027</li><li><strong>PLYN – PPD:</strong> 15. 1. 2027</li><li><strong>PLYN – GasNet:</strong> 25. 1. 2027</li></ul><p>U obou komodit zadáváme odečty určené pro mimořádnou fakturaci v <strong>AF 180</strong> s důvodem <strong>„Mimořádné vyúčtování s DUF“</strong>.</p><p>U elektřiny doporučujeme zákazníkům nahlásit první odečty do 20. 1. 2027, u plynu nadále dodržovat standardní lhůtu 5 pracovních dnů.</p><h3>🔧 Odstávka portálu GasNet</h3><p>Po 4. 1. 2027 bude portál GasNetu odstaven až do 13. 1. 2027. Během odstávky odečty průběžně evidujeme a po obnovení provozu je odešleme distributorovi.</p><h3>❗ Důležité upozornění</h3><p>Veškeré požadavky na Finance směrujte na hromadný login <strong>FINANCE</strong>. Urgentní požadavky týkající se vymáhání zároveň zasílejte Petrovi Duškovi.</p><p class=\"nr-article-path-heading\">📂 <strong>Stránku naleznete zde:</strong></p><p class=\"nr-article-path\">🔗 <a href=\"https://sites.google.com/view/znalostn-bze/\" target=\"_blank\" class=\"nr-knowledge-link\" rel=\"noopener noreferrer\" style=\"color: rgb(106, 139, 22);\">Znalostní báze</a> ⏩<a href=\"https://sites.google.com/view/znalostka/prosinec-2026-leden-2027?authuser=0\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color: rgb(51, 65, 85);\">Prosinec 2026 / Leden 2027</a></p>"
 },
 	{
   "id": 1795292045172,
