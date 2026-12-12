@@ -52,7 +52,7 @@ window.NewsroomTaxonomy = Object.freeze({
     ],
     "znalostka": [
       "Znalostka – více agend",
-      "#64748B",
+      "#C914E1",
       "layers"
     ],
     "dinhe": [
@@ -519,4 +519,3 @@ window.NewsroomTaxonomy = Object.freeze({
     }
   }
 });
-
