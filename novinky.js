@@ -1,23 +1,5 @@
 const updates = [
-{
-  "id": 1797059910863,
-  "title": "Test",
-  "date": "2026-12-12",
-  "category": [
-    "provoz"
-  ],
-  "tags": [],
-  "primaryCategory": "provoz",
-  "icon": "bi bi-book",
-  "color": "#7C3AED",
-  "author": "Lukáš",
-  "status": "normal",
-  "priority": "normal",
-  "brand": "both",
-  "summary": "Test",
-  "isNew": false,
-  "content": "ddd"
-},
+
 {
   "id": 1796947190897,
   "title": "Provoz fakturace & pohledávek",
