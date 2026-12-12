@@ -35,7 +35,7 @@ function flagsHTML(item,includeStatus){
 const allowed=new Set('a abbr b blockquote br caption code col colgroup dd del details div dl dt em figcaption figure font h1 h2 h3 h4 h5 h6 hr i img ins kbd li mark ol p pre s samp small span strong sub summary sup table tbody td th thead tfoot tr u ul'.split(' '));
 const drop=new Set('script style link meta base iframe frame frameset object embed svg math form input textarea select button video audio source canvas noscript template'.split(' '));
 const styles=new Set('color background-color font-weight font-style font-size font-family text-decoration text-decoration-line text-align line-height vertical-align white-space list-style-type border border-color border-style border-width border-top border-bottom border-left border-right border-radius padding padding-top padding-right padding-bottom padding-left margin margin-top margin-right margin-bottom margin-left width max-width height'.split(' '));
-const safeClass=/^(?:news-block(?:-(?:warning|date|link|stop))?|ql-(?:align-(?:center|right|justify)|indent-[1-8]|size-(?:small|large|huge)|font-(?:serif|monospace)|direction-rtl|syntax)|ql-emojiblot|emoji|table(?:-bordered|-striped|-sm)?|text-(?:muted|success|danger|warning|primary|secondary|center|start|end)|fw-(?:bold|normal|semibold)|fst-italic|bi|bi-[a-z0-9-]+)$/;
+const safeClass=/^(?:nr-article-(?:path-heading|path|bullet)|nr-knowledge-link|news-block(?:-(?:warning|date|link|stop))?|ql-(?:align-(?:center|right|justify)|indent-[1-8]|size-(?:small|large|huge)|font-(?:serif|monospace)|direction-rtl|syntax)|ql-emojiblot|emoji|table(?:-bordered|-striped|-sm)?|text-(?:muted|success|danger|warning|primary|secondary|center|start|end)|fw-(?:bold|normal|semibold)|fst-italic|bi|bi-[a-z0-9-]+)$/;
 function safeURL(value,kind){
  const v=String(value||'').trim();
  if(!v||/[\u0000-\u001f\u007f]/.test(v))return null;
@@ -131,13 +131,90 @@ function classify(items){
  return items;
 }
 function tagsHTML(tags){return Array.isArray(tags)&&tags.length?'<div class="nr-tags">'+tags.map(t=>'<span>'+esc(t)+'</span>').join('')+'</div>':''}
-function articleHTML(raw){
- // Repair only visibly escaped formatting tags; preserve the text, original source, and URLs.
- const cleaned=String(raw||'').replace(/&lt;(\/?)(strong|b|em|i|h[2-4]|p|ul|ol|li|br)\s*&gt;/gi,'<$1$2>');
- const t=document.createElement('template');t.innerHTML=sanitize(cleaned).html;
- for(const el of t.content.querySelectorAll('[style]')){for(const k of ['font-family','font-size'])el.style.removeProperty(k);if(!el.getAttribute('style'))el.removeAttribute('style')}
+const legacyHeadings={"3":["Co nástroj umí:"],"4":["🔍 Co materiál řeší:","🧩 Potřebné podklady dle distributora (zjednodušeně):","📝 Postup FO – shrnutí:","💡 Tipy:"],"7":["📨 Nová e-mailová šablona","ℹ️ Vysvětlení pojmu \"odchylka\"","⚠️ Pokuty za překročení rezervovaného příkonu","📊 Jak sledovat přetoky do sítě?"],"8":["▶️ Zpětné generování platebního kalendáře","▶️ Práce s duplicitními samoodečty"],"11":["✅ Co tím získáte:","🔗 Přímé odkazy na nové generátory:","⚙️ Jak to funguje:","⚠️ Před odesláním zákazníkovi:"],"1795292045172":["1. Jednotný a modernější vzhled manuálů","2. Přehlednější pracovní postupy","3. Vylepšené interaktivní funkce","4. Doplnění a zpřehlednění vybraných metodických informací"],"1776941440900":["Opravné faktury – Chybně navedené ceníky (epet & DE)","Metodika: Kauce (jistoty) a DPH"],"1775806363049":["🎯 K čemu manuál slouží?","📖 Co přesně v manuálu najdete?"],"1770365756524":["Smlouva za nulu","Smlouva za cenu","Pokud zákazník souhlasí:","Pokud zákazník nesouhlasí:"],"1770276791241":["Šablony vysvětlují:"],"1768659237093":["Video pomůže pochopit:"],"1768551243955":["Co tento nástroj umí?"],"1766855450087":["Hlavní sekce a co dělají:","Co se změnilo:"],"1766854783210":["Co najdeš v jednotlivých sekcích:","Co se na webu změnilo:"],"1766480419334":["Fakturace","Samoodečty – závěr roku","Pravidla a odpovědnosti","Pohledávky a přerušení dodávek","Platby, SIPO a zálohy"]};
+
+function legacyText(v){return String(v||'').replace(/[\u200b\ufeff]/g,'').replace(/\s+/g,' ').trim()}
+function legacyRaw(raw){return String(raw||'').replace(/&lt;(\/?)(strong|b|em|i|h[2-4]|p|ul|ol|li|br)\s*&gt;/gi,'<$1$2>')}
+function articleHTML(raw,id){
+ const source=String(raw||'');
+ const legacy=Object.hasOwn(NewsroomTaxonomy.articles,String(id));
+ if(!legacy)return sanitize(source).html;
+ const t=document.createElement('template');t.innerHTML=sanitize(legacyRaw(source)).html;
+ const root=t.content;
+ const headings=new Set((legacyHeadings[String(id)]||[]).map(legacyText));
+ const blocks=new Set(['P','DIV','H1','H2','H3','H4','H5','H6','UL','OL','TABLE','BLOCKQUOTE','PRE','HR','DETAILS','FIGURE','DL']);
+ const hasContent=n=>Boolean(legacyText(n.textContent)||n.querySelector?.('img,table,hr'));
+ const hasBlock=n=>n.nodeType===1&&blocks.has(n.tagName);
+ const isBreak=n=>n.nodeType===1&&n.tagName==='BR';
+ // Legacy HTML contains arbitrary inline fonts and alignment. Keep meaningful emphasis and links.
+ for(const el of root.querySelectorAll('[style]')){
+  for(const k of ['font-family','font-size','line-height','text-align','background-color'])el.style.removeProperty(k);
+  if(!el.getAttribute('style'))el.removeAttribute('style');
+ }
+ for(const el of [...root.querySelectorAll('b,i')]){
+  const n=document.createElement(el.tagName==='B'?'strong':'em');for(const a of el.attributes)n.setAttribute(a.name,a.value);n.append(...el.childNodes);el.replaceWith(n);
+ }
+ // Rebuild loose inline content as paragraphs; break-separated historical lines become readable blocks.
+ function arrange(parent){
+  const sourceNodes=[...parent.childNodes], out=document.createDocumentFragment();
+  let run=document.createDocumentFragment();
+  function flush(){
+   if(hasContent(run)){
+    const value=legacyText(run.textContent);
+    const heading=headings.has(value), path=/^(?:📂\s*)?(?:Stránk[uy]\s+(?:naleznete|najdete)|Kde\s+(?:nové|aktualizované)|📂\s*Otevřít)/iu.test(value);
+    const p=document.createElement(heading&&!path?'h3':'p');
+    if(path)p.className='nr-article-path-heading';
+    p.append(run);out.append(p);
+   }
+   run=document.createDocumentFragment();
+  }
+  for(const node of sourceNodes){
+   if(hasBlock(node)){flush();out.append(node)}
+   else if(isBreak(node)){flush()}
+   else run.append(node);
+  }
+  flush();parent.replaceChildren(out);
+ }
+ for(const el of [...root.querySelectorAll('div')].reverse()){
+  if(el.closest('li,td,th,blockquote,pre,figure,details'))continue;
+  arrange(el);
+  el.replaceWith(...el.childNodes);
+ }
+ for(const p of [...root.querySelectorAll('p')]){
+  if(p.closest('li,td,th,blockquote,pre,figure,details'))continue;
+  if([...p.childNodes].some(isBreak)){
+   const wrap=document.createElement('div');wrap.append(...p.childNodes);arrange(wrap);p.replaceWith(...wrap.childNodes);
+  }
+ }
+ arrange(root);
+ for(const p of [...root.querySelectorAll('p')]){
+  if(p.closest('li,td,th,blockquote,pre,figure,details'))continue;
+  const value=legacyText(p.textContent);
+  if(!hasContent(p)){p.remove();continue}
+  if(headings.has(value)&&!p.querySelector('a')){
+   const h=document.createElement('h3');h.append(...p.childNodes);p.replaceWith(h);continue;
+  }
+  if(/^(?:📂\s*)?(?:Stránk[uy]\s+(?:naleznete|najdete)|Kde\s+(?:nové|aktualizované)|📂\s*Otevřít)/iu.test(value)&&!p.querySelector('a'))p.classList.add('nr-article-path-heading');
+  if(p.querySelector('a')&&(/^(?:🔗|📂)/u.test(value)||value.includes('⏩')))p.classList.add('nr-article-path');
+  if(/^[•🔹✅❌]\s*/u.test(value)&&!p.querySelector('a'))p.classList.add('nr-article-bullet');
+ }
+ // The two old standalone bullet headings are genuine sections, not list items.
+ for(const ul of [...root.querySelectorAll('ul')]){
+  for(const li of [...ul.children]){
+   if(li.tagName!=='LI'||!headings.has(legacyText(li.textContent)))continue;
+   const h=document.createElement('h3');h.append(...li.childNodes);
+   const after=ul.cloneNode(false);while(li.nextSibling)after.append(li.nextSibling);
+   li.remove();ul.after(h);if(after.children.length)h.after(after);if(!ul.children.length)ul.remove();
+  }
+ }
+ // Existing path labels are kept verbatim. No invented URLs or link labels.
+ for(const a of root.querySelectorAll('a[href]')){
+  a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer');
+  if(legacyText(a.textContent)==='Znalostní báze')a.classList.add('nr-knowledge-link');
+ }
  return t.innerHTML;
 }
+
 
 window.NewsEditor=Object.freeze({sanitize,colorOf,flagsHTML,safeURL,ribbonsHTML,metaHTML,classify,tagsHTML,articleHTML});
 const knowledgeBase='https://sites.google.com/view/znalostn-bze/';
@@ -310,7 +387,7 @@ function loadDraft(u){
  draftId=u?.id||Date.now();range=null;
  const values={admTitle:u?.title||'',admSummary:u?.summary||'',admType:Object.hasOwn(statuses,u?.status)?u.status:u?.isNew?'new':'normal',admPriority:u?.priority||'normal',admBrand:u?.brand||'both',admAuthor:u?.author||'Lukáš',admDate:u?.date||today(),admEffective:u?.effectiveFrom||'',admUpdated:u?.updatedAt||today(),admPrimary:u?.primaryCategory||'znalostka',admTags:(u?.tags||[]).join(', '),admIcon:u?.icon||'bi bi-newspaper'};
  for(const [k,v] of Object.entries(values))$(k).value=v;
- $('admPinned').checked=Boolean(u?.pinned);$('editor-container').innerHTML=articleHTML(u?.content||'');$('admHTML').value=$('editor-container').innerHTML;
+ $('admPinned').checked=Boolean(u?.pinned);$('editor-container').innerHTML=articleHTML(u?.content||'',u?.id);$('admHTML').value=$('editor-container').innerHTML;
  setColor(colorOf(u?.color));renderIcons();refresh();$('adminEditor').style.display='block';$('adminEditor').scrollIntoView({behavior:'smooth'});
 }
 function listAdmin(){

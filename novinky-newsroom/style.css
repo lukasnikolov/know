@@ -1422,3 +1422,19 @@ button.news-ribbon:focus-visible{outline:2px solid #334155;outline-offset:2px;bo
 @media print{.newsroom-side,#nrAdmin{display:none!important}.newsroom-layout{display:block}}
 
 .nr-settings{border-top:1px solid #e2e8f0;margin-top:12px;padding-top:10px}.nr-settings summary{font-weight:700;font-size:13px;color:#334155;cursor:pointer}.nr-setting-row{display:flex;align-items:center;gap:8px;margin:6px 0}.nr-setting-row label{flex:0 0 170px;font-size:11px;color:#64748b}.nr-setting-row input.form-control{flex:1;min-width:0}.nr-setting-row input[type=color]{height:32px;width:42px;flex:none;border:0;background:#fff}.nr-setting-row>span{flex:1}.nr-settings .nr-admin-row>div{font-size:12px}@media(max-width:600px){.nr-setting-row label{flex:0 0 95px}}
+
+/* Unified historic article format: follows the December operations article. */
+.news-workspace :is(.content-full,#draftContent,.red-richtext){line-height:1.75;color:#334155}
+.news-workspace :is(.content-full,#draftContent,.red-richtext) p{margin:0 0 11px}
+.news-workspace :is(.content-full,#draftContent,.red-richtext) :is(ul,ol){padding-left:23px;margin:6px 0 13px}
+.news-workspace :is(.content-full,#draftContent,.red-richtext) li{margin:3px 0;padding-left:2px}
+.news-workspace :is(.content-full,#draftContent,.red-richtext) li>p{margin:0 0 5px}
+.news-workspace :is(.content-full,#draftContent,.red-richtext) :is(h2,h3){font-family:inherit;font-size:16px;line-height:1.45;font-weight:750;color:#1e293b;margin:20px 0 9px}
+.news-workspace :is(.content-full,#draftContent,.red-richtext) :is(h2,h3):first-child{margin-top:0}
+.news-workspace :is(.content-full,#draftContent,.red-richtext) .nr-article-path-heading{margin-top:19px;margin-bottom:5px;font-weight:700;color:#1e293b}
+.news-workspace :is(.content-full,#draftContent,.red-richtext) .nr-article-path{font-size:13px;line-height:1.75;margin-bottom:6px;overflow-wrap:anywhere}
+.news-workspace :is(.content-full,#draftContent,.red-richtext) .nr-knowledge-link{font-weight:700;color:#60781a;text-decoration:underline;text-underline-offset:2px}
+.news-workspace :is(.content-full,#draftContent,.red-richtext) .nr-article-bullet{padding-left:17px;text-indent:-17px;margin:3px 0 6px}
+.news-workspace :is(.content-full,#draftContent,.red-richtext) .ql-indent-1{margin-left:18px}
+.news-workspace :is(.content-full,#draftContent,.red-richtext) strong{font-weight:700}
+.news-workspace :is(.content-full,#draftContent,.red-richtext) a{overflow-wrap:anywhere}
