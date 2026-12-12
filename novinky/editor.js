@@ -26,7 +26,7 @@ function flagsHTML(item,includeStatus){
  const list=[];
  if(includeStatus&&Object.hasOwn(statuses,item.status))list.push('<span class="news-status news-status--'+item.status+'">'+statuses[item.status]+'</span>');
  if(item.priority==='critical'||item.priority==='important')list.push('<span class="news-extra-flag '+item.priority+'">'+(item.priority==='critical'?'Kritická':'Důležitá')+'</span>');
- if(Object.hasOwn(brands,item.brand))list.push('<span class="news-extra-flag">'+brands[item.brand]+'</span>');
+ if(item.brand!=='both'&&Object.hasOwn(brands,item.brand))list.push('<span class="news-extra-flag">'+brands[item.brand]+'</span>');
  if(iso(item.effectiveFrom))list.push('<span class="news-extra-flag">Platnost od '+esc(dateLabel(item.effectiveFrom))+'</span>');
  return list.length?'<div class="news-extra-flags">'+list.join('')+'</div>':'';
 }
@@ -112,13 +112,13 @@ function hideFailedAuthorPhoto(event){
 document.addEventListener('error',hideFailedAuthorPhoto,true);
 function metaHTML(item){
  const author=String(item.author||'Redakce').trim()||'Redakce';
- const initials=author.split(/\s+/).slice(0,2).map(p=>Array.from(p)[0]||'').join('').toLocaleUpperCase('cs');
+ const key=author.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ');
+ const displayAuthor=key==='lukas'||key==='lukas nikolov'?'Lukáš Nikolov':author;
+ const initials=displayAuthor.split(/\s+/).slice(0,2).map(p=>Array.from(p)[0]||'').join('').toLocaleUpperCase('cs');
  const date=String(item.date||'');
- const formatted=iso(date)?dateLabel(date):date;
  const changed=String(item.updatedAt||item.updatedDate||item.lastUpdated||'');
- return '<div class="card-meta news-editorial-meta"><div class="news-byline">'+avatarHTML(author,initials)+'<div class="news-meta-copy"><small>Autor</small><strong>'+esc(author)+'</strong></div></div>'+
- (date?'<div class="news-date"><span class="news-date-icon"><i class="bi bi-calendar3" aria-hidden="true"></i></span><div class="news-meta-copy"><small>Zveřejněno</small><time'+(iso(date)?' datetime="'+esc(date)+'"':'')+'>'+esc(formatted)+'</time></div></div>':'')+
- (changed?'<div class="news-updated-at"><span class="news-date-icon"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i></span><div class="news-meta-copy"><small>Aktualizováno</small><time'+(iso(changed)?' datetime="'+esc(changed)+'"':'')+'>'+esc(iso(changed)?dateLabel(changed):changed)+'</time></div></div>':'')+'</div>';
+ const chip=(value,label,icon,cls)=>value?'<span class="news-date-chip '+cls+'"><i class="bi bi-'+icon+'" aria-hidden="true"></i><span class="news-date-label">'+label+':</span> <time'+(iso(value)?' datetime="'+esc(value)+'"':'')+'>'+esc(iso(value)?dateLabel(value):value)+'</time></span>':'';
+ return '<div class="card-meta news-editorial-meta news-signature"><div class="news-byline">'+avatarHTML(author,initials)+'<div class="news-meta-copy"><strong>'+esc(displayAuthor)+'</strong><div class="news-date-chips">'+chip(date,'Zveřejněno','calendar3','news-date')+chip(changed,'Aktualizováno','arrow-clockwise','news-updated-at')+'</div></div></div></div>';
 }
 
 
