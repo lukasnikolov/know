@@ -108,7 +108,7 @@
 
   <!-- Žádný připnutý commit novinky.js. Data načte dynamický loader níže. -->
 
-  <script src="./taxonomy.js?v=20261212-public"></script><script src="./editor.js?v=20261212-public"></script>
+  <script src="./taxonomy.js?v=20261212-rubrics"></script><script src="./editor.js?v=20261212-public"></script>
   <script>
     // --- NEWS ---
     let currentPage = 1;
@@ -214,7 +214,7 @@
         const id=String(u.id), isRead=readItems.includes(id), category=(Array.isArray(u.category)?u.category:[u.category||'obecne']).filter(Boolean), date=formatCzechDate(u.date);
         const featured=!archiveMode&&currentPage===1&&idx===0&&!query&&currentCategory==='vše'&&!unreadOnly&&!importantOnly;
         if(archiveMode){const m=eventDate(u).slice(0,7);if(m!==previousMonth||idx===0){const heading=document.createElement('h2');heading.className='news-month-heading';heading.textContent=monthLabel(m);feed.append(heading);previousMonth=m;}}
-        const firstCat=category[0]||'obecne', safeCat=/^[a-z]+$/.test(firstCat)?firstCat:'obecne';
+        const firstCat=category[0]||'obecne', safeCat=/^[a-z][a-z0-9-]*$/.test(firstCat)?firstCat:'obecne';
         const icon=/^bi bi-[a-z0-9-]+$/.test(u.icon||'')?u.icon:'bi bi-newspaper';
         const color=NewsEditor.colorOf(u.color);
         const card=document.createElement('div');card.className='news-item'+(featured?' news-featured':'');
@@ -254,7 +254,12 @@
     document.getElementById('newsMonth').addEventListener('change',()=>{currentPage=1;renderNews()});
     document.getElementById('mainSearch').addEventListener('input', () => { currentPage = 1; renderNews(); });
 
-    for(const [k,[label,color]] of Object.entries(NewsroomTaxonomy.categories)){const b=document.querySelector('#categoryFilters .btn-'+k);if(b){b.style.setProperty('--rubric-color',color);b.querySelector('span').textContent=label;}}
+    const filterBox=document.getElementById('categoryFilters');
+    const allButton=filterBox.querySelector('.btn-vse');filterBox.replaceChildren(allButton);
+    for(const [k,[label,color,icon]] of Object.entries(NewsroomTaxonomy.categories)){
+      const b=document.createElement('button');b.type='button';b.className='btn btn-filter btn-'+k;b.setAttribute('aria-pressed','false');b.style.setProperty('--rubric-color',color);
+      const i=document.createElement('i');i.className='bi bi-'+icon;i.setAttribute('aria-hidden','true');const n=document.createElement('span');n.textContent=label;const count=document.createElement('span');count.className='badge';count.id='count-'+k;count.textContent='0';b.append(i,n,count);b.addEventListener('click',()=>filterByCategory(k));filterBox.append(b);
+    }
     const nrRubrics=document.getElementById('nrRubrics');
     for(const [key,[label,color,icon]] of Object.entries(NewsroomTaxonomy.categories)){
       const b=document.createElement('button');b.type='button';b.dataset.nrRubric=key;b.setAttribute('aria-pressed','false');
