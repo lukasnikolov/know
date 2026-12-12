@@ -81,6 +81,44 @@
     });
   }
 
+
+  // Presentation only; never modify the stored article.
+  function decorateArticleBody(card) {
+    const content=card.querySelector('.content-full');if(!content)return;
+    const normalize=s=>String(s||'').replace(/[\u200b\ufeff]/g,'').replace(/\s+/g,' ').trim();
+    const pathHeading=/^(?:[📂🔗📎]\s*)?(?:Stránk[uy]\s+(?:naleznete|najdete)|Kde\s+(?:nové|aktualizované)|Otevřít\s*:|Přímé odkazy na nové generátory\s*:)/iu;
+    const pathMarker=/^(?:🔗|📂|📎|🏠|🏢)\s*/u;
+    const warning=/^(?:⚠️?|❗|‼️?|Pozor\s*:|Důležité upozornění\s*:|Upozornění\s*:)/iu;
+    const bullet=/^(?:[•🔹✅❌✔✓]|[0-9]\uFE0F?\u20E3)\s*/u;
+    let inPaths=false;
+    for(const node of [...content.children]){
+      const value=normalize(node.textContent),hasLink=!!node.querySelector('a[href]');
+      if(/^H[1-6]$/.test(node.tagName)){
+        const label=normalize(node.querySelector('.article-section-label')?.textContent||node.textContent);
+        inPaths=pathHeading.test(label)&&!hasLink;
+        if(warning.test(label))node.classList.add('nr-article-warning-heading');
+        continue;
+      }
+      if(node.tagName==='P'){
+        if(!hasLink&&(node.classList.contains('nr-article-path-heading')||pathHeading.test(value))){
+          node.classList.add('nr-article-path-heading');inPaths=true;continue;
+        }
+        if(hasLink&&(inPaths||pathMarker.test(value)||node.classList.contains('nr-article-path'))){
+          node.classList.add('nr-article-path');continue;
+        }
+        inPaths=false;
+        if(warning.test(value))node.classList.add('nr-article-warning');
+        else if(bullet.test(value))node.classList.add('nr-article-bullet');
+      }else if(/^(UL|OL)$/.test(node.tagName)){
+        if(inPaths&&node.querySelector('a[href]')&&[...node.children].every(li=>li.querySelector('a[href]')))node.classList.add('nr-article-link-list');
+        inPaths=false;
+      }else inPaths=false;
+    }
+    for(const a of content.querySelectorAll('a[href]')){
+      if(normalize(a.textContent)==='Znalostní báze')a.classList.add('nr-knowledge-link');
+    }
+  }
+
   function decorateCards() {
     const entries = getUpdates();
     const feed = document.getElementById('newsFeed');
@@ -95,6 +133,7 @@
       const kind = statusOf(item);
       card.dataset.newsStatus = kind;
       decorateArticleHeadings(card);
+      decorateArticleBody(card);
 
       const row = card.querySelector('.news-title')?.parentElement;
       if (row && !row.querySelector('.news-status')) {

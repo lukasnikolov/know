@@ -1448,3 +1448,30 @@ a.news-admin-launch{display:inline-flex;align-items:center;gap:6px;text-decorati
 a.news-admin-launch:hover{color:#526c16;border-color:#94c11f}
 @media(max-width:650px){.news-workspace .newsroom-main{padding-top:0}.newsroom-side a.nr-admin{display:inline-flex;width:auto}}
 @media print{.newsroom-side a.nr-admin{display:none!important}}
+
+/* Jednotný vzhled obsahu novinek – veřejný přehled i redakce. */
+.news-workspace :is(.content-full,#draftContent,.red-richtext){font-family:inherit;font-size:14px;line-height:1.75;color:#334155;overflow-wrap:anywhere;word-break:normal}
+.news-workspace :is(.content-full,#draftContent,.red-richtext) p{margin:0 0 12px}
+.news-workspace :is(.content-full,#draftContent,.red-richtext) :is(ul,ol){padding-left:23px;margin:6px 0 15px}
+.news-workspace :is(.content-full,#draftContent,.red-richtext) li{padding-left:3px;margin:4px 0}
+.news-workspace :is(.content-full,#draftContent,.red-richtext) li::marker{color:#60781a}
+.news-workspace :is(.content-full,#draftContent,.red-richtext) :is(h1,h2,h3,h4,h5,h6){font-family:inherit;line-height:1.45;color:#1e293b;font-weight:750}
+.news-workspace :is(.content-full,#draftContent,.red-richtext) :is(h2,h3){font-size:16px;margin:21px 0 10px}
+.news-workspace :is(.content-full,#draftContent,.red-richtext) :is(h4,h5,h6){font-size:14px;margin:17px 0 8px}
+.news-workspace .content-full .article-section-heading{gap:10px;align-items:center}
+.news-workspace .content-full .article-section-number{flex:none}
+.news-workspace .content-full .article-section-label{min-width:0;overflow-wrap:anywhere}
+.news-workspace :is(.content-full,#draftContent,.red-richtext) .nr-article-path-heading{margin:20px 0 8px;font-size:14px;font-weight:750;color:#334155}
+.news-workspace :is(.content-full,#draftContent,.red-richtext) .nr-article-path{padding:8px 11px;margin:0 0 6px;border:1px solid #e1e9d3;border-left:3px solid #94c11f;border-radius:6px;background:#f8faf4;font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+.news-workspace .content-full .nr-article-link-list{list-style-position:outside;padding:8px 12px 8px 30px;background:#f8faf4;border:1px solid #e1e9d3;border-left:3px solid #94c11f;border-radius:6px}
+.news-workspace :is(.content-full,#draftContent,.red-richtext) .nr-article-bullet{padding-left:20px;text-indent:-20px;margin:4px 0 7px}
+.news-workspace .content-full .nr-article-warning{padding:10px 12px;background:#fff8ed;border:1px solid #f1dfbf;border-left:3px solid #d97706;border-radius:6px;color:#783e0a}
+.news-workspace .content-full .nr-article-warning-heading .article-section-number{background:#fff0d9;color:#92400e}
+.news-workspace :is(.content-full,#draftContent,.red-richtext) a:not([style]){color:#526c16;text-decoration:underline;text-underline-offset:2px}
+.news-workspace :is(.content-full,#draftContent,.red-richtext) a:hover{color:#33450e}
+.news-workspace :is(.content-full,#draftContent,.red-richtext) a:focus-visible{outline:2px solid #60781a;outline-offset:3px}
+.news-workspace :is(.content-full,#draftContent,.red-richtext) .nr-knowledge-link{font-weight:700}
+.news-workspace :is(.content-full,#draftContent,.red-richtext) blockquote{margin:14px 0;padding:10px 14px;border-left:3px solid #94c11f;background:#f8faf4;border-radius:0 6px 6px 0}
+.news-workspace :is(.content-full,#draftContent,.red-richtext) > :first-child{margin-top:0}
+.news-workspace :is(.content-full,#draftContent,.red-richtext) > :last-child{margin-bottom:0}
+@media(max-width:620px){.news-workspace :is(.content-full,#draftContent,.red-richtext){font-size:14px;line-height:1.7}.news-workspace :is(.content-full,#draftContent,.red-richtext) .nr-article-path{padding:7px 9px}}

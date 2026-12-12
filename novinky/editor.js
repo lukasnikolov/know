@@ -131,7 +131,7 @@ function classify(items){
  return items;
 }
 function tagsHTML(tags){return Array.isArray(tags)&&tags.length?'<div class="nr-tags">'+tags.map(t=>'<span>'+esc(t)+'</span>').join('')+'</div>':''}
-const legacyHeadings={"3":["Co nástroj umí:"],"4":["🔍 Co materiál řeší:","🧩 Potřebné podklady dle distributora (zjednodušeně):","📝 Postup FO – shrnutí:","💡 Tipy:"],"7":["📨 Nová e-mailová šablona","ℹ️ Vysvětlení pojmu \"odchylka\"","⚠️ Pokuty za překročení rezervovaného příkonu","📊 Jak sledovat přetoky do sítě?"],"8":["▶️ Zpětné generování platebního kalendáře","▶️ Práce s duplicitními samoodečty"],"11":["✅ Co tím získáte:","🔗 Přímé odkazy na nové generátory:","⚙️ Jak to funguje:","⚠️ Před odesláním zákazníkovi:"],"1795292045172":["1. Jednotný a modernější vzhled manuálů","2. Přehlednější pracovní postupy","3. Vylepšené interaktivní funkce","4. Doplnění a zpřehlednění vybraných metodických informací"],"1776941440900":["Opravné faktury – Chybně navedené ceníky (epet & DE)","Metodika: Kauce (jistoty) a DPH"],"1775806363049":["🎯 K čemu manuál slouží?","📖 Co přesně v manuálu najdete?"],"1770365756524":["Smlouva za nulu","Smlouva za cenu","Pokud zákazník souhlasí:","Pokud zákazník nesouhlasí:"],"1770276791241":["Šablony vysvětlují:"],"1768659237093":["Video pomůže pochopit:"],"1768551243955":["Co tento nástroj umí?"],"1766855450087":["Hlavní sekce a co dělají:","Co se změnilo:"],"1766854783210":["Co najdeš v jednotlivých sekcích:","Co se na webu změnilo:"],"1766480419334":["Fakturace","Samoodečty – závěr roku","Pravidla a odpovědnosti","Pohledávky a přerušení dodávek","Platby, SIPO a zálohy"]};
+const legacyHeadings={"3":["Co nástroj umí:"],"4":["🔍 Co materiál řeší:","🧩 Potřebné podklady dle distributora (zjednodušeně):","📝 Postup FO – shrnutí:","💡 Tipy:"],"7":["📨 Nová e-mailová šablona","ℹ️ Vysvětlení pojmu \"odchylka\"","⚠️ Pokuty za překročení rezervovaného příkonu","📊 Jak sledovat přetoky do sítě?"],"8":["▶️ Zpětné generování platebního kalendáře","▶️ Práce s duplicitními samoodečty"],"11":["✅ Co tím získáte:","🔗 Přímé odkazy na nové generátory:","⚙️ Jak to funguje:","⚠️ Před odesláním zákazníkovi:"],"1795292045172":["Co se změnilo?","Co zůstalo zachováno?","1. Jednotný a modernější vzhled manuálů","2. Přehlednější pracovní postupy","3. Vylepšené interaktivní funkce","4. Doplnění a zpřehlednění vybraných metodických informací"],"1776941440900":["Opravné faktury – Chybně navedené ceníky (epet & DE)","Metodika: Kauce (jistoty) a DPH"],"1775806363049":["🎯 K čemu manuál slouží?","📖 Co přesně v manuálu najdete?"],"1770365756524":["Smlouva za nulu","Smlouva za cenu","Pokud zákazník souhlasí:","Pokud zákazník nesouhlasí:"],"1770276791241":["Co strom řeší:","Základní pravidlo je následující","Šablony vysvětlují:"],"1768659237093":["Video pomůže pochopit:"],"1768551243955":["Co tento nástroj umí?"],"1766855450087":["Hlavní sekce a co dělají:","Co se změnilo:"],"1766854783210":["Co najdeš v jednotlivých sekcích:","Co se na webu změnilo:"],"1766480419334":["Fakturace","Samoodečty – závěr roku","Pravidla a odpovědnosti","Pohledávky a přerušení dodávek","Platby, SIPO a zálohy"]};
 
 function legacyText(v){return String(v||'').replace(/[\u200b\ufeff]/g,'').replace(/\s+/g,' ').trim()}
 function legacyRaw(raw){return String(raw||'').replace(/&lt;(\/?)(strong|b|em|i|h[2-4]|p|ul|ol|li|br)\s*&gt;/gi,'<$1$2>')}
@@ -200,16 +200,22 @@ function articleHTML(raw,id){
  }
  // The two old standalone bullet headings are genuine sections, not list items.
  for(const ul of [...root.querySelectorAll('ul')]){
-  for(const li of [...ul.children]){
-   if(li.tagName!=='LI'||!headings.has(legacyText(li.textContent)))continue;
-   const h=document.createElement('h3');h.append(...li.childNodes);
-   const after=ul.cloneNode(false);while(li.nextSibling)after.append(li.nextSibling);
-   li.remove();ul.after(h);if(after.children.length)h.after(after);if(!ul.children.length)ul.remove();
+  if(![...ul.children].some(li=>li.tagName==='LI'&&headings.has(legacyText(li.textContent))&&!li.querySelector('ul,ol')))continue;
+  const fragment=document.createDocumentFragment();let segment=ul.cloneNode(false);
+  for(const node of [...ul.childNodes]){
+   if(node.nodeType===1&&node.tagName==='LI'&&headings.has(legacyText(node.textContent))&&!node.querySelector('ul,ol')){
+    if(segment.children.length)fragment.append(segment);
+    segment=ul.cloneNode(false);
+    const h=document.createElement('h3');h.append(...node.childNodes);fragment.append(h);
+   }else segment.append(node);
   }
+  if(segment.children.length)fragment.append(segment);
+  ul.replaceWith(fragment);
  }
  // Existing path labels are kept verbatim. No invented URLs or link labels.
  for(const a of root.querySelectorAll('a[href]')){
   a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer');
+  a.style.removeProperty('color');if(!a.getAttribute('style'))a.removeAttribute('style');
   if(legacyText(a.textContent)==='Znalostní báze')a.classList.add('nr-knowledge-link');
  }
  return t.innerHTML;
