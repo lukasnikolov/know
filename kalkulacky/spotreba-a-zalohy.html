@@ -1519,7 +1519,7 @@ body.crm-body{background:#fff;color:#1e293b;font:13px/1.5 system-ui,-apple-syste
 
               &lt;div class=&quot;col-12&quot;&gt;
                 &lt;label class=&quot;form-label mb-1&quot; for=&quot;priceYear&quot;&gt;&lt;i class=&quot;bi bi-calendar3 me-1&quot;&gt;&lt;/i&gt;Rok regulovaných cen&lt;/label&gt;
-                &lt;select id=&quot;priceYear&quot; class=&quot;form-select form-select-sm&quot;&gt;&lt;option value=&quot;2026&quot; selected&gt;2026&lt;/option&gt;&lt;option value=&quot;2027&quot; hidden disabled&gt;2027 – elektřina (DOM / FIRMA)&lt;/option&gt;&lt;/select&gt;
+                &lt;select id=&quot;priceYear&quot; class=&quot;form-select form-select-sm&quot;&gt;&lt;option value=&quot;2026&quot; selected&gt;2026&lt;/option&gt;&lt;option value=&quot;2027&quot;&gt;2027 – pouze elektřina (DOM / FIRMA)&lt;/option&gt;&lt;/select&gt;
                 &lt;div id=&quot;priceYearHint&quot; class=&quot;form-text&quot; role=&quot;status&quot;&gt;2026 – původní ceníky.&lt;/div&gt;
               &lt;/div&gt;
 
@@ -5710,9 +5710,15 @@ PRICEBOOK.gas[&#x27;QUANTUM, a.s.&#x27;] = {
     const year2027 = () =&gt; el(&#x27;priceYear&#x27;).value === &#x27;2027&#x27;;
     const isTwoTariff = tariff =&gt; !(year2027() &amp;&amp; tariff===&#x27;C62d&#x27;) &amp;&amp; TWO_TARIFF.has(tariff);
     function syncPriceYear(){
+      const isGas=el(&#x27;commodity&#x27;).value===&#x27;gas&#x27;;
+      const yearSelect=el(&#x27;priceYear&#x27;);
+      const nextYear=[...yearSelect.options].find(option=&gt;option.value===&#x27;2027&#x27;);
+      // Rok 2027 je dostupný pouze pro elektřinu. Plyn ani při přenosu nesmí použít její ceník.
+      if(isGas &amp;&amp; year2027())yearSelect.value=&#x27;2026&#x27;;
+      if(nextYear)nextYear.disabled=isGas;
       const limited=year2027();
       el(&#x27;commodity&#x27;).disabled=limited;
-      el(&#x27;priceYearHint&#x27;).textContent=limited?(el(&#x27;segment&#x27;).value===&#x27;business&#x27;?&#x27;2027: firma • ČEZ Distribuce / EG.D / PRE. C60d vyžaduje zvláštní výpočet. C35d používá ceny C45d.&#x27;:&#x27;2027: domácnost • ČEZ / EG.D / PRE. D56d používá ceny D45d.&#x27;):&#x27;2026 – původní ceníky.&#x27;;
+      el(&#x27;priceYearHint&#x27;).textContent=limited?(el(&#x27;segment&#x27;).value===&#x27;business&#x27;?&#x27;2027: firma • ČEZ Distribuce / EG.D / PRE. C60d vyžaduje zvláštní výpočet. C35d používá ceny C45d. Pro plyn vyber rok 2026.&#x27;:&#x27;2027: domácnost • ČEZ / EG.D / PRE. D56d používá ceny D45d. Pro plyn vyber rok 2026.&#x27;):(isGas?&#x27;2026 – plyn; regulované ceny plynu 2027 zatím nejsou dostupné.&#x27;:&#x27;2026 – původní ceníky.&#x27;);
     }
     function lookupRegulatedPricesElectricity(distributor, tariff, breakerBandLabel){
       if(year2027()){
@@ -5961,7 +5967,7 @@ if (useAutoBreaker) {
         { name:&#x27;Distribuce elektřiny ve VT&#x27;, qty: vt, unit:&#x27;MWh&#x27;, unitPrice: reg.dist_vt, key:&#x27;dist_vt&#x27; },
         { name:&#x27;Distribuce elektřiny v NT&#x27;, qty: isTwo ? nt : 0, unit:&#x27;MWh&#x27;, unitPrice: isTwo ? reg.dist_nt : 0, key:&#x27;dist_nt&#x27; },
         { name:`Hlavní jistič (${breakerBand})`, qty: months, unit:&#x27;měsíc&#x27;, unitPrice: reg.breaker_month, key:&#x27;breaker_month&#x27; },
-        { name:&#x27;Cena za činnost zúčtování OTE&#x27;, qty: months, unit:&#x27;měsíc&#x27;, unitPrice: reg.ote_month, key:&#x27;ote_month&#x27; },
+        { name:year2027()?&#x27;Cena za provoz nesíťové infrastruktury&#x27;:&#x27;Cena za činnost zúčtování OTE&#x27;, qty: months, unit:&#x27;měsíc&#x27;, unitPrice: reg.ote_month, key:&#x27;ote_month&#x27; },
         { name:&#x27;Systémové služby&#x27;, qty: totalMWh, unit:&#x27;MWh&#x27;, unitPrice: reg.system_services, key:&#x27;system_services&#x27; },
         poze2027 ? {name:&#x27;POZE (nižší z variant A a B)&#x27;,qty:1,unit:&#x27;období&#x27;,unitPrice:periodPoze,key:&#x27;oze&#x27;,fixed:true} : { name:&#x27;Podpora výkupu el. z OZE&#x27;, qty: totalMWh, unit:&#x27;MWh&#x27;, unitPrice: reg.oze, key:&#x27;oze&#x27; }
       ];
@@ -6091,7 +6097,7 @@ if (useAutoBreaker) {
         { name:&#x27;Distribuce elektřiny ve VT&#x27;, k:kVT, yearly: kVT * distVT },
         { name:&#x27;Distribuce elektřiny v NT&#x27;, k:kNT, yearly: kNT * (isTwo ? distNT : 0) },
         { name:&#x27;Hlavní jistič&#x27;, k:12, yearly: 12 * breakerMonth },
-        { name:&#x27;Cena za činnost zúčtování OTE&#x27;, k:12, yearly: 12 * oteMonth },
+        { name:poze2027?&#x27;Cena za provoz nesíťové infrastruktury&#x27;:&#x27;Cena za činnost zúčtování OTE&#x27;, k:12, yearly: 12 * oteMonth },
         { name:&#x27;Systémové služby&#x27;, k:kTotal, yearly: kTotal * sys },
         { name:poze2027?&#x27;POZE (nižší z variant A a B)&#x27;:&#x27;Podpora výkupu el. z OZE&#x27;, k:kTotal, yearly:poze2027?calculatePoze(poze2027.phases,poze2027.amps,12,kTotal,poze2027.rateA,poze2027.capB):kTotal * oze }
       ];
@@ -6314,7 +6320,15 @@ function calculate(){
     // listeners
     el(&#x27;priceYear&#x27;).addEventListener(&#x27;change&#x27;,()=&gt;{
       const tariff=el(&#x27;tariff&#x27;).value, distributor=el(&#x27;distributor&#x27;).value;
-      if(year2027()){el(&#x27;commodity&#x27;).value=&#x27;electricity&#x27;;}
+      syncPriceYear();
+      // Sazbu, kterou zvolený rok nepodporuje, nikdy automaticky nenahrazuj jinou.
+      const supportedTariffs=year2027()?Object.keys(activePricebook2027()[distributor] || {}):(TARIFFS[el(&#x27;segment&#x27;).value] || []);
+      if(el(&#x27;commodity&#x27;).value===&#x27;electricity&#x27; &amp;&amp; tariff &amp;&amp; !supportedTariffs.includes(tariff)){
+        el(&#x27;priceYear&#x27;).value=year2027()?&#x27;2026&#x27;:&#x27;2027&#x27;;
+        syncPriceYear();
+        el(&#x27;priceYearHint&#x27;).textContent=`Sazba ${tariff} není v požadovaném roce dostupná. Rok zůstal nezměněn; nejprve zvol jinou sazbu.`;
+        return;
+      }
       toggleCommodityUI();
       if([...el(&#x27;distributor&#x27;).options].some(o=&gt;o.value===distributor))el(&#x27;distributor&#x27;).value=distributor;
       fillTariffs();
@@ -6322,7 +6336,7 @@ function calculate(){
       syncPriceYear();calculate();
     });
     el(&#x27;commodity&#x27;).addEventListener(&#x27;change&#x27;, ()=&gt;{ resetGasNetInputs(); toggleCommodityUI(); calculate(); });
-    el(&#x27;segment&#x27;).addEventListener(&#x27;change&#x27;, ()=&gt;{ if(year2027())fillDistributors(); fillTariffs(); syncPriceYear(); calculate(); });
+    el(&#x27;segment&#x27;).addEventListener(&#x27;change&#x27;, ()=&gt;{ fillTariffs(); syncPriceYear(); calculate(); });
     el(&#x27;distributor&#x27;).addEventListener(&#x27;change&#x27;, ()=&gt;{ resetGasNetInputs(); if(year2027()){const old=el(&#x27;tariff&#x27;).value;fillTariffs();if([...el(&#x27;tariff&#x27;).options].some(o=&gt;o.value===old))el(&#x27;tariff&#x27;).value=old;} calculate(); });
     el(&#x27;tariff&#x27;).addEventListener(&#x27;change&#x27;, calculate);
     el(&#x27;breakerPhase&#x27;).addEventListener(&#x27;change&#x27;, ()=&gt;{ updateBreakerHelper(); calculate(); });
@@ -6375,11 +6389,11 @@ function calculate(){
         if(switchedYear)el(&#x27;priceYear&#x27;).value=&#x27;2026&#x27;;
         el(&#x27;commodity&#x27;).value=data.commodity;
         toggleCommodityUI();syncPriceYear();
-        if(switchedYear)el(&#x27;priceYearHint&#x27;).textContent=&#x27;Přenos plynu: použit rok 2026, ceník plynu 2027 zatím není k dispozici.&#x27;;
         el(&#x27;months&#x27;).value=&#x27;12&#x27;;
         el(&#x27;consVT&#x27;).value=(Math.round(data.vt*1000)/1000).toFixed(3);
         el(&#x27;consNT&#x27;).value=data.commodity===&#x27;electricity&#x27;?(Math.round(data.nt*1000)/1000).toFixed(3):&#x27;0&#x27;;
         calculate();
+        if(switchedYear)el(&#x27;priceYearHint&#x27;).textContent=&#x27;Přenos plynu: použit rok 2026, ceník plynu 2027 zatím není k dispozici.&#x27;;
         if(!gasCalcIssue) talkToShell(&#x27;transferDone&#x27;,{payload:data,vt:Number(el(&#x27;consVT&#x27;).value),nt:Number(el(&#x27;consNT&#x27;).value),tariffConflict:data.commodity===&#x27;electricity&#x27; &amp;&amp; Number(el(&#x27;consNT&#x27;).value)&gt;0 &amp;&amp; !isTwoTariff(el(&#x27;tariff&#x27;).value)});
       }
     });
